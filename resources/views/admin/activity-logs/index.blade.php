@@ -57,7 +57,7 @@
 
         @if($logs->isEmpty())
             <p class="text-gray-500 dark:text-gray-400 py-4">
-                @if($search || $date || $action)找不到符合條件的紀錄。@else尚無操作紀錄。@endif
+                @if($search || $dateFrom || $dateTo || $action)找不到符合條件的紀錄。@else尚無操作紀錄。@endif
             </p>
         @else
             <div class="flex justify-end items-center gap-2 mb-3">
