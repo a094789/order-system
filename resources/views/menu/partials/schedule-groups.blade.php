@@ -29,7 +29,7 @@
                     else $statusKey = 'preview';
                 @endphp
                 <div x-show="showCard('{{ $statusKey }}', '{{ $dateStr }}')"
-                     class="relative rounded-xl shadow overflow-hidden cursor-pointer {{ $statusKey === 'passed' ? 'opacity-60' : '' }} bg-white dark:bg-gray-800 hover:shadow-lg transition"
+                     class="relative rounded-xl shadow overflow-hidden cursor-pointer {{ $statusKey === 'passed' ? 'opacity-60' : '' }} bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150"
                      onclick="window.location='{{ route('menu.show', $schedule) }}'">
                     @if($schedule->restaurant->image_path)
                         <div class="h-32 overflow-hidden relative">
