@@ -9,7 +9,7 @@ class Restaurant extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['name', 'description', 'image_path', 'is_active', 'closed_days'];
+    protected $fillable = ['name', 'description', 'phone', 'image_path', 'is_active', 'closed_days'];
 
     protected function casts(): array
     {

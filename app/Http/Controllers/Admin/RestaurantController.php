@@ -46,6 +46,7 @@ class RestaurantController extends Controller
         $data = $request->validate([
             'name'         => 'required|string|max:20',
             'description'  => 'nullable|string|max:20',
+            'phone'        => 'nullable|string|max:20',
             'image'        => 'nullable|file|mimetypes:image/jpeg,image/jpg,image/png,image/x-png,image/webp|max:20480',
             'menu_images'  => 'nullable|array|max:3',
             'menu_images.*'=> 'file|mimetypes:image/jpeg,image/jpg,image/png,image/x-png,image/webp|max:20480',
@@ -87,6 +88,7 @@ class RestaurantController extends Controller
         $data = $request->validate([
             'name'         => 'required|string|max:20',
             'description'  => 'nullable|string|max:20',
+            'phone'        => 'nullable|string|max:20',
             'image'        => 'nullable|file|mimetypes:image/jpeg,image/jpg,image/png,image/x-png,image/webp|max:20480',
             'is_active'     => 'boolean',
             'remove_image'  => 'nullable|boolean',

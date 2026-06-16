@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\DailySchedule;
 use App\Models\Restaurant;
 use App\Models\ScheduleImage;
+use App\Models\WalletTransaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class ScheduleController extends Controller
@@ -162,9 +164,30 @@ class ScheduleController extends Controller
                 ->withErrors(['message' => '訂餐截止後不可刪除排程。']);
         }
 
-        $schedule->delete();
+        DB::transaction(function () use ($schedule) {
+            $orders = $schedule->orders()->with('user')->get();
+            $restaurantName = $schedule->restaurant->name ?? '餐廳';
+            $dateLabel = $schedule->date->format('m/d');
 
-        return redirect()->route('admin.schedules.index')->with('success', '排程已刪除。');
+            foreach ($orders as $order) {
+                if ($order->total_amount > 0) {
+                    $order->user->increment('balance', $order->total_amount);
+                    WalletTransaction::create([
+                        'user_id'    => $order->user_id,
+                        'amount'     => $order->total_amount,
+                        'type'       => 'adjustment',
+                        'note'       => "排程取消退款：{$restaurantName} {$dateLabel}",
+                        'created_by' => auth()->id(),
+                    ]);
+                }
+                $order->items()->delete();
+                $order->delete();
+            }
+
+            $schedule->delete();
+        });
+
+        return redirect()->route('admin.schedules.index')->with('success', '排程已刪除，訂單已全數退款。');
     }
 
     public function storeImage(Request $request, DailySchedule $schedule)

@@ -184,7 +184,7 @@
                                                 </a>
                                                 {{-- 刪除 / 已截止 --}}
                                                 @if(!$schedule->isDeadlinePassed())
-                                                    <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}" onsubmit="return confirm('確定刪除此排程？')" class="contents">
+                                                    <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}" onsubmit="return confirm(@js($schedule->orders->count() > 0 ? '此排程有 ' . $schedule->orders->count() . ' 筆訂單，刪除後將自動退款。確定刪除？' : '確定刪除此排程？'))" class="contents">
                                                         @csrf @method('DELETE')
                                                         <button type="submit"
                                                                 title="刪除"

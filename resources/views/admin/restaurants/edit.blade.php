@@ -13,6 +13,10 @@
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">餐廳名稱 <span class="text-red-500">*</span></label>
                 <input type="text" name="name" value="{{ old('name', $restaurant->name) }}" required maxlength="20" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2">
             </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">店家電話</label>
+                <input type="tel" name="phone" value="{{ old('phone', $restaurant->phone) }}" maxlength="20" placeholder="例：02-12345678" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2">
+            </div>
             <div x-data="{ left: {{ 20 - mb_strlen(old('description', $restaurant->description ?? ''), 'UTF-8') }} }">
                 <div class="flex items-center justify-between mb-1">
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">描述</label>
