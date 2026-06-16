@@ -1,0 +1,68 @@
+<?php
+
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\WalletController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\RestaurantController;
+use App\Http\Controllers\Admin\MenuItemController;
+use App\Http\Controllers\Admin\ScheduleController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\WalletController as AdminWalletController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    if (!auth()->check()) {
+        return redirect()->route('login');
+    }
+    return auth()->user()->isAdmin()
+        ? redirect()->route('admin.dashboard')
+        : redirect()->route('menu.index');
+});
+
+// 一般用戶路由
+Route::middleware(['auth', 'role:user'])->group(function () {
+    Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
+    Route::get('/menu/more', [MenuController::class, 'more'])->name('menu.more');
+    Route::get('/menu/more', [MenuController::class, 'more'])->name('menu.more');
+    Route::get('/menu/{schedule}', [MenuController::class, 'show'])->name('menu.show');
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('/orders/{order}/edit', [OrderController::class, 'edit'])->name('orders.edit');
+    Route::patch('/orders/{order}', [OrderController::class, 'update'])->name('orders.update');
+    Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
+});
+
+// 管理員路由
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::resource('restaurants', RestaurantController::class);
+    Route::post('/restaurants/{restaurant}/menu-images', [RestaurantController::class, 'storeMenuImage'])->name('restaurants.menu-images.store');
+    Route::delete('/restaurants/{restaurant}/menu-images/{image}', [RestaurantController::class, 'destroyMenuImage'])->name('restaurants.menu-images.destroy');
+    Route::resource('restaurants.menu', MenuItemController::class)->shallow();
+
+    Route::get('/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
+    Route::post('/schedules', [ScheduleController::class, 'store'])->name('schedules.store');
+    Route::get('/schedules/{schedule}', [ScheduleController::class, 'show'])->name('schedules.show');
+    Route::patch('/schedules/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
+    Route::delete('/schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
+    Route::post('/schedules/{schedule}/images', [ScheduleController::class, 'storeImage'])->name('schedules.images.store');
+    Route::delete('/schedules/{schedule}/images/{image}', [ScheduleController::class, 'destroyImage'])->name('schedules.images.destroy');
+
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::patch('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::patch('/users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('users.toggle-active');
+    Route::patch('/users/{user}/toggle-role', [UserController::class, 'toggleRole'])->name('users.toggle-role');
+    Route::get('/users/{user}/proxy-order', [UserController::class, 'proxyOrder'])->name('users.proxy-order');
+    Route::get('/users/{user}/proxy-order/{schedule}', [UserController::class, 'proxyOrderShow'])->name('users.proxy-order.show');
+    Route::post('/users/{user}/proxy-order', [UserController::class, 'storeProxyOrder'])->name('users.proxy-order.store');
+
+    Route::get('/wallet', [AdminWalletController::class, 'index'])->name('wallet.index');
+    Route::post('/wallet', [AdminWalletController::class, 'store'])->name('wallet.store');
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+});
+
+require __DIR__.'/auth.php';

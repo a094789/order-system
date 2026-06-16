@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Restaurant;
+use App\Models\RestaurantImage;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class RestaurantController extends Controller
+{
+    public function index(Request $request)
+    {
+        $search = $request->input('search');
+        $status = $request->input('status', '');
+
+        $query = Restaurant::query();
+
+        if ($search) {
+            $query->where('name', 'like', '%' . $search . '%');
+        }
+        if ($status === 'active') {
+            $query->where('is_active', true);
+        } elseif ($status === 'inactive') {
+            $query->where('is_active', false);
+        }
+
+        $perPage    = in_array((int) $request->input('per_page'), [10, 20, 50, 100]) ? (int) $request->input('per_page') : 10;
+        $perPageAll = $request->input('per_page') === 'all';
+
+        $restaurants = $perPageAll
+            ? $query->latest()->get()
+            : $query->latest()->paginate($perPage)->withQueryString();
+
+        return view('admin.restaurants.index', compact('restaurants', 'search', 'status', 'perPage', 'perPageAll'));
+    }
+
+    public function create()
+    {
+        return view('admin.restaurants.create');
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'name'         => 'required|string|max:20',
+            'description'  => 'nullable|string|max:20',
+            'image'        => 'nullable|file|mimetypes:image/jpeg,image/jpg,image/png,image/x-png,image/webp|max:20480',
+            'menu_images'  => 'nullable|array|max:3',
+            'menu_images.*'=> 'file|mimetypes:image/jpeg,image/jpg,image/png,image/x-png,image/webp|max:20480',
+            'is_active'     => 'boolean',
+            'closed_days'   => 'nullable|array',
+            'closed_days.*' => 'integer|min:0|max:6',
+        ]);
+
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $request->file('image')->store('restaurants', 'public');
+        }
+
+        $data['is_active']   = $request->boolean('is_active', true);
+        $data['closed_days'] = array_map('intval', $request->input('closed_days', []));
+        unset($data['image'], $data['menu_images']);
+
+        $restaurant = Restaurant::create($data);
+
+        if ($request->hasFile('menu_images')) {
+            foreach ($request->file('menu_images') as $i => $file) {
+                $restaurant->menuImages()->create([
+                    'image_path' => $file->store('restaurant-menus', 'public'),
+                    'sort_order' => $i,
+                ]);
+            }
+        }
+
+        return redirect()->route('admin.restaurants.index')->with('success', '餐廳已新增。');
+    }
+
+    public function edit(Restaurant $restaurant)
+    {
+        $restaurant->load('menuImages');
+        return view('admin.restaurants.edit', compact('restaurant'));
+    }
+
+    public function update(Request $request, Restaurant $restaurant)
+    {
+        $data = $request->validate([
+            'name'         => 'required|string|max:20',
+            'description'  => 'nullable|string|max:20',
+            'image'        => 'nullable|file|mimetypes:image/jpeg,image/jpg,image/png,image/x-png,image/webp|max:20480',
+            'is_active'     => 'boolean',
+            'remove_image'  => 'nullable|boolean',
+            'closed_days'   => 'nullable|array',
+            'closed_days.*' => 'integer|min:0|max:6',
+        ]);
+
+        if ($request->boolean('remove_image') && $restaurant->image_path) {
+            Storage::disk('public')->delete($restaurant->image_path);
+            $data['image_path'] = null;
+        }
+
+        if ($request->hasFile('image')) {
+            if ($restaurant->image_path) {
+                Storage::disk('public')->delete($restaurant->image_path);
+            }
+            $data['image_path'] = $request->file('image')->store('restaurants', 'public');
+        }
+
+        $data['is_active']   = $request->boolean('is_active');
+        $data['closed_days'] = array_map('intval', $request->input('closed_days', []));
+        unset($data['image'], $data['remove_image']);
+
+        $restaurant->update($data);
+
+        return redirect()->route('admin.restaurants.index')->with('success', '餐廳已更新。');
+    }
+
+    public function destroy(Restaurant $restaurant)
+    {
+        $restaurant->delete();
+
+        return redirect()->route('admin.restaurants.index')->with('success', '餐廳已刪除（歷史排程資料保留）。');
+    }
+
+    public function show(Restaurant $restaurant)
+    {
+        return redirect()->route('admin.restaurants.edit', $restaurant);
+    }
+
+    public function storeMenuImage(Request $request, Restaurant $restaurant)
+    {
+        if ($restaurant->menuImages()->count() >= 3) {
+            return back()->withErrors(['menu_image' => '最多上傳 3 張菜單圖片。']);
+        }
+
+        $request->validate(['menu_image' => 'required|file|mimetypes:image/jpeg,image/jpg,image/png,image/x-png,image/webp|max:20480']);
+
+        $nextSort = $restaurant->menuImages()->max('sort_order') + 1;
+        $restaurant->menuImages()->create([
+            'image_path' => $request->file('menu_image')->store('restaurant-menus', 'public'),
+            'sort_order' => $nextSort,
+        ]);
+
+        return back();
+    }
+
+    public function destroyMenuImage(Restaurant $restaurant, RestaurantImage $image)
+    {
+        abort_if($image->restaurant_id !== $restaurant->id, 403);
+        Storage::disk('public')->delete($image->image_path);
+        $image->delete();
+
+        return back();
+    }
+}

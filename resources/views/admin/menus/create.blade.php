@@ -1,0 +1,44 @@
+<x-app-layout>
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <a href="{{ route('admin.restaurants.menu.index', $restaurant) }}" class="inline-flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 mb-4">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            {{ $restaurant->name }} 菜單
+        </a>
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">新增菜單項目</h1>
+
+        <form method="POST" action="{{ route('admin.restaurants.menu.store', $restaurant) }}" class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 space-y-4">
+            @csrf
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">名稱 <span class="text-red-500">*</span></label>
+                <input type="text" name="name" value="{{ old('name') }}" required maxlength="20" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2">
+            </div>
+            <div x-data="{ left: {{ 20 - mb_strlen(old('description', ''), 'UTF-8') }} }">
+                <div class="flex items-center justify-between mb-1">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">描述</label>
+                    <span class="text-xs tabular-nums" :class="left <= 5 ? 'text-red-500' : 'text-gray-400 dark:text-gray-500'" x-text="'剩 ' + left + ' 字'"></span>
+                </div>
+                <textarea name="description" rows="2" maxlength="20"
+                          x-on:input="left = 20 - $el.value.length"
+                          class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2">{{ old('description') }}</textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">價格 <span class="text-red-500">*</span></label>
+                    <input type="number" name="price" value="{{ old('price') }}" step="1" min="0" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">分類</label>
+                    <input type="text" name="category" value="{{ old('category') }}" maxlength="20" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2">
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="checkbox" name="is_active" id="is_active" value="1" checked class="rounded">
+                <label for="is_active" class="text-sm text-gray-700 dark:text-gray-300">啟用</label>
+            </div>
+            <div class="flex gap-3">
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-medium">新增</button>
+                <a href="{{ route('admin.restaurants.menu.index', $restaurant) }}" class="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-6 py-2 rounded-lg">取消</a>
+            </div>
+        </form>
+    </div>
+</x-app-layout>

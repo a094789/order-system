@@ -1,0 +1,214 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DailySchedule;
+use App\Models\Order;
+use App\Models\WalletTransaction;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class OrderController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = auth()->user()->orders()
+            ->with(['dailySchedule.restaurant', 'items', 'proxyAdmin']);
+
+        if ($request->filled('restaurant_id')) {
+            $query->whereHas('dailySchedule', fn($q) => $q->where('restaurant_id', $request->restaurant_id));
+        }
+        if ($request->filled('date_from')) {
+            $query->whereHas('dailySchedule', fn($q) => $q->whereDate('date', '>=', $request->date_from));
+        }
+        if ($request->filled('date_to')) {
+            $query->whereHas('dailySchedule', fn($q) => $q->whereDate('date', '<=', $request->date_to));
+        }
+
+        $perPage    = in_array((int) $request->input('per_page'), [10, 20, 50]) ? (int) $request->input('per_page') : 10;
+        $perPageAll = $request->input('per_page') === 'all';
+
+        $orders = $perPageAll
+            ? $query->latest()->get()
+            : $query->latest()->paginate($perPage)->withQueryString();
+
+        $restaurants = \App\Models\Restaurant::whereHas('dailySchedules', function ($q) {
+            $q->whereHas('orders', fn($q2) => $q2->where('user_id', auth()->id()));
+        })->orderBy('name')->get();
+
+        $restaurantId = $request->input('restaurant_id', '');
+        $dateFrom     = $request->input('date_from', '');
+        $dateTo       = $request->input('date_to', '');
+
+        return view('orders.index', compact('orders', 'restaurants', 'restaurantId', 'dateFrom', 'dateTo', 'perPage', 'perPageAll'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'schedule_id' => 'required|exists:daily_schedules,id',
+            'items' => 'required|array',
+            'items.*' => 'nullable|integer|min:0',
+            'note' => 'nullable|string|max:20',
+        ]);
+
+        $schedule = DailySchedule::findOrFail($request->schedule_id);
+
+        if (!$schedule->isOrderable()) {
+            return back()->withErrors(['message' => '目前不在訂餐時間內。']);
+        }
+
+        $lines = $this->buildOrderLines($schedule, $request->items);
+
+        if (empty($lines)) {
+            return back()->withErrors(['message' => '請至少選擇一項餐點。']);
+        }
+
+        $total = array_sum(array_column($lines, 'subtotal'));
+        $user = auth()->user();
+
+        if (bccomp((string)$user->balance, (string)$total, 2) < 0) {
+            return back()->withErrors(['message' => '錢包餘額不足，請聯絡管理員儲值。']);
+        }
+
+        DB::transaction(function () use ($user, $schedule, $lines, $total, $request) {
+            $order = Order::create([
+                'user_id' => $user->id,
+                'daily_schedule_id' => $schedule->id,
+                'total_amount' => $total,
+                'note' => $request->note,
+                'status' => 'confirmed',
+            ]);
+
+            foreach ($lines as $line) {
+                $order->items()->create($line);
+            }
+
+            $user->balance = bcsub((string)$user->balance, (string)$total, 2);
+            $user->save();
+
+            WalletTransaction::create([
+                'user_id' => $user->id,
+                'amount' => -$total,
+                'type' => 'deduction',
+                'note' => '訂餐扣款：' . $schedule->restaurant->name . '（' . $schedule->date->format('m/d') . '）',
+                'created_by' => $user->id,
+            ]);
+        });
+
+        return redirect()->route('orders.index')->with('success', '訂餐成功！');
+    }
+
+    public function edit(Order $order)
+    {
+        if ($order->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        if ($order->proxy_admin_id) {
+            return back()->withErrors(['message' => '代訂餐訂單不可自行修改。']);
+        }
+
+        $schedule = $order->dailySchedule;
+
+        if (!$schedule->isOrderable()) {
+            return back()->withErrors(['message' => '已超過可修改時間。']);
+        }
+
+        $menuItems = $schedule->restaurant->menuItems()->where('is_active', true)->get();
+        $currentQty = $order->items->pluck('quantity', 'menu_item_id');
+
+        return view('orders.edit', compact('order', 'schedule', 'menuItems', 'currentQty'));
+    }
+
+    public function update(Request $request, Order $order)
+    {
+        if ($order->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        if ($order->proxy_admin_id) {
+            return back()->withErrors(['message' => '代訂餐訂單不可自行修改。']);
+        }
+
+        $schedule = $order->dailySchedule;
+
+        if (!$schedule->isOrderable()) {
+            return back()->withErrors(['message' => '已超過可修改時間。']);
+        }
+
+        $request->validate([
+            'items' => 'required|array',
+            'items.*' => 'nullable|integer|min:0',
+            'note' => 'nullable|string|max:20',
+        ]);
+
+        $lines = $this->buildOrderLines($schedule, $request->items);
+
+        if (empty($lines)) {
+            return back()->withErrors(['message' => '請至少選擇一項餐點。']);
+        }
+
+        $newTotal = array_sum(array_column($lines, 'subtotal'));
+        $oldTotal = $order->total_amount;
+        $diff = bcsub((string)$newTotal, (string)$oldTotal, 2);
+
+        $user = auth()->user();
+
+        if (bccomp($diff, '0', 2) > 0) {
+            if (bccomp((string)$user->balance, $diff, 2) < 0) {
+                return back()->withErrors(['message' => '錢包餘額不足以支付差額。']);
+            }
+        }
+
+        DB::transaction(function () use ($user, $order, $schedule, $lines, $newTotal, $oldTotal, $diff, $request) {
+            $order->items()->delete();
+
+            foreach ($lines as $line) {
+                $order->items()->create($line);
+            }
+
+            $order->total_amount = $newTotal;
+            $order->note = $request->note;
+            $order->save();
+
+            $user->balance = bcsub((string)$user->balance, $diff, 2);
+            $user->save();
+
+            if (bccomp($diff, '0', 2) !== 0) {
+                WalletTransaction::create([
+                    'user_id' => $user->id,
+                    'amount' => -$diff,
+                    'type' => 'adjustment',
+                    'note' => '修改訂單調整：' . $schedule->restaurant->name . '（' . $schedule->date->format('m/d') . '）',
+                    'created_by' => $user->id,
+                ]);
+            }
+        });
+
+        return redirect()->route('orders.index')->with('success', '訂單已更新！');
+    }
+
+    private function buildOrderLines(DailySchedule $schedule, array $items): array
+    {
+        $menuItems = $schedule->restaurant->menuItems()->where('is_active', true)->get()->keyBy('id');
+        $lines = [];
+
+        foreach ($items as $itemId => $qty) {
+            $qty = (int)$qty;
+            if ($qty <= 0) continue;
+            if (!isset($menuItems[$itemId])) continue;
+
+            $item = $menuItems[$itemId];
+            $lines[] = [
+                'menu_item_id' => $item->id,
+                'item_name' => $item->name,
+                'quantity' => $qty,
+                'unit_price' => $item->price,
+                'subtotal' => bcmul((string)$item->price, (string)$qty, 2),
+            ];
+        }
+
+        return $lines;
+    }
+}

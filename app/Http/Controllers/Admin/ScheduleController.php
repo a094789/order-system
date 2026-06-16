@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\DailySchedule;
+use App\Models\Restaurant;
+use App\Models\ScheduleImage;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class ScheduleController extends Controller
+{
+    public function index(Request $request)
+    {
+        $dateFrom = $request->input('date_from');
+        $dateTo   = $request->input('date_to');
+        $search   = $request->input('search');
+        $status   = $request->input('status', '');
+
+        $sort = in_array($request->input('sort'), ['date', 'start']) ? $request->input('sort') : 'date';
+        $dir  = $request->input('dir') === 'desc' ? 'desc' : 'asc';
+
+        $query = DailySchedule::with(['restaurant', 'orders']);
+        if ($sort === 'start') {
+            $query->orderByRaw("COALESCE(order_start_date, `date`) $dir")
+                  ->orderBy('order_start', $dir);
+        } else {
+            $query->orderBy('date', $dir)
+                  ->orderBy('order_start', $dir);
+        }
+
+        if ($dateFrom) $query->where('date', '>=', $dateFrom);
+        if ($dateTo)   $query->where('date', '<=', $dateTo);
+        if ($search)   $query->whereHas('restaurant', fn($q) => $q->where('name', 'like', '%'.$search.'%'));
+        if ($status === 'passed') {
+            $nowStr = now()->format('Y-m-d H:i:s');
+            $query->whereRaw(
+                "CONCAT(COALESCE(order_deadline_date, `date`), ' ', order_deadline) < ?",
+                [$nowStr]
+            );
+        } elseif ($status === 'active') {
+            $nowStr = now()->format('Y-m-d H:i:s');
+            $query->whereRaw(
+                "CONCAT(COALESCE(order_deadline_date, `date`), ' ', order_deadline) >= ?",
+                [$nowStr]
+            );
+        }
+
+        $perPage    = in_array((int) $request->input('per_page'), [10, 20, 50, 100]) ? (int) $request->input('per_page') : 10;
+        $perPageAll = $request->input('per_page') === 'all';
+
+        $schedules   = $perPageAll
+            ? $query->get()
+            : $query->paginate($perPage)->withQueryString();
+        $restaurants = Restaurant::where('is_active', true)->orderBy('name')->get();
+
+        return view('admin.schedules.index', compact('schedules', 'restaurants', 'dateFrom', 'dateTo', 'search', 'status', 'perPage', 'perPageAll', 'sort', 'dir'));
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'restaurant_id'       => 'required|exists:restaurants,id',
+            'date'                => 'required|date',
+            'order_start'         => 'required|date_format:H:i',
+            'order_start_date'    => 'nullable|date',
+            'order_deadline'      => 'required|date_format:H:i',
+            'order_deadline_date' => 'nullable|date',
+        ], [
+            'restaurant_id.required' => '請選擇餐廳。',
+            'restaurant_id.exists'   => '所選餐廳不存在。',
+            'date.required'          => '請選擇日期。',
+            'date.date'              => '日期格式不正確。',
+            'order_start.required'   => '請輸入開始時間。',
+            'order_start.date_format'=> '開始時間格式不正確（HH:MM）。',
+            'order_deadline.required'=> '請輸入截止時間。',
+            'order_deadline.date_format'=> '截止時間格式不正確（HH:MM）。',
+        ]);
+
+        $startDate    = $data['order_start_date']    ?? $data['date'];
+        $deadlineDate = $data['order_deadline_date'] ?? $data['date'];
+        $startAt      = Carbon::parse($startDate    . ' ' . $data['order_start']);
+        $deadlineAt   = Carbon::parse($deadlineDate . ' ' . $data['order_deadline']);
+
+        if ($deadlineAt->lte($startAt)) {
+            return back()->withErrors(['order_deadline' => '截止時間必須晚於開始時間。'])->withInput();
+        }
+
+        if (!$request->boolean('force')) {
+            $restaurant = Restaurant::find($data['restaurant_id']);
+            $closedDays = $restaurant->closed_days ?? [];
+            if (!empty($closedDays)) {
+                $date = Carbon::parse($data['date']);
+                $dow  = (int) $date->format('w');
+                if (in_array($dow, $closedDays)) {
+                    $names = ['日','一','二','三','四','五','六'];
+                    return back()
+                        ->with('closed_day_warning', [
+                            'restaurant_name' => $restaurant->name,
+                            'date'            => $date->format('Y/m/d'),
+                            'day_name'        => '星期' . $names[$dow],
+                        ])
+                        ->withInput();
+                }
+            }
+        }
+
+        DailySchedule::create($data);
+
+        return redirect()->route('admin.schedules.index')->with('success', '排程已建立。');
+    }
+
+    public function show(DailySchedule $schedule)
+    {
+        $schedule->load(['restaurant', 'orders.user', 'orders.proxyAdmin', 'orders.items', 'images']);
+
+        $orderCount  = $schedule->orders->count();
+        $userCount   = $schedule->orders->pluck('user_id')->unique()->count();
+        $totalAmount = $schedule->orders->sum('total_amount');
+
+        return view('admin.schedules.show', compact('schedule', 'orderCount', 'userCount', 'totalAmount'));
+    }
+
+    public function update(Request $request, DailySchedule $schedule)
+    {
+        if ($request->boolean('close_now')) {
+            $schedule->update([
+                'order_deadline'      => now()->format('H:i:s'),
+                'order_deadline_date' => today()->format('Y-m-d'),
+            ]);
+            return redirect()->route('admin.schedules.show', $schedule)->with('success', '已立即截止訂餐。');
+        }
+
+        $data = $request->validate([
+            'order_start'         => 'required|date_format:H:i',
+            'order_start_date'    => 'nullable|date',
+            'order_deadline'      => 'required|date_format:H:i',
+            'order_deadline_date' => 'nullable|date',
+        ]);
+
+        $startDate    = $data['order_start_date']    ?? $schedule->date->format('Y-m-d');
+        $deadlineDate = $data['order_deadline_date'] ?? $schedule->date->format('Y-m-d');
+
+        $startAt    = Carbon::parse($startDate    . ' ' . $data['order_start']);
+        $deadlineAt = Carbon::parse($deadlineDate . ' ' . $data['order_deadline']);
+
+        if ($deadlineAt->lte($startAt)) {
+            return back()->withErrors(['order_deadline' => '截止時間必須晚於開始時間。'])->withInput();
+        }
+
+        $schedule->update($data);
+
+        return redirect()->route('admin.schedules.show', $schedule)->with('success', '排程時間已更新。');
+    }
+
+    public function destroy(DailySchedule $schedule)
+    {
+        if ($schedule->isDeadlinePassed()) {
+            return redirect()->route('admin.schedules.index')
+                ->withErrors(['message' => '訂餐截止後不可刪除排程。']);
+        }
+
+        $schedule->delete();
+
+        return redirect()->route('admin.schedules.index')->with('success', '排程已刪除。');
+    }
+
+    public function storeImage(Request $request, DailySchedule $schedule)
+    {
+        if ($schedule->images()->count() >= 3) {
+            return back()->withErrors(['image' => '最多只能上傳 3 張菜單圖片。']);
+        }
+
+        $request->validate(['image' => 'required|file|mimes:jpg,jpeg,png,webp|max:5120']);
+
+        $schedule->images()->create([
+            'image_path' => $request->file('image')->store('schedule-menus', 'public'),
+            'sort_order' => $schedule->images()->count(),
+        ]);
+
+        return back()->with('success', '菜單圖片已上傳。');
+    }
+
+    public function destroyImage(DailySchedule $schedule, ScheduleImage $image)
+    {
+        Storage::disk('public')->delete($image->image_path);
+        $image->delete();
+
+        return back()->with('success', '圖片已刪除。');
+    }
+}
