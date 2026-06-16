@@ -16,10 +16,11 @@ class ScheduleController extends Controller
 {
     public function index(Request $request)
     {
-        $dateFrom = $request->input('date_from');
-        $dateTo   = $request->input('date_to');
-        $search   = $request->input('search');
-        $status   = $request->input('status', '');
+        $dateFrom  = $request->input('date_from');
+        $dateTo    = $request->input('date_to');
+        $search    = $request->input('search');
+        $status    = $request->input('status', '');
+        $filterById = $request->input('schedule_id');
 
         $sort = in_array($request->input('sort'), ['date', 'start']) ? $request->input('sort') : 'date';
         $dir  = $request->input('dir') === 'desc' ? 'desc' : 'asc';
@@ -33,9 +34,10 @@ class ScheduleController extends Controller
                   ->orderBy('order_start', $dir);
         }
 
-        if ($dateFrom) $query->where('date', '>=', $dateFrom);
-        if ($dateTo)   $query->where('date', '<=', $dateTo);
-        if ($search)   $query->whereHas('restaurant', fn($q) => $q->where('name', 'like', '%'.$search.'%'));
+        if ($dateFrom)    $query->where('date', '>=', $dateFrom);
+        if ($dateTo)      $query->where('date', '<=', $dateTo);
+        if ($search)      $query->whereHas('restaurant', fn($q) => $q->where('name', 'like', '%'.$search.'%'));
+        if ($filterById)  $query->where('id', (int) $filterById);
         if ($status === 'passed') {
             $nowStr = now()->format('Y-m-d H:i:s');
             $query->whereRaw(
@@ -58,7 +60,7 @@ class ScheduleController extends Controller
             : $query->paginate($perPage)->withQueryString();
         $restaurants = Restaurant::where('is_active', true)->orderBy('name')->get();
 
-        return view('admin.schedules.index', compact('schedules', 'restaurants', 'dateFrom', 'dateTo', 'search', 'status', 'perPage', 'perPageAll', 'sort', 'dir'));
+        return view('admin.schedules.index', compact('schedules', 'restaurants', 'dateFrom', 'dateTo', 'search', 'status', 'perPage', 'perPageAll', 'sort', 'dir', 'filterById'));
     }
 
     public function store(Request $request)

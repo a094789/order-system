@@ -9,8 +9,9 @@
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">{{ $schedule->restaurant->name }} — {{ $schedule->date->format('Y/m/d') }}，截止 {{ $schedule->orderDeadlineDisplay() }}</p>
 
         @php
-            $allIds = $menuItems->pluck('id')->mapWithKeys(fn($id) => [$id => 0]);
-            $initQty = json_encode($allIds->merge($currentQty->toArray()));
+            $defaults = $menuItems->pluck('id')->mapWithKeys(fn($id) => [$id => 0])->toArray();
+            $existing = $currentQty->map(fn($v) => (int)$v)->toArray();
+            $initQty  = json_encode($existing + $defaults);
         @endphp
 
         <div x-data="orderForm({{ $initQty }})">

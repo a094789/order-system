@@ -60,7 +60,7 @@
             <div class="lg:col-span-2 space-y-4">
 
                 {{-- 篩選列 --}}
-                @php $hasFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo) || ($status ?? '') !== ''; @endphp
+                @php $hasFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo) || ($status ?? '') !== '' || !empty($filterById); @endphp
                 <div x-data="{ open: {{ $hasFilters ? 'true' : 'false' }} }">
                     <button type="button" @click="open = !open"
                             class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/80 transition-all duration-200 shadow-sm">
@@ -78,6 +78,11 @@
                             <div>
                                 <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">餐廳名稱</label>
                                 <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="搜尋餐廳..."
+                                       class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-1.5 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">排程 ID</label>
+                                <input type="number" name="schedule_id" value="{{ $filterById ?? '' }}" placeholder="輸入 ID..."
                                        class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-1.5 text-sm">
                             </div>
                             <div>
@@ -129,6 +134,7 @@
                         <table class="w-full text-sm">
                             <thead class="bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-xs uppercase">
                                 <tr>
+                                    <th class="px-4 py-3 text-left text-gray-500 dark:text-gray-400">ID</th>
                                     <th class="px-4 py-3 text-left">
                                         <a href="{{ request()->fullUrlWithQuery(['sort' => 'date', 'dir' => ($sort === 'date' && $dir === 'asc') ? 'desc' : 'asc', 'page' => 1]) }}"
                                            class="inline-flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
@@ -159,6 +165,7 @@
                             <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                 @foreach($schedules as $schedule)
                                     <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                                        <td class="px-4 py-3 text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">#{{ $schedule->id }}</td>
                                         <td class="px-4 py-3 text-gray-900 dark:text-white whitespace-nowrap">{{ $schedule->date->format('Y/m/d') }}</td>
                                         <td class="px-4 py-3 text-gray-900 dark:text-white">
                                             {{ $schedule->restaurant->name }}

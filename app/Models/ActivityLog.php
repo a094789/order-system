@@ -44,7 +44,27 @@ class ActivityLog extends Model
             $identifier = '：NT$'.$sign.number_format($model->amount, 0);
             if ($model->note) $identifier .= '（'.$model->note.'）';
         } elseif ($type === 'Order') {
-            $identifier = '：#'.($model->id ?? '?').'（NT$'.number_format($model->total_amount ?? 0, 0).'）';
+            $scheduleInfo = '';
+            if ($model->daily_schedule_id) {
+                try {
+                    $s = $model->dailySchedule()->with('restaurant')->first();
+                    if ($s) $scheduleInfo = '（'.$s->restaurant->name.' '.$s->date->format('m/d').'）';
+                } catch (\Throwable $e) {}
+            }
+            $identifier = '：#'.($model->id ?? '?').'（NT$'.number_format($model->total_amount ?? 0, 0).'）'.$scheduleInfo;
+        } elseif ($type === 'MenuItem') {
+            $identifier = '：'.$model->name;
+            try {
+                $r = $model->restaurant()->first();
+                if ($r) $identifier .= '（'.$r->name.'）';
+            } catch (\Throwable $e) {}
+        } elseif ($type === 'DailySchedule') {
+            try {
+                $r = $model->restaurant()->first();
+                $rName = $r ? $r->name : '?';
+            } catch (\Throwable $e) { $rName = '?'; }
+            $dateStr = $model->date ? $model->date->format('m/d') : '?';
+            $identifier = '：#'.($model->id ?? '?').' '.$rName.' '.$dateStr;
         } elseif (isset($model->name)) {
             $identifier = '：'.$model->name;
         } else {
