@@ -11,7 +11,7 @@
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">編輯用戶：{{ $user->name }}</h1>
 
         <form method="POST" action="{{ route('admin.users.update', $user) }}"
-              class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 space-y-5">
+              class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 space-y-5">
             @csrf
             @method('PATCH')
 
@@ -71,7 +71,7 @@
 
             <div class="flex gap-3 pt-2 border-t border-gray-100 dark:border-gray-700">
                 <button type="submit"
-                        class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors duration-200 shadow-sm">
+                        class="px-6 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition-colors duration-200 shadow-xs">
                     儲存變更
                 </button>
                 <a href="{{ route('admin.users.index') }}"

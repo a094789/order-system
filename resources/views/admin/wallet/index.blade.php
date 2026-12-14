@@ -4,7 +4,7 @@
 
         <div class="grid lg:grid-cols-5 gap-6">
             {{-- 儲值表單 --}}
-            <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl shadow p-5">
+            <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">儲值 / 沖帳</h2>
                 <form method="POST" action="{{ route('admin.wallet.store') }}" class="space-y-4" x-data="walletPicker()">
                     @csrf
@@ -13,7 +13,7 @@
                         <div class="relative">
                             <button type="button" @click="open = !open" class="w-full flex items-center justify-between border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 text-sm">
                                 <span x-text="selectedLabel || '請選擇用戶'"></span>
-                                <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                                <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                             </button>
                             <input type="hidden" name="user_id" :value="selectedId">
                             <div x-show="open" @click.outside="open = false" class="absolute z-10 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg shadow-lg">
@@ -24,7 +24,7 @@
                                             <div class="flex justify-between items-center">
                                                 <div>
                                                     <span class="text-sm font-medium text-gray-900 dark:text-white" x-text="u.name"></span>
-                                                    <span x-show="u.role === 'admin'" class="ml-1 bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 text-xs px-1.5 py-0.5 rounded">[管理員]</span>
+                                                    <span x-show="u.role === 'admin'" class="ml-1 bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 text-xs px-1.5 py-0.5 rounded-sm">[管理員]</span>
                                                     <p class="text-xs text-gray-500 dark:text-gray-400" x-text="u.email"></p>
                                                 </div>
                                                 <span class="text-xs text-gray-600 dark:text-gray-400 ml-2" x-text="'NT$' + Math.round(u.balance)"></span>
@@ -58,7 +58,7 @@
                 @php $hasWalletFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo); @endphp
                 <div x-data="{ open: {{ $hasWalletFilters ? 'true' : 'false' }} }" class="mb-3">
                     <button type="button" @click="open = !open"
-                            class="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-all duration-200 shadow-sm">
+                            class="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 transition-all duration-200 shadow-xs">
                         <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
                         </svg>
@@ -112,7 +112,7 @@
                 @else
                     <div class="space-y-2">
                         @foreach($transactions as $tx)
-                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-3 flex items-center justify-between">
+                            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-3 flex items-center justify-between">
                                 <div class="flex items-center gap-3">
                                     @if($tx->type === 'topup')
                                         <span class="bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 text-xs px-2 py-0.5 rounded-full whitespace-nowrap">儲值</span>

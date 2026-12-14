@@ -25,7 +25,7 @@
         </div>
 
         {{-- 時間面板 --}}
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-5 mb-6" x-data="{ editing: false }">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5 mb-6" x-data="{ editing: false }">
             <div class="flex items-center justify-between mb-3">
                 <div>
                     <p class="text-sm text-gray-500 dark:text-gray-400">訂餐時間</p>
@@ -72,15 +72,15 @@
 
         {{-- 統計卡片 --}}
         <div class="grid grid-cols-3 gap-4 mb-6">
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4 text-center">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 text-center">
                 <p class="text-xs text-gray-500 dark:text-gray-400">訂單筆數</p>
                 <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ $orderCount }}</p>
             </div>
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4 text-center">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 text-center">
                 <p class="text-xs text-gray-500 dark:text-gray-400">訂餐人數</p>
                 <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ $userCount }}</p>
             </div>
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4 text-center">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 text-center">
                 <p class="text-xs text-gray-500 dark:text-gray-400">總金額</p>
                 <p class="text-2xl font-bold text-gray-900 dark:text-white">NT${{ number_format($totalAmount, 0) }}</p>
             </div>
@@ -96,7 +96,7 @@
             $noteOrders = $schedule->orders->filter(fn($o) => !blank($o->note));
         @endphp
         @if($itemStats->isNotEmpty())
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-5 mb-6">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5 mb-6">
                 <h2 class="font-semibold text-gray-900 dark:text-white mb-3">品項統計</h2>
                 <table class="w-full text-sm">
                     <thead>
@@ -143,12 +143,12 @@
         @else
             <div class="space-y-3">
                 @foreach($schedule->orders as $order)
-                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4">
                         <div class="flex justify-between items-start">
                             <div>
                                 <span class="font-medium text-gray-900 dark:text-white">{{ $order->user->name }}</span>
                                 @if($order->proxy_admin_id)
-                                    <span class="ml-2 bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 text-xs px-2 py-0.5 rounded">代訂（{{ $order->proxyAdmin->name }}）</span>
+                                    <span class="ml-2 bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 text-xs px-2 py-0.5 rounded-sm">代訂（{{ $order->proxyAdmin->name }}）</span>
                                 @endif
                                 <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{{ $order->created_at->format('H:i') }}</p>
                             </div>

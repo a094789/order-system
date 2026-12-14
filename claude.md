@@ -13,21 +13,25 @@ Laravel 13 訂餐系統，支援一般用戶線上訂餐與管理員後台管理
 |------|------|
 | PHP | 8.5.4 |
 | Laravel | 13.46.0 |
-| Laravel Breeze | 2.4.3 |
+| Laravel Fortify | 1.45.0 |
+| Livewire | 4.4.12 |
+| Flux UI | 2.22.0 |
 | MariaDB | 11.8.6 |
 | Nginx | 1.28.3 |
 | Node.js | 22.22.2 |
 | npm | 10.9.7 |
 | Composer | 2.9.8 |
-| Tailwind CSS | 3.1.0 |
-| @tailwindcss/forms | 0.5.2 |
-| @tailwindcss/vite | 4.0.0 |
+| Tailwind CSS | 4.3.5 |
+| @tailwindcss/forms | 0.5.11 |
+| Vite（vite-plus） | 8.3 |
 
 **已安裝 PHP 擴充套件：** bcmath, curl, gd, intl, mbstring, redis, xml, zip
 
 **專案路徑：** `/var/www/order-system`
 
 **Docker：** 部署方式見 `docker/README.md`（nginx + PHP 8.5-FPM + MariaDB 11.8）
+
+**專案骨架：** Laravel Livewire Starter Kit（2026-12，取代原本的 Laravel Breeze）
 
 ---
 
@@ -55,9 +59,22 @@ Laravel 13 訂餐系統，支援一般用戶線上訂餐與管理員後台管理
 ## 核心功能模組
 
 ### 1. 認證模組
-- 使用 Laravel Breeze 處理登入 / 登出
-- 根據 `role` 欄位區分導向頁面（一般用戶 → 訂餐首頁；管理員 → 後台）
+- 使用 **Laravel Fortify**（Starter Kit 內建）處理登入、登出、註冊、忘記密碼、兩步驟驗證；路由由 Fortify 註冊，畫面在 `resources/views/pages/auth/`
+- 功能開關在 `config/fortify.php`：目前啟用註冊、重設密碼、兩步驟驗證（使用者自行在「帳號安全」開啟）；**Email 驗證與 Passkey 關閉**
+- 「帳號安全」（`/settings/security`）提供修改密碼與 2FA；「外觀」（`/settings/appearance`）切換深淺色。Starter Kit 的個人資料編輯與刪除帳號功能已移除（帳號由管理員管理，刪除帳號會連帶刪除訂單與錢包紀錄）
+- **登入規則集中處理，所有登入方式都必須共用：**
+  - `App\Actions\Auth\EnsureUserCanLogIn`：判斷帳號能否登入（停用帳號會被擋下）
+  - `App\Http\Responses\LoginResponse`：登入後依角色導向，使用 `User::homeUrl()`（管理員 → 後台，一般用戶 → 訂餐頁）
+  - `App\Http\Middleware\CheckActive`：每個請求再檢查一次，停用的帳號立即登出
+- 密碼規則：`App\Rules\StrongPassword`（至少 8 碼，大寫／小寫／數字／符號至少三類），經由 `App\Concerns\PasswordValidationRules` 套用到註冊、重設密碼、修改密碼
 - Middleware 保護各自路由
+
+#### 未來串接 OpenID（OIDC）
+預計使用 Laravel Socialite（搭配 SocialiteProviders 的 OIDC／Keycloak／Azure 等 provider）。實作時：
+1. 新增 `user_identities` 資料表（`user_id`、`provider`、`provider_user_id`），不要在 `users` 加 `xxx_id` 欄位，以便支援多個提供者
+2. 回呼（callback）找到或對應使用者後，**先呼叫 `EnsureUserCanLogIn`**，再 `Auth::login($user)`，最後 `redirect()->intended($user->homeUrl())`
+3. 以 Email 對應既有的本地帳號；`users.email` 必須維持唯一
+4. 只用 OpenID 登入的使用者可能沒有本地密碼，「確認密碼」頁面（`password.confirm`）需要另外處理
 
 ### 2. 餐廳與菜單管理（管理員）
 - 餐廳：名稱、描述、圖片、狀態（啟用/停用）
@@ -116,9 +133,13 @@ wallet_transactions
 
 ## 前端設計規範
 
-- **CSS 框架：** Tailwind CSS 3.1.0，搭配 `@tailwindcss/forms` 處理表單元件樣式
+- **CSS 框架：** Tailwind CSS 4（設定寫在 `resources/css/app.css`，沒有 `tailwind.config.js`），搭配 `@tailwindcss/forms` 處理訂餐系統頁面的表單樣式；Starter Kit 的頁面（登入、設定）使用 Flux UI 元件
+- **版面：** 訂餐系統頁面使用 `<x-app-layout>`（`resources/views/components/app-layout.blade.php`），外框是 Starter Kit 的 Flux 側邊欄（`resources/views/layouts/app/sidebar.blade.php`），導覽選單也在這裡
+- **Alpine.js：** 由 Livewire 提供，**不要**在 `resources/js/app.js` 另外引入或啟動 Alpine，否則會載入兩份
+- 訂餐系統頁面的連結不要加 `wire:navigate`（頁面內有自己的 `<script>`，需要完整重新載入）
 - **RWD：** 以 Mobile First 為基礎，使用 Tailwind 斷點（`sm` / `md` / `lg` / `xl`）適配各裝置
-- **深/淺色模式：** 使用 Tailwind `dark:` variant，預設跟隨系統主題（`darkMode: 'media'`）；所有頁面元件須同時定義 light / dark 兩套樣式
+- **深/淺色模式：** 使用 Tailwind `dark:` variant（`.dark` class），由 Flux 的 `$flux.appearance` 管理，設定存在 localStorage 的 `flux.appearance`（舊版的 `theme` 會自動轉換）；所有頁面元件須同時定義 light / dark 兩套樣式
+- **介面語系：** `APP_LOCALE=zh_TW`；Starter Kit 的字串翻譯在 `lang/zh_TW.json`、`lang/zh_TW/*.php`
 - 禁止使用 inline style 處理顏色與間距，一律透過 Tailwind class 管理
 
 ---
@@ -159,7 +180,8 @@ wallet_transactions
 - 停用帳號（`is_active = false`）需在登入驗證及每個請求的 Middleware 中檢查，停用用戶應立即無法使用任何功能
 - 菜單價格存於 `order_items.unit_price`（快照），不受後續菜單改價影響
 - 代訂餐時 `orders.proxy_admin_id` 記錄操作管理員 ID；管理員自行訂餐時 `proxy_admin_id` 為 `null`，`user_id` 即為該管理員自身
-- 前端使用 Blade + Vite（Breeze 預設），可視需求引入 Alpine.js
+- 前端使用 Blade + Vite；訂餐系統頁面是傳統的 Controller + Blade，Starter Kit 的設定頁是 Livewire 元件
+- 測試：`tests/Feature/OrderSystem/` 涵蓋訂餐、錢包、管理員與登入規則。主機的 PHP 沒有 pdo_sqlite，請用 Docker 執行（見 `docker/README.md`）
 - 金額計算統一使用 `bcmath` 擴充套件，避免浮點數誤差
 
 ---
@@ -1275,3 +1297,15 @@ PATCH /admin/users/{user}        → UserController@update  admin.users.update
 - Tailwind CSS 維持 3.x（升級 4.x 需改寫設定與樣式，另案評估）
 - 新增 `Dockerfile`、`compose.yaml`、`docker/`：nginx、PHP-FPM、MariaDB 三個容器，`storage/` 與資料庫使用 volume
 - 測試改在 Docker 的 `test` stage 執行（主機 PHP 沒有 pdo_sqlite）；Breeze 預設的 15 個測試與目前系統行為不符，升級前即失敗
+
+---
+
+## 更新紀錄 — 2026-12-14（改用 Livewire Starter Kit）
+
+- 專案骨架改為 Laravel Livewire Starter Kit：Fortify、Livewire 4、Flux UI 2、Tailwind CSS 4；移除 Laravel Breeze 與 9 個 Breeze 認證 Controller
+- 資料庫結構不變，只新增兩個 migration：`add_two_factor_columns_to_users_table`（2FA 欄位）、`create_passkeys_table`（Passkey 目前關閉，資料表先建立）
+- 舊頁面以 `@tailwindcss/upgrade` 轉換為 Tailwind 4，放進 Starter Kit 的側邊欄版面；深色模式的中性灰覆寫樣式搬到 `resources/css/app.css`
+- 新增 `lang/zh_TW`，需在 `.env` 設定 `APP_LOCALE=zh_TW`
+- 不再使用 `doctrine/dbal`（Laravel 11 起不需要）
+- 以正式資料庫的複本演練：migration 只新增上述兩項、既有帳號可正常登入、各頁面與圖片正常
+

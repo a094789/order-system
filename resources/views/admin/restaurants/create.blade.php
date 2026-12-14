@@ -6,7 +6,7 @@
         </a>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">新增餐廳</h1>
 
-        <form method="POST" action="{{ route('admin.restaurants.store') }}" enctype="multipart/form-data" class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 space-y-4">
+        <form method="POST" action="{{ route('admin.restaurants.store') }}" enctype="multipart/form-data" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 space-y-4">
             @csrf
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">餐廳名稱 <span class="text-red-500">*</span></label>
@@ -44,7 +44,7 @@
                         <label class="flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-300 cursor-pointer select-none">
                             <input type="checkbox" name="closed_days[]" value="{{ $i }}"
                                    {{ in_array($i, old('closed_days', [])) ? 'checked' : '' }}
-                                   class="rounded border-gray-300 dark:border-gray-600 text-indigo-600">
+                                   class="rounded-sm border-gray-300 dark:border-gray-600 text-indigo-600">
                             <span>週{{ $day }}</span>
                         </label>
                     @endforeach
@@ -52,7 +52,7 @@
                 <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">排程至公休日時將提示確認</p>
             </div>
             <div class="flex items-center gap-2">
-                <input type="checkbox" name="is_active" id="is_active" value="1" checked class="rounded">
+                <input type="checkbox" name="is_active" id="is_active" value="1" checked class="rounded-sm">
                 <label for="is_active" class="text-sm text-gray-700 dark:text-gray-300">啟用</label>
             </div>
             <div class="flex gap-3">

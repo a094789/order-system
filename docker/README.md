@@ -33,6 +33,7 @@ cp .env.example .env
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://你的網域
+APP_LOCALE=zh_TW
 
 DB_CONNECTION=mysql
 DB_DATABASE=order_system

@@ -29,15 +29,15 @@
                     else $statusKey = 'preview';
                 @endphp
                 <div x-show="showCard('{{ $statusKey }}', '{{ $dateStr }}')"
-                     class="relative rounded-xl shadow overflow-hidden cursor-pointer {{ $statusKey === 'passed' ? 'opacity-60' : '' }} bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150"
+                     class="relative rounded-xl shadow-sm overflow-hidden cursor-pointer {{ $statusKey === 'passed' ? 'opacity-60' : '' }} bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150"
                      onclick="window.location='{{ route('menu.show', $schedule) }}'">
                     @if($schedule->restaurant->image_path)
                         <div class="h-32 overflow-hidden relative">
                             <img src="{{ Storage::url($schedule->restaurant->image_path) }}" class="w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                            <div class="absolute inset-0 bg-linear-to-t from-black/60 to-transparent"></div>
                         </div>
                     @else
-                        <div class="h-32 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600 flex items-center justify-center">
+                        <div class="h-32 bg-linear-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600 flex items-center justify-center">
                             <svg class="w-12 h-12 text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                         </div>
                     @endif

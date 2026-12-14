@@ -5,7 +5,7 @@
         @php $hasFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo) || !empty($action); @endphp
         <div x-data="{ open: {{ $hasFilters ? 'true' : 'false' }} }" class="mb-4">
             <button type="button" @click="open = !open"
-                    class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/80 transition-all duration-200 shadow-sm">
+                    class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/80 transition-all duration-200 shadow-xs">
                 <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
                 </svg>
@@ -15,7 +15,7 @@
                 </svg>
             </button>
             <form method="GET" x-show="open" x-transition style="display:none"
-                  class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm p-5 mt-3">
+                  class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xs p-5 mt-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
                         <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">搜尋（姓名／帳號／描述）</label>
@@ -69,7 +69,7 @@
                     <option value="all" {{ ($perPageAll??false) ? 'selected' : '' }}>全部顯示</option>
                 </select>
             </div>
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow overflow-x-auto">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-xs uppercase">
                         <tr>

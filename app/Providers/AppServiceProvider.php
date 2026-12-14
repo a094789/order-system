@@ -9,6 +9,7 @@ use App\Models\Restaurant;
 use App\Models\User;
 use App\Models\WalletTransaction;
 use App\Observers\ActivityObserver;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -26,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // 正式環境禁止 migrate:fresh、db:wipe 等會清空資料的指令
+        DB::prohibitDestructiveCommands(app()->isProduction());
+
         Restaurant::observe(ActivityObserver::class);
         MenuItem::observe(ActivityObserver::class);
         DailySchedule::observe(ActivityObserver::class);

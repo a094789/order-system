@@ -11,7 +11,7 @@
             <div class="relative h-44 rounded-xl overflow-hidden mb-4 cursor-zoom-in group"
                  onclick="openLightbox('{{ $bannerUrl }}', '{{ addslashes($schedule->restaurant->name) }}')">
                 <img src="{{ $bannerUrl }}" class="w-full h-full object-cover">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="absolute inset-0 bg-linear-to-t from-black/60 to-transparent"></div>
                 <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
                     <span class="bg-black/50 text-white rounded-full p-2">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
@@ -38,11 +38,11 @@
                 <div class="grid {{ $cols }} gap-2">
                     @foreach($menuImages as $img)
                         @php $imgUrl = Storage::url($img->image_path); @endphp
-                        <div class="relative rounded-lg overflow-hidden cursor-zoom-in group aspect-[4/3]"
+                        <div class="relative rounded-lg overflow-hidden cursor-zoom-in group aspect-4/3"
                              onclick="openLightbox('{{ $imgUrl }}', '菜單')">
                             <img src="{{ $imgUrl }}" class="w-full h-full object-cover">
                             <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition flex items-center justify-center">
-                                <svg class="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition drop-shadow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+                                <svg class="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition drop-shadow-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
                             </div>
                         </div>
                     @endforeach
@@ -79,7 +79,7 @@
                         <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide pt-2">{{ $category }}</h3>
                     @endif
                     @foreach($items as $item)
-                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4 flex items-center gap-4">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 flex items-center gap-4">
                             <div class="flex-1 min-w-0">
                                 <h4 class="font-medium text-gray-900 dark:text-white">{{ $item->name }}</h4>
                                 @if($item->description)
@@ -87,13 +87,13 @@
                                 @endif
                                 <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-1">NT${{ number_format($item->price, 0) }}</p>
                             </div>
-                            <div class="flex-shrink-0">
+                            <div class="shrink-0">
                                 @if($isOrderable)
                                     <div class="flex items-center gap-2">
                                         <button type="button" @click="decrement({{ $item->id }})" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-600 font-bold text-lg leading-none">−</button>
                                         <input type="number" x-model.number="quantities[{{ $item->id }}]" min="0" max="999"
                                                x-on:change="quantities[{{ $item->id }}] = Math.min(999, Math.max(0, parseInt($el.value) || 0))"
-                                               class="qty-input w-16 text-center border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm py-1">
+                                               class="qty-input w-16 text-center border border-gray-300 dark:border-gray-600 rounded-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm py-1">
                                         <button type="button" @click="increment({{ $item->id }})" class="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center hover:bg-indigo-600 font-bold text-lg leading-none">+</button>
                                     </div>
                                 @else
@@ -106,7 +106,7 @@
             </div>
 
             @if($isOrderable)
-                <form method="POST" action="{{ route('orders.store') }}" class="mt-6 bg-white dark:bg-gray-800 rounded-xl shadow p-4 space-y-4">
+                <form method="POST" action="{{ route('orders.store') }}" class="mt-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 space-y-4">
                     @csrf
                     <input type="hidden" name="schedule_id" value="{{ $schedule->id }}">
 

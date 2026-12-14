@@ -7,7 +7,7 @@
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">編輯餐廳</h1>
 
         {{-- 主表單：基本資料 + 封面圖片 --}}
-        <form method="POST" action="{{ route('admin.restaurants.update', $restaurant) }}" enctype="multipart/form-data" class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 space-y-4 mb-4">
+        <form method="POST" action="{{ route('admin.restaurants.update', $restaurant) }}" enctype="multipart/form-data" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 space-y-4 mb-4">
             @csrf @method('PUT')
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">餐廳名稱 <span class="text-red-500">*</span></label>
@@ -35,7 +35,7 @@
                              onclick="openLightbox('{{ Storage::url($restaurant->image_path) }}', '{{ addslashes($restaurant->name) }}')">
                         <button type="button"
                                 onclick="if(confirm('確定刪除封面圖片？')){ document.getElementById('rm_cover').value='1'; this.closest('form').submit(); }"
-                                class="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow">
+                                class="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-sm">
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
                     </div>
@@ -51,7 +51,7 @@
                         <label class="flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-300 cursor-pointer select-none">
                             <input type="checkbox" name="closed_days[]" value="{{ $i }}"
                                    {{ in_array($i, old('closed_days', $restaurant->closed_days ?? [])) ? 'checked' : '' }}
-                                   class="rounded border-gray-300 dark:border-gray-600 text-indigo-600">
+                                   class="rounded-sm border-gray-300 dark:border-gray-600 text-indigo-600">
                             <span>週{{ $day }}</span>
                         </label>
                     @endforeach
@@ -59,7 +59,7 @@
                 <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">排程至公休日時將提示確認</p>
             </div>
             <div class="flex items-center gap-2">
-                <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', $restaurant->is_active) ? 'checked' : '' }} class="rounded">
+                <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', $restaurant->is_active) ? 'checked' : '' }} class="rounded-sm">
                 <label for="is_active" class="text-sm text-gray-700 dark:text-gray-300">啟用</label>
             </div>
             <div class="flex gap-3">
@@ -69,7 +69,7 @@
         </form>
 
         {{-- 菜單圖片管理（獨立區塊，避免巢狀表單）--}}
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-6">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6">
             <h2 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">菜單圖片（最多 3 張）</h2>
 
             @if($restaurant->menuImages->isNotEmpty())
@@ -85,7 +85,7 @@
                                   onsubmit="return confirm('刪除此圖片？')">
                                 @csrf @method('DELETE')
                                 <button type="submit"
-                                        class="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow">
+                                        class="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-sm">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
                             </form>

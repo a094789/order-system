@@ -36,9 +36,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
-COPY vite.config.js postcss.config.js tailwind.config.js ./
+COPY vite.config.js ./
 COPY resources ./resources
-# tailwind.config.js 會掃描框架的分頁模板
+# app.css 會引入 Flux 的樣式，並掃描 Flux 與框架分頁的模板
+COPY --from=vendor /var/www/html/vendor/livewire/flux ./vendor/livewire/flux
 COPY --from=vendor /var/www/html/vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
      ./vendor/laravel/framework/src/Illuminate/Pagination/resources/views
 RUN npm run build

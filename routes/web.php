@@ -13,18 +13,14 @@ use App\Http\Controllers\Admin\WalletController as AdminWalletController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    if (!auth()->check()) {
-        return redirect()->route('login');
-    }
-    return auth()->user()->isAdmin()
-        ? redirect()->route('admin.dashboard')
-        : redirect()->route('menu.index');
-});
+    return auth()->check()
+        ? redirect(auth()->user()->homeUrl())
+        : redirect()->route('login');
+})->name('home');
 
 // 一般用戶路由
 Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
-    Route::get('/menu/more', [MenuController::class, 'more'])->name('menu.more');
     Route::get('/menu/more', [MenuController::class, 'more'])->name('menu.more');
     Route::get('/menu/{schedule}', [MenuController::class, 'show'])->name('menu.show');
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
@@ -65,4 +61,5 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 });
 
-require __DIR__.'/auth.php';
+// 登入、註冊、忘記密碼、兩步驟驗證等路由由 Laravel Fortify 註冊
+require __DIR__.'/settings.php';

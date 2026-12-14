@@ -3,19 +3,19 @@
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">後台首頁</h1>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4">
                 <p class="text-sm text-gray-500 dark:text-gray-400">用戶總數</p>
                 <p class="text-3xl font-bold text-gray-900 dark:text-white mt-1">{{ $userCount }}</p>
             </div>
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4">
                 <p class="text-sm text-gray-500 dark:text-gray-400">啟用餐廳</p>
                 <p class="text-3xl font-bold text-gray-900 dark:text-white mt-1">{{ $restaurantCount }}</p>
             </div>
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4">
                 <p class="text-sm text-gray-500 dark:text-gray-400">今日訂單</p>
                 <p class="text-3xl font-bold text-gray-900 dark:text-white mt-1">{{ $todayOrders }}</p>
             </div>
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4">
                 <p class="text-sm text-gray-500 dark:text-gray-400">今日營業額</p>
                 <p class="text-3xl font-bold text-gray-900 dark:text-white mt-1">NT${{ number_format($todayRevenue, 0) }}</p>
             </div>

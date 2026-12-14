@@ -8,7 +8,7 @@
         @if($schedule->restaurant->image_path)
             <div class="relative h-36 rounded-xl overflow-hidden mb-4">
                 <img src="{{ Storage::url($schedule->restaurant->image_path) }}" class="w-full h-full object-cover">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="absolute inset-0 bg-linear-to-t from-black/60 to-transparent"></div>
                 <div class="absolute bottom-3 left-4">
                     <h1 class="text-xl font-bold text-white">{{ $schedule->restaurant->name }}</h1>
                 </div>
@@ -30,17 +30,17 @@
                         <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide pt-2">{{ $category }}</h3>
                     @endif
                     @foreach($items as $item)
-                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4 flex items-center gap-4">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 flex items-center gap-4">
                             @if($item->image_path)
-                                <img src="{{ Storage::url($item->image_path) }}" class="w-16 h-16 rounded-lg object-cover flex-shrink-0">
+                                <img src="{{ Storage::url($item->image_path) }}" class="w-16 h-16 rounded-lg object-cover shrink-0">
                             @endif
                             <div class="flex-1">
                                 <h4 class="font-medium text-gray-900 dark:text-white">{{ $item->name }}</h4>
                                 <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400">NT${{ number_format($item->price, 0) }}</p>
                             </div>
-                            <div class="flex items-center gap-2 flex-shrink-0">
+                            <div class="flex items-center gap-2 shrink-0">
                                 <button type="button" @click="decrement({{ $item->id }})" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-600 font-bold text-lg leading-none">−</button>
-                                <input type="number" x-model.number="quantities[{{ $item->id }}]" min="0" class="w-12 text-center border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm py-1" readonly>
+                                <input type="number" x-model.number="quantities[{{ $item->id }}]" min="0" class="w-12 text-center border border-gray-300 dark:border-gray-600 rounded-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm py-1" readonly>
                                 <button type="button" @click="increment({{ $item->id }})" class="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center hover:bg-indigo-600 font-bold text-lg leading-none">+</button>
                             </div>
                         </div>
@@ -48,7 +48,7 @@
                 @endforeach
             </div>
 
-            <form method="POST" action="{{ route('admin.users.proxy-order.store', $user) }}" class="bg-white dark:bg-gray-800 rounded-xl shadow p-4 space-y-4">
+            <form method="POST" action="{{ route('admin.users.proxy-order.store', $user) }}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 space-y-4">
                 @csrf
                 <input type="hidden" name="schedule_id" value="{{ $schedule->id }}">
                 @foreach($menuItems as $item)

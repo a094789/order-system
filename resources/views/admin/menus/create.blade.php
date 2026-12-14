@@ -6,7 +6,7 @@
         </a>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">新增菜單項目</h1>
 
-        <form method="POST" action="{{ route('admin.restaurants.menu.store', $restaurant) }}" class="bg-white dark:bg-gray-800 rounded-xl shadow p-6 space-y-4">
+        <form method="POST" action="{{ route('admin.restaurants.menu.store', $restaurant) }}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 space-y-4">
             @csrf
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">名稱 <span class="text-red-500">*</span></label>
@@ -32,7 +32,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <input type="checkbox" name="is_active" id="is_active" value="1" checked class="rounded">
+                <input type="checkbox" name="is_active" id="is_active" value="1" checked class="rounded-sm">
                 <label for="is_active" class="text-sm text-gray-700 dark:text-gray-300">啟用</label>
             </div>
             <div class="flex gap-3">

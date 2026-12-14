@@ -5,7 +5,7 @@
         @php $hasFilters = !empty($search) || ($status ?? '') !== '' || ($role ?? '') !== ''; @endphp
         <div x-data="{ open: {{ $hasFilters ? 'true' : 'false' }} }" class="mb-4">
             <button type="button" @click="open = !open"
-                    class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/80 transition-all duration-200 shadow-sm">
+                    class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/80 transition-all duration-200 shadow-xs">
                 <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
                 </svg>
@@ -15,7 +15,7 @@
                 </svg>
             </button>
             <form method="GET" x-show="open" x-transition style="display:none"
-                  class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm p-5 mt-3">
+                  class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xs p-5 mt-3">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">搜尋</label>
@@ -69,7 +69,7 @@
             {{-- ===== 手機版：折疊卡片 ===== --}}
             <div class="sm:hidden space-y-2">
                 @foreach($users as $user)
-                    <div x-data="{ open: false }" class="bg-white dark:bg-gray-800 rounded-xl shadow overflow-hidden">
+                    <div x-data="{ open: false }" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
                         {{-- 收折狀態：只顯示名稱 + 角色 --}}
                         <button type="button" @click="open = !open"
                                 class="w-full flex items-center justify-between px-4 py-3 text-left">
@@ -110,15 +110,15 @@
                                 <span class="text-gray-500 dark:text-gray-400">啟用狀態</span>
                                 @if($user->id === auth()->id())
                                     <span title="無法停用自己" class="relative inline-flex h-6 w-11 items-center rounded-full bg-green-500 opacity-40 cursor-not-allowed">
-                                        <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow translate-x-6"></span>
+                                        <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow-sm translate-x-6"></span>
                                     </span>
                                 @else
                                     <form method="POST" action="{{ route('admin.users.toggle-active', $user) }}"
                                           onsubmit="return confirm('確定{{ $user->is_active ? '停用' : '啟用' }}此帳號？')">
                                         @csrf @method('PATCH')
                                         <button type="submit" title="{{ $user->is_active ? '點擊停用' : '點擊啟用' }}"
-                                                class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 {{ $user->is_active ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600' }}">
-                                            <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 {{ $user->is_active ? 'translate-x-6' : 'translate-x-1' }}"></span>
+                                                class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 {{ $user->is_active ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600' }}">
+                                            <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200 {{ $user->is_active ? 'translate-x-6' : 'translate-x-1' }}"></span>
                                         </button>
                                     </form>
                                 @endif
@@ -139,7 +139,7 @@
                                         @csrf @method('PATCH')
                                         <button type="submit"
                                                 title="{{ $user->isAdmin() ? '降為一般用戶' : '設為管理員' }}"
-                                                class="inline-flex items-center justify-center w-9 h-9 rounded-xl border transition-all duration-200 transform group hover:shadow-md hover:scale-105 focus:outline-none focus:ring-2 focus:ring-opacity-50 {{ $user->isAdmin() ? 'border-orange-200 dark:border-orange-700 text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 hover:bg-orange-100 dark:hover:bg-orange-900/30 hover:border-orange-300 focus:ring-orange-500' : 'border-purple-200 dark:border-purple-700 text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 hover:bg-purple-100 dark:hover:bg-purple-900/30 hover:border-purple-300 focus:ring-purple-500' }}">
+                                                class="inline-flex items-center justify-center w-9 h-9 rounded-xl border transition-all duration-200 transform group hover:shadow-md hover:scale-105 focus:outline-hidden focus:ring-2 focus:ring-opacity-50 {{ $user->isAdmin() ? 'border-orange-200 dark:border-orange-700 text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 hover:bg-orange-100 dark:hover:bg-orange-900/30 hover:border-orange-300 focus:ring-orange-500' : 'border-purple-200 dark:border-purple-700 text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 hover:bg-purple-100 dark:hover:bg-purple-900/30 hover:border-purple-300 focus:ring-purple-500' }}">
                                             @if($user->isAdmin())
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
@@ -157,7 +157,7 @@
                                 @if(!$user->isAdmin() && $user->is_active)
                                     <a href="{{ route('admin.users.proxy-order', $user) }}"
                                        title="代訂餐"
-                                       class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-indigo-200 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-md hover:scale-105 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 transition-all duration-200 transform group">
+                                       class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-indigo-200 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-md hover:scale-105 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 transition-all duration-200 transform group">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                                         </svg>
@@ -173,7 +173,7 @@
                                 {{-- 編輯用戶 --}}
                                 <a href="{{ route('admin.users.edit', $user) }}"
                                    title="編輯用戶"
-                                   class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-teal-200 dark:border-teal-700 text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 hover:bg-teal-100 dark:hover:bg-teal-900/30 hover:border-teal-300 dark:hover:border-teal-600 hover:shadow-md hover:scale-105 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50 transition-all duration-200 transform group">
+                                   class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-teal-200 dark:border-teal-700 text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 hover:bg-teal-100 dark:hover:bg-teal-900/30 hover:border-teal-300 dark:hover:border-teal-600 hover:shadow-md hover:scale-105 focus:outline-hidden focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50 transition-all duration-200 transform group">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                     </svg>
@@ -185,7 +185,7 @@
             </div>
 
             {{-- ===== 桌面版：表格 ===== --}}
-            <div class="hidden sm:block bg-white dark:bg-gray-800 rounded-xl shadow overflow-hidden">
+            <div class="hidden sm:block bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
                 <table class="w-full text-sm table-fixed">
                     <colgroup>
                         <col style="width:30%">
@@ -226,15 +226,15 @@
                                 <td class="px-4 py-3 text-center">
                                     @if($user->id === auth()->id())
                                         <span title="無法停用自己" class="relative inline-flex h-6 w-11 items-center rounded-full bg-green-500 opacity-40 cursor-not-allowed">
-                                            <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow translate-x-6"></span>
+                                            <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow-sm translate-x-6"></span>
                                         </span>
                                     @else
                                         <form method="POST" action="{{ route('admin.users.toggle-active', $user) }}"
                                               onsubmit="return confirm('確定{{ $user->is_active ? '停用' : '啟用' }}此帳號？')">
                                             @csrf @method('PATCH')
                                             <button type="submit" title="{{ $user->is_active ? '點擊停用' : '點擊啟用' }}"
-                                                    class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 {{ $user->is_active ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600' }}">
-                                                <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 {{ $user->is_active ? 'translate-x-6' : 'translate-x-1' }}"></span>
+                                                    class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 {{ $user->is_active ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600' }}">
+                                                <span class="inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200 {{ $user->is_active ? 'translate-x-6' : 'translate-x-1' }}"></span>
                                             </button>
                                         </form>
                                     @endif
@@ -254,7 +254,7 @@
                                                 @csrf @method('PATCH')
                                                 <button type="submit"
                                                         title="{{ $user->isAdmin() ? '降為一般用戶' : '設為管理員' }}"
-                                                        class="inline-flex items-center justify-center w-9 h-9 rounded-xl border transition-all duration-200 transform group hover:shadow-md hover:scale-105 focus:outline-none focus:ring-2 focus:ring-opacity-50 {{ $user->isAdmin() ? 'border-orange-200 dark:border-orange-700 text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 hover:bg-orange-100 dark:hover:bg-orange-900/30 hover:border-orange-300 focus:ring-orange-500' : 'border-purple-200 dark:border-purple-700 text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 hover:bg-purple-100 dark:hover:bg-purple-900/30 hover:border-purple-300 focus:ring-purple-500' }}">
+                                                        class="inline-flex items-center justify-center w-9 h-9 rounded-xl border transition-all duration-200 transform group hover:shadow-md hover:scale-105 focus:outline-hidden focus:ring-2 focus:ring-opacity-50 {{ $user->isAdmin() ? 'border-orange-200 dark:border-orange-700 text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 hover:bg-orange-100 dark:hover:bg-orange-900/30 hover:border-orange-300 focus:ring-orange-500' : 'border-purple-200 dark:border-purple-700 text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-900/20 hover:bg-purple-100 dark:hover:bg-purple-900/30 hover:border-purple-300 focus:ring-purple-500' }}">
                                                     @if($user->isAdmin())
                                                         <svg class="w-4 h-4 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
@@ -271,7 +271,7 @@
                                         @if(!$user->isAdmin() && $user->is_active)
                                             <a href="{{ route('admin.users.proxy-order', $user) }}"
                                                title="代訂餐"
-                                               class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-indigo-200 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-md hover:scale-105 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 transition-all duration-200 transform group">
+                                               class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-indigo-200 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-md hover:scale-105 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 transition-all duration-200 transform group">
                                                 <svg class="w-4 h-4 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                                                 </svg>
@@ -287,7 +287,7 @@
                                         {{-- 編輯用戶 --}}
                                         <a href="{{ route('admin.users.edit', $user) }}"
                                            title="編輯用戶"
-                                           class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-teal-200 dark:border-teal-700 text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 hover:bg-teal-100 dark:hover:bg-teal-900/30 hover:border-teal-300 dark:hover:border-teal-600 hover:shadow-md hover:scale-105 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50 transition-all duration-200 transform group">
+                                           class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-teal-200 dark:border-teal-700 text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 hover:bg-teal-100 dark:hover:bg-teal-900/30 hover:border-teal-300 dark:hover:border-teal-600 hover:shadow-md hover:scale-105 focus:outline-hidden focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50 transition-all duration-200 transform group">
                                             <svg class="w-4 h-4 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                             </svg>

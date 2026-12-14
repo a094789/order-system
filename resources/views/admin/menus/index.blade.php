@@ -12,7 +12,7 @@
         @if($menuItems->isEmpty())
             <p class="text-gray-500 dark:text-gray-400">尚無菜單項目。</p>
         @else
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow overflow-hidden">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-xs uppercase">
                         <tr>

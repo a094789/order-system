@@ -6,16 +6,16 @@
         </div>
 
         <div x-data="{ ...menuFilter(), hasMore: {{ $hasMore ? 'true' : 'false' }}, lastDate: '{{ $lastDate }}' }"
-             class="mb-6 bg-white dark:bg-gray-800 rounded-xl shadow p-4 space-y-3">
+             class="mb-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 space-y-3">
             <div class="flex flex-wrap gap-2">
                 <button @click="toggleStatus('orderable')" :class="filters.orderable ? 'bg-green-500 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'" class="px-3 py-1.5 rounded-full text-sm font-medium transition">訂餐中</button>
                 <button @click="toggleStatus('preview')" :class="filters.preview ? 'bg-blue-500 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'" class="px-3 py-1.5 rounded-full text-sm font-medium transition">預告</button>
                 <button @click="toggleStatus('passed')" :class="filters.passed ? 'bg-gray-400 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'" class="px-3 py-1.5 rounded-full text-sm font-medium transition">已截止</button>
                 <div class="flex items-center gap-2 ml-auto">
                     <label class="text-xs text-gray-500 dark:text-gray-400">從</label>
-                    <input type="date" x-model="dateFrom" class="text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-2 py-1">
+                    <input type="date" x-model="dateFrom" class="text-sm border border-gray-300 dark:border-gray-600 rounded-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-2 py-1">
                     <label class="text-xs text-gray-500 dark:text-gray-400">到</label>
-                    <input type="date" x-model="dateTo" class="text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-2 py-1">
+                    <input type="date" x-model="dateTo" class="text-sm border border-gray-300 dark:border-gray-600 rounded-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-2 py-1">
                     <button x-show="dateFrom || dateTo" @click="dateFrom=''; dateTo=''" class="text-xs text-red-500 hover:text-red-700">清除</button>
                 </div>
             </div>
@@ -30,7 +30,7 @@
                 @include('menu.partials.schedule-groups')
             </div>
 
-            <div x-ref="sentinel" class="flex justify-center py-3 min-h-[1px]">
+            <div x-ref="sentinel" class="flex justify-center py-3 min-h-px">
                 <svg x-show="loading" class="w-5 h-5 animate-spin text-gray-400 dark:text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>

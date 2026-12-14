@@ -1,3 +1,100 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@plugin '@tailwindcss/forms';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    --color-accent: var(--color-neutral-800);
+    --color-accent-content: var(--color-neutral-800);
+    --color-accent-foreground: var(--color-white);
+}
+
+@layer theme {
+    .dark {
+        --color-accent: var(--color-white);
+        --color-accent-content: var(--color-white);
+        --color-accent-foreground: var(--color-neutral-800);
+    }
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* \[:where(&)\]:size-4 {
+    @apply size-4;
+} */
+
+/* ---------------------------------------------------------------
+ * 訂餐系統頁面樣式（由舊版 Tailwind 3 版面搬移）
+ * ------------------------------------------------------------- */
+
+/* Tailwind 4 的按鈕預設游標改為 default，維持舊版的 pointer */
+@layer base {
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+.dark input[type='date'],
+.dark input[type='time'] {
+    color-scheme: dark;
+}
+
+/* 深色模式：以中性灰取代 Tailwind 帶藍色調的 gray */
+.dark,
+.dark body { background-color: #111111; }
+.dark .dark\:bg-gray-900 { background-color: #111111; }
+.dark .dark\:bg-gray-800 { background-color: #1e1e1e; }
+.dark .dark\:bg-gray-700 { background-color: #2d2d2d; }
+.dark .dark\:bg-gray-600 { background-color: #404040; }
+.dark .dark\:hover\:bg-gray-700:hover,
+.dark .dark\:hover\:bg-gray-700\/50:hover,
+.dark .dark\:hover\:bg-gray-700\/80:hover { background-color: rgba(54, 54, 54, 0.7); }
+.dark .dark\:hover\:bg-gray-600:hover { background-color: #3d3d3d; }
+.dark .dark\:border-gray-700 { border-color: #3a3a3a; }
+.dark .dark\:border-gray-600 { border-color: #4e4e4e; }
+.dark .dark\:divide-gray-700 > * + * { border-color: #3a3a3a; }

@@ -4,7 +4,7 @@
 
         <div class="grid lg:grid-cols-3 gap-6">
             {{-- 新增排程表單 --}}
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-5">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">新增排程</h2>
                 <form method="POST" action="{{ route('admin.schedules.store') }}" class="space-y-3" x-data="restaurantPicker()">
                     @csrf
@@ -63,7 +63,7 @@
                 @php $hasFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo) || ($status ?? '') !== '' || !empty($filterById); @endphp
                 <div x-data="{ open: {{ $hasFilters ? 'true' : 'false' }} }">
                     <button type="button" @click="open = !open"
-                            class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/80 transition-all duration-200 shadow-sm">
+                            class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/80 transition-all duration-200 shadow-xs">
                         <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
                         </svg>
@@ -73,7 +73,7 @@
                         </svg>
                     </button>
                     <form method="GET" action="{{ route('admin.schedules.index') }}" x-show="open" x-transition style="display:none"
-                          class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm p-4 mt-2">
+                          class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xs p-4 mt-2">
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">餐廳名稱</label>
@@ -130,7 +130,7 @@
                             <option value="all" {{ ($perPageAll??false) ? 'selected' : '' }}>全部顯示</option>
                         </select>
                     </div>
-                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow overflow-hidden">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
                         <table class="w-full text-sm">
                             <thead class="bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-xs uppercase">
                                 <tr>
@@ -230,7 +230,7 @@
      style="display:none">
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 max-w-sm w-full">
         <div class="flex items-start gap-3 mb-4">
-            <div class="flex-shrink-0 w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center">
+            <div class="shrink-0 w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center">
                 <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                 </svg>
