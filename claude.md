@@ -12,8 +12,8 @@ Laravel 13 訂餐系統，支援一般用戶線上訂餐與管理員後台管理
 | 項目 | 版本 |
 |------|------|
 | PHP | 8.5.4 |
-| Laravel | 13.12.0 |
-| Laravel Breeze | 2.4.2 |
+| Laravel | 13.46.0 |
+| Laravel Breeze | 2.4.3 |
 | MariaDB | 11.8.6 |
 | Nginx | 1.28.3 |
 | Node.js | 22.22.2 |
@@ -25,7 +25,9 @@ Laravel 13 訂餐系統，支援一般用戶線上訂餐與管理員後台管理
 
 **已安裝 PHP 擴充套件：** bcmath, curl, gd, intl, mbstring, redis, xml, zip
 
-**專案路徑：** `/var/www/order`
+**專案路徑：** `/var/www/order-system`
+
+**Docker：** 部署方式見 `docker/README.md`（nginx + PHP 8.5-FPM + MariaDB 11.8）
 
 ---
 
@@ -1263,3 +1265,13 @@ PATCH /admin/users/{user}        → UserController@update  admin.users.update
 | 移除上下增減箭頭 | 新增 `qty-input` class + `<style>` 區塊，以 `::webkit-outer-spin-button` / `::webkit-inner-spin-button` pseudo-element CSS 隱藏原生 spinner |
 
 > **技術注意：** Inline style 無法選取偽元素（`::webkit-outer-spin-button`），必須用 `<style>` 區塊；且 `appearance:textfield` 在 Chrome 中會重新啟用 spinner，應使用 `appearance:none` 或保持未設定。
+
+---
+
+## 更新紀錄 — 2026-12-14（套件更新與 Docker 化）
+
+- Laravel 13.14 → 13.46，其餘 Composer 套件更新至最新相容版本（`composer audit` 無漏洞；Guzzle 隨框架升至 8.x，專案未直接使用）
+- npm 套件更新，修正 Vite 等 9 個安全漏洞（`npm audit` 無漏洞）；concurrently 升至 10.x
+- Tailwind CSS 維持 3.x（升級 4.x 需改寫設定與樣式，另案評估）
+- 新增 `Dockerfile`、`compose.yaml`、`docker/`：nginx、PHP-FPM、MariaDB 三個容器，`storage/` 與資料庫使用 volume
+- 測試改在 Docker 的 `test` stage 執行（主機 PHP 沒有 pdo_sqlite）；Breeze 預設的 15 個測試與目前系統行為不符，升級前即失敗
