@@ -8,6 +8,7 @@ use App\Models\DailySchedule;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Support\OrderLineBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -125,17 +126,17 @@ class UserController extends Controller
         }
 
         $menuItems = $schedule->restaurant->menuItems()->where('is_active', true)->get();
+        $formConfig = OrderLineBuilder::formConfig($menuItems);
 
-        return view('admin.users.proxy-order-form', compact('user', 'schedule', 'menuItems'));
+        return view('admin.users.proxy-order-form', compact('user', 'schedule', 'menuItems', 'formConfig'));
     }
 
     public function storeProxyOrder(Request $request, User $user)
     {
         $request->validate([
             'schedule_id' => 'required|exists:daily_schedules,id',
-            'items' => 'required|array',
-            'items.*' => 'nullable|integer|min:0',
             'note' => 'nullable|string|max:500',
+            ...OrderLineBuilder::rules(),
         ]);
 
         $schedule = DailySchedule::findOrFail($request->schedule_id);
@@ -144,29 +145,11 @@ class UserController extends Controller
             return back()->withErrors(['message' => '目前不在訂餐時間內。']);
         }
 
-        $menuItems = $schedule->restaurant->menuItems()->where('is_active', true)->get()->keyBy('id');
-        $lines = [];
-
-        foreach ($request->items as $itemId => $qty) {
-            $qty = (int)$qty;
-            if ($qty <= 0) continue;
-            if (!isset($menuItems[$itemId])) continue;
-
-            $item = $menuItems[$itemId];
-            $lines[] = [
-                'menu_item_id' => $item->id,
-                'item_name' => $item->name,
-                'quantity' => $qty,
-                'unit_price' => $item->price,
-                'subtotal' => bcmul((string)$item->price, (string)$qty, 2),
-            ];
-        }
+        ['lines' => $lines, 'total' => $total] = OrderLineBuilder::build($schedule, $request->input('lines'));
 
         if (empty($lines)) {
             return back()->withErrors(['message' => '請至少選擇一項餐點。']);
         }
-
-        $total = array_sum(array_column($lines, 'subtotal'));
 
         if (bccomp((string)$user->balance, (string)$total, 2) < 0) {
             return back()->withErrors(['message' => '該用戶錢包餘額不足。']);

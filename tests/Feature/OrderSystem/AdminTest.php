@@ -84,7 +84,7 @@ class AdminTest extends TestCase
 
         $this->actingAs($admin)->post(route('admin.users.proxy-order.store', $user), [
             'schedule_id' => $schedule->id,
-            'items' => [$rice->id => 2],
+            'lines' => $this->lines([$rice->id => 2]),
         ])->assertRedirect(route('admin.users.index'));
 
         $order = Order::sole();
@@ -101,7 +101,7 @@ class AdminTest extends TestCase
 
         $this->actingAs($admin)->post(route('orders.store'), [
             'schedule_id' => $schedule->id,
-            'items' => [$rice->id => 1],
+            'lines' => $this->lines([$rice->id => 1]),
         ]);
 
         $order = Order::sole();
@@ -143,7 +143,7 @@ class AdminTest extends TestCase
         $user = $this->member(['balance' => 500]);
         $this->actingAs($user)->post(route('orders.store'), [
             'schedule_id' => $schedule->id,
-            'items' => [$rice->id => 2],
+            'lines' => $this->lines([$rice->id => 2]),
         ]);
         $this->assertSame('300.00', (string) $user->fresh()->balance);
 

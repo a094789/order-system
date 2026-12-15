@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\MenuItemType;
 use App\Http\Controllers\Controller;
 use App\Models\MenuItem;
 use App\Models\Restaurant;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class MenuItemController extends Controller
 {
@@ -26,6 +28,7 @@ class MenuItemController extends Controller
             'name'        => 'required|string|max:20',
             'description' => 'nullable|string|max:20',
             'price'       => 'required|numeric|min:0',
+            'type'        => ['required', Rule::enum(MenuItemType::class)],
             'category'    => 'nullable|string|max:20',
             'is_active'   => 'boolean',
         ]);
@@ -50,6 +53,7 @@ class MenuItemController extends Controller
             'name'        => 'required|string|max:20',
             'description' => 'nullable|string|max:20',
             'price'       => 'required|numeric|min:0',
+            'type'        => ['required', Rule::enum(MenuItemType::class)],
             'category'    => 'nullable|string|max:20',
             'is_active'   => 'boolean',
         ]);

@@ -21,13 +21,22 @@
                           x-on:input="left = 20 - $el.value.length"
                           class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2">{{ old('description', $menu->description) }}</textarea>
             </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">商品種類 <span class="text-red-500">*</span></label>
+                <select name="type" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2">
+                    @foreach(\App\Enums\MenuItemType::cases() as $type)
+                        <option value="{{ $type->value }}" @selected(old('type', $menu->type->value) === $type->value)>{{ $type->label() }}</option>
+                    @endforeach
+                </select>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">選「飲料」時，點餐者需選擇甜度與冰塊。</p>
+            </div>
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">價格 <span class="text-red-500">*</span></label>
                     <input type="number" name="price" value="{{ old('price', (int) $menu->price) }}" step="1" min="0" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">分類</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">分類 <span class="text-xs font-normal text-gray-400">（點餐頁的分組標題，可留空）</span></label>
                     <input type="text" name="category" value="{{ old('category', $menu->category) }}" maxlength="20" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2">
                 </div>
             </div>

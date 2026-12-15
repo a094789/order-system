@@ -98,3 +98,7 @@ select:focus[data-flux-control] {
 .dark .dark\:border-gray-700 { border-color: #3a3a3a; }
 .dark .dark\:border-gray-600 { border-color: #4e4e4e; }
 .dark .dark\:divide-gray-700 > * + * { border-color: #3a3a3a; }
+
+[x-cloak] {
+    display: none !important;
+}

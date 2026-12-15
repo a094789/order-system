@@ -1309,3 +1309,23 @@ PATCH /admin/users/{user}        → UserController@update  admin.users.update
 - 不再使用 `doctrine/dbal`（Laravel 11 起不需要）
 - 以正式資料庫的複本演練：migration 只新增上述兩項、既有帳號可正常登入、各頁面與圖片正常
 
+
+---
+
+## 更新紀錄 — 2026-12-15（商品種類與飲料甜度冰塊）
+
+### 功能
+- 商品新增「商品種類」：餐點（`food`）、飲料（`drink`），定義在 `App\Enums\MenuItemType`。後台新增／編輯商品時用下拉選單選擇；原本的「分類」文字欄仍是點餐頁的分組標題。
+- 飲料點餐時必須選甜度與冰塊。選項全系統共用、店家不可自訂，寫在 `config/ordering.php`（`sugar_levels`、`ice_levels`）。
+- 同一飲料不同甜度冰塊會拆成不同明細行；相同組合會合併數量。
+
+### 資料庫異動（`2026_12_15_000001_add_item_type_and_drink_options`）
+- `menu_items.type`：string(20)，預設 `food`，既有商品全部視為餐點。
+- `order_items.sugar`、`order_items.ice`：string(20) nullable，存選項文字快照，修改設定檔不影響舊訂單。
+
+### 程式結構
+- `App\Support\OrderLineBuilder`：下單、改單、代訂共用。`rules()` 為表單驗證規則，`build()` 驗證甜度冰塊並產生明細與總額，`formConfig()` 產生前端初始資料。
+- 表單欄位由 `items[商品ID]=數量` 改為 `lines[i][menu_item_id|quantity|sugar|ice]`。
+- 共用 Blade 元件：`<x-order.menu-picker>`（商品卡片）、`<x-order.hidden-lines>`（隱藏欄位）、`<x-order.script>`（Alpine `orderForm()`）。`menu/show`、`orders/edit`、`admin/users/proxy-order-form` 都改用這三個元件。
+- `OrderItem::fullName()` 回傳「紅茶（半糖／少冰）」；我的訂單、排程明細、品項統計都改用它，統計會依甜度冰塊分開加總。
+- 順帶修正：總金額為 0 時「確認訂餐」按鈕原本不會停用（`toFixed` 回傳字串與 0 比較），現在會停用。

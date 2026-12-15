@@ -40,4 +40,28 @@ trait CreatesOrderSystemData
 
         return [$schedule, $rice, $soup];
     }
+
+    /**
+     * 把 [商品ID => 數量] 轉成點餐表單送出的明細行格式。
+     *
+     * @param  array<int, int>  $quantities
+     */
+    protected function lines(array $quantities): array
+    {
+        return collect($quantities)
+            ->map(fn ($qty, $id) => ['menu_item_id' => $id, 'quantity' => $qty])
+            ->values()
+            ->all();
+    }
+
+    protected function drink(DailySchedule $schedule, array $attributes = []): MenuItem
+    {
+        return MenuItem::create(array_merge([
+            'restaurant_id' => $schedule->restaurant_id,
+            'name' => '紅茶',
+            'price' => 30,
+            'type' => 'drink',
+            'is_active' => true,
+        ], $attributes));
+    }
 }

@@ -69,6 +69,8 @@ class MenuController extends Controller
         $schedule->load(['restaurant', 'images']);
         $menuItems = $schedule->restaurant->menuItems()->where('is_active', true)->get();
 
-        return view('menu.show', compact('schedule', 'menuItems'));
+        $formConfig = \App\Support\OrderLineBuilder::formConfig($menuItems);
+
+        return view('menu.show', compact('schedule', 'menuItems', 'formConfig'));
     }
 }

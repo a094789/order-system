@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DailySchedule;
 use App\Models\Order;
 use App\Models\WalletTransaction;
+use App\Support\OrderLineBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -47,9 +48,8 @@ class OrderController extends Controller
     {
         $request->validate([
             'schedule_id' => 'required|exists:daily_schedules,id',
-            'items' => 'required|array',
-            'items.*' => 'nullable|integer|min:0',
             'note' => 'nullable|string|max:20',
+            ...OrderLineBuilder::rules(),
         ]);
 
         $schedule = DailySchedule::findOrFail($request->schedule_id);
@@ -58,13 +58,11 @@ class OrderController extends Controller
             return back()->withErrors(['message' => '目前不在訂餐時間內。']);
         }
 
-        $lines = $this->buildOrderLines($schedule, $request->items);
+        ['lines' => $lines, 'total' => $total] = OrderLineBuilder::build($schedule, $request->input('lines'));
 
         if (empty($lines)) {
             return back()->withErrors(['message' => '請至少選擇一項餐點。']);
         }
-
-        $total = array_sum(array_column($lines, 'subtotal'));
         $user = auth()->user();
 
         if (bccomp((string)$user->balance, (string)$total, 2) < 0) {
@@ -116,9 +114,9 @@ class OrderController extends Controller
         }
 
         $menuItems = $schedule->restaurant->menuItems()->where('is_active', true)->get();
-        $currentQty = $order->items->pluck('quantity', 'menu_item_id');
+        $formConfig = OrderLineBuilder::formConfig($menuItems, $order->items);
 
-        return view('orders.edit', compact('order', 'schedule', 'menuItems', 'currentQty'));
+        return view('orders.edit', compact('order', 'schedule', 'menuItems', 'formConfig'));
     }
 
     public function update(Request $request, Order $order)
@@ -138,18 +136,15 @@ class OrderController extends Controller
         }
 
         $request->validate([
-            'items' => 'required|array',
-            'items.*' => 'nullable|integer|min:0',
             'note' => 'nullable|string|max:20',
+            ...OrderLineBuilder::rules(),
         ]);
 
-        $lines = $this->buildOrderLines($schedule, $request->items);
+        ['lines' => $lines, 'total' => $newTotal] = OrderLineBuilder::build($schedule, $request->input('lines'));
 
         if (empty($lines)) {
             return back()->withErrors(['message' => '請至少選擇一項餐點。']);
         }
-
-        $newTotal = array_sum(array_column($lines, 'subtotal'));
         $oldTotal = $order->total_amount;
         $diff = bcsub((string)$newTotal, (string)$oldTotal, 2);
 
@@ -187,28 +182,5 @@ class OrderController extends Controller
         });
 
         return redirect()->route('orders.index')->with('success', '訂單已更新！');
-    }
-
-    private function buildOrderLines(DailySchedule $schedule, array $items): array
-    {
-        $menuItems = $schedule->restaurant->menuItems()->where('is_active', true)->get()->keyBy('id');
-        $lines = [];
-
-        foreach ($items as $itemId => $qty) {
-            $qty = (int)$qty;
-            if ($qty <= 0) continue;
-            if (!isset($menuItems[$itemId])) continue;
-
-            $item = $menuItems[$itemId];
-            $lines[] = [
-                'menu_item_id' => $item->id,
-                'item_name' => $item->name,
-                'quantity' => $qty,
-                'unit_price' => $item->price,
-                'subtotal' => bcmul((string)$item->price, (string)$qty, 2),
-            ];
-        }
-
-        return $lines;
     }
 }

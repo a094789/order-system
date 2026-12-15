@@ -17,7 +17,7 @@
                     <thead class="bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-xs uppercase">
                         <tr>
                             <th class="px-4 py-3 text-left">名稱</th>
-                            <th class="px-4 py-3 text-left">分類</th>
+                            <th class="px-4 py-3 text-left">種類／分類</th>
                             <th class="px-4 py-3 text-right">價格</th>
                             <th class="px-4 py-3 text-left">狀態</th>
                             <th class="px-4 py-3 text-left">操作</th>
@@ -36,7 +36,10 @@
                                         <p class="font-medium text-gray-900 dark:text-white">{{ $item->name }}</p>
                                     </div>
                                 </td>
-                                <td class="px-4 py-3 text-gray-600 dark:text-gray-400">{{ $item->category ?: '—' }}</td>
+                                <td class="px-4 py-3 text-gray-600 dark:text-gray-400">
+                                    <span class="{{ $item->isDrink() ? 'bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300' : 'bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300' }} text-xs px-2 py-0.5 rounded-full">{{ $item->type->label() }}</span>
+                                    @if($item->category)<span class="ml-1">{{ $item->category }}</span>@endif
+                                </td>
                                 <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-white">NT${{ number_format($item->price, 0) }}</td>
                                 <td class="px-4 py-3">
                                     @if($item->is_active)

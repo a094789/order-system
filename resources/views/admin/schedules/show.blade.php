@@ -90,7 +90,7 @@
         @php
             $itemStats = $schedule->orders
                 ->flatMap(fn($o) => $o->items)
-                ->groupBy(fn($i) => $i->displayName())
+                ->groupBy(fn($i) => $i->fullName())
                 ->map(fn($items) => $items->sum('quantity'))
                 ->sortByDesc(fn($qty) => $qty);
             $noteOrders = $schedule->orders->filter(fn($o) => !blank($o->note));
@@ -126,7 +126,7 @@
                                 <div class="flex items-start gap-2 text-sm">
                                     <span class="text-gray-700 dark:text-gray-300 shrink-0 font-medium">{{ $o->user->name }}</span>
                                     <span class="text-gray-400 dark:text-gray-500 shrink-0">—</span>
-                                    <span class="text-gray-600 dark:text-gray-400">{{ $o->items->map(fn($i) => $i->displayName().' ×'.$i->quantity)->implode('、') }}</span>
+                                    <span class="text-gray-600 dark:text-gray-400">{{ $o->items->map(fn($i) => $i->fullName().' ×'.$i->quantity)->implode('、') }}</span>
                                     <span class="text-orange-500 dark:text-orange-400 shrink-0">｜{{ $o->note }}</span>
                                 </div>
                             @endforeach
@@ -156,7 +156,7 @@
                         </div>
                         <ul class="mt-2 text-sm text-gray-600 dark:text-gray-400 space-y-0.5">
                             @foreach($order->items as $item)
-                                <li>{{ $item->displayName() }} × {{ $item->quantity }}</li>
+                                <li>{{ $item->fullName() }} × {{ $item->quantity }}</li>
                             @endforeach
                         </ul>
                         @if($order->note)

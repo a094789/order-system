@@ -27,7 +27,7 @@ class OrderingTest extends TestCase
 
         $this->actingAs($user)->post(route('orders.store'), [
             'schedule_id' => $schedule->id,
-            'items' => [$rice->id => 2, $soup->id => 1],
+            'lines' => $this->lines([$rice->id => 2, $soup->id => 1]),
             'note' => '不要香菜',
         ])->assertRedirect(route('orders.index'));
 
@@ -50,7 +50,7 @@ class OrderingTest extends TestCase
 
         $this->actingAs($user)->post(route('orders.store'), [
             'schedule_id' => $schedule->id,
-            'items' => [$rice->id => 1],
+            'lines' => $this->lines([$rice->id => 1]),
         ])->assertSessionHasErrors('message');
 
         $this->assertSame(0, Order::count());
@@ -68,7 +68,7 @@ class OrderingTest extends TestCase
 
         $this->actingAs($user)->post(route('orders.store'), [
             'schedule_id' => $schedule->id,
-            'items' => [$rice->id => 1],
+            'lines' => $this->lines([$rice->id => 1]),
         ])->assertSessionHasErrors('message');
 
         $this->assertSame(0, Order::count());
@@ -80,7 +80,7 @@ class OrderingTest extends TestCase
 
         $this->actingAs($this->member())->post(route('orders.store'), [
             'schedule_id' => $schedule->id,
-            'items' => [$rice->id => 0],
+            'lines' => $this->lines([$rice->id => 0]),
         ])->assertSessionHasErrors('message');
 
         $this->assertSame(0, Order::count());
@@ -93,19 +93,19 @@ class OrderingTest extends TestCase
 
         $this->actingAs($user)->post(route('orders.store'), [
             'schedule_id' => $schedule->id,
-            'items' => [$rice->id => 1],
+            'lines' => $this->lines([$rice->id => 1]),
         ]);
         $order = Order::sole();
 
         $this->actingAs($user)->get(route('orders.edit', $order))->assertOk();
 
         $this->actingAs($user)->patch(route('orders.update', $order), [
-            'items' => [$rice->id => 1, $soup->id => 1],
+            'lines' => $this->lines([$rice->id => 1, $soup->id => 1]),
         ])->assertRedirect(route('orders.index'));
         $this->assertSame('840.00', (string) $user->fresh()->balance);
 
         $this->actingAs($user)->patch(route('orders.update', $order), [
-            'items' => [$soup->id => 1],
+            'lines' => $this->lines([$soup->id => 1]),
         ]);
         $this->assertSame('940.00', (string) $user->fresh()->balance);
         $this->assertSame('60.00', (string) $order->fresh()->total_amount);
@@ -118,7 +118,7 @@ class OrderingTest extends TestCase
         $owner = $this->member();
         $this->actingAs($owner)->post(route('orders.store'), [
             'schedule_id' => $schedule->id,
-            'items' => [$rice->id => 1],
+            'lines' => $this->lines([$rice->id => 1]),
         ]);
 
         $this->actingAs($this->member())->get(route('orders.edit', Order::sole()))->assertForbidden();
@@ -130,12 +130,12 @@ class OrderingTest extends TestCase
         $user = $this->member();
         $this->actingAs($this->admin())->post(route('admin.users.proxy-order.store', $user), [
             'schedule_id' => $schedule->id,
-            'items' => [$rice->id => 1],
+            'lines' => $this->lines([$rice->id => 1]),
         ]);
 
         $this->actingAs($user)
             ->from(route('orders.index'))
-            ->patch(route('orders.update', Order::sole()), ['items' => [$rice->id => 3]])
+            ->patch(route('orders.update', Order::sole()), ['lines' => $this->lines([$rice->id => 3])])
             ->assertSessionHasErrors('message');
 
         $this->assertSame('100.00', (string) Order::sole()->total_amount);
@@ -147,7 +147,7 @@ class OrderingTest extends TestCase
         $user = $this->member();
         $this->actingAs($user)->post(route('orders.store'), [
             'schedule_id' => $schedule->id,
-            'items' => [$rice->id => 1],
+            'lines' => $this->lines([$rice->id => 1]),
         ]);
 
         $this->actingAs($user)->get(route('orders.index'))->assertOk()->assertSee('雞腿飯');

@@ -68,51 +68,18 @@
 
         @php
             $isOrderable = $schedule->isOrderable();
-            $initQty = $menuItems->pluck('id')->mapWithKeys(fn($id) => [$id => 0])->toJson();
         @endphp
 
-        <div x-data="orderForm({{ $initQty }})">
+        <div x-data="orderForm(@js($formConfig))">
             {{-- 菜單卡片 --}}
-            <div class="space-y-3">
-                @foreach($menuItems->groupBy('category') as $category => $items)
-                    @if($category)
-                        <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide pt-2">{{ $category }}</h3>
-                    @endif
-                    @foreach($items as $item)
-                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 flex items-center gap-4">
-                            <div class="flex-1 min-w-0">
-                                <h4 class="font-medium text-gray-900 dark:text-white">{{ $item->name }}</h4>
-                                @if($item->description)
-                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">{{ $item->description }}</p>
-                                @endif
-                                <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-1">NT${{ number_format($item->price, 0) }}</p>
-                            </div>
-                            <div class="shrink-0">
-                                @if($isOrderable)
-                                    <div class="flex items-center gap-2">
-                                        <button type="button" @click="decrement({{ $item->id }})" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-600 font-bold text-lg leading-none">−</button>
-                                        <input type="number" x-model.number="quantities[{{ $item->id }}]" min="0" max="999"
-                                               x-on:change="quantities[{{ $item->id }}] = Math.min(999, Math.max(0, parseInt($el.value) || 0))"
-                                               class="qty-input w-16 text-center border border-gray-300 dark:border-gray-600 rounded-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm py-1">
-                                        <button type="button" @click="increment({{ $item->id }})" class="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center hover:bg-indigo-600 font-bold text-lg leading-none">+</button>
-                                    </div>
-                                @else
-                                    <span class="text-gray-400 dark:text-gray-500 text-sm">—</span>
-                                @endif
-                            </div>
-                        </div>
-                    @endforeach
-                @endforeach
-            </div>
+            <x-order.menu-picker :menu-items="$menuItems" :orderable="$isOrderable" />
 
             @if($isOrderable)
                 <form method="POST" action="{{ route('orders.store') }}" class="mt-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 space-y-4">
                     @csrf
                     <input type="hidden" name="schedule_id" value="{{ $schedule->id }}">
 
-                    @foreach($menuItems as $item)
-                        <input type="hidden" :name="'items[{{ $item->id }}]'" :value="quantities[{{ $item->id }}]">
-                    @endforeach
+                    <x-order.hidden-lines />
 
                     <div x-data="{ noteLeft: 20 }">
                         <div class="flex items-center justify-between mb-1">
@@ -140,27 +107,6 @@
             @endif
         </div>
     </div>
-<style>
-input[type=number].qty-input::-webkit-outer-spin-button,
-input[type=number].qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-input[type=number].qty-input { -moz-appearance: textfield; }
-</style>
 </x-app-layout>
 
-<script>
-function orderForm(initQty) {
-    return {
-        quantities: initQty,
-        prices: @json($menuItems->pluck('price', 'id')),
-        increment(id) { this.quantities[id] = Math.min(999, (this.quantities[id] || 0) + 1); },
-        decrement(id) { if (this.quantities[id] > 0) this.quantities[id]--; },
-        total() {
-            let t = 0;
-            for (const [id, qty] of Object.entries(this.quantities)) {
-                t += (qty || 0) * (parseFloat(this.prices[id]) || 0);
-            }
-            return t.toFixed(0);
-        }
-    };
-}
-</script>
+<x-order.script />

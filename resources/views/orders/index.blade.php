@@ -88,7 +88,7 @@
                         </div>
                         <ul class="text-sm text-gray-700 dark:text-gray-300 space-y-0.5">
                             @foreach($order->items as $item)
-                                <li>{{ $item->displayName() }} × {{ $item->quantity }} — NT${{ number_format(bcmul((string)$item->unit_price, (string)$item->quantity, 2), 0) }}</li>
+                                <li>{{ $item->fullName() }} × {{ $item->quantity }} — NT${{ number_format(bcmul((string)$item->unit_price, (string)$item->quantity, 2), 0) }}</li>
                             @endforeach
                         </ul>
                         @if($order->note)
