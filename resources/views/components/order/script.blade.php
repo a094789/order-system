@@ -13,12 +13,12 @@ function orderForm(cfg) {
     const MAX = 999;
     const keyOf = (l) => `${l.id}|${l.sugar}|${l.ice}`;
     const clamp = (n) => Math.min(MAX, Math.max(0, parseInt(n) || 0));
-    const sel = {}, err = {};
-    for (const id of cfg.drinkIds || []) { sel[id] = { sugar: '', ice: '' }; err[id] = false; }
+    const sel = {}, err = {}, open = {};
+    for (const id of cfg.drinkIds || []) { sel[id] = { sugar: '', ice: '' }; err[id] = false; open[id] = false; }
 
     return {
         prices: cfg.prices || {},
-        sel, err,
+        sel, err, open,
         lines: (cfg.lines || []).map((l) => ({ id: l.id, sugar: l.sugar || '', ice: l.ice || '', qty: clamp(l.qty), key: keyOf(l) })),
 
         foodLine(id) { return this.lines.find((l) => l.id === id && !l.sugar && !l.ice); },
@@ -31,6 +31,10 @@ function orderForm(cfg) {
         },
         incFood(id, d) { this.setFood(id, this.foodQty(id) + d); },
 
+        toggleDrink(id) {
+            this.open[id] = !this.open[id];
+            if (!this.open[id]) this.err[id] = false;
+        },
         addDrink(id) {
             const { sugar, ice } = this.sel[id];
             if (!sugar || !ice) { this.err[id] = true; return; }
@@ -38,6 +42,7 @@ function orderForm(cfg) {
             const line = this.lines.find((l) => l.id === id && l.sugar === sugar && l.ice === ice);
             if (line) line.qty = clamp(line.qty + 1);
             else this.lines.push({ id, sugar, ice, qty: 1, key: keyOf({ id, sugar, ice }) });
+            this.open[id] = false;
         },
         drinkLines(id) { return this.lines.filter((l) => l.id === id && l.qty > 0 && (l.sugar || l.ice || cfg.drinkIds.includes(id))); },
         changeLine(line, d) {

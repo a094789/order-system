@@ -1,5 +1,5 @@
 {{--
-    點餐商品清單：餐點用數量加減，飲料選甜度冰塊後加入。
+    點餐商品清單：餐點用數量加減；飲料按 + 展開甜度冰塊，選好後加入。
     必須放在 x-data="orderForm(...)" 裡面使用（見 <x-order.script />）。
 --}}
 @props(['menuItems', 'orderable' => true])
@@ -30,7 +30,12 @@
 
                     @if(! $orderable)
                         <span class="shrink-0 text-gray-400 dark:text-gray-500 text-sm">—</span>
-                    @elseif(! $item->isDrink())
+                    @elseif($item->isDrink())
+                        <button type="button" @click="toggleDrink({{ $item->id }})"
+                                :aria-expanded="open[{{ $item->id }}].toString()" aria-label="選擇甜度冰塊"
+                                :class="open[{{ $item->id }}] ? 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rotate-45' : 'bg-indigo-500 text-white hover:bg-indigo-600'"
+                                class="shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg leading-none transition">+</button>
+                    @else
                         <div class="flex items-center gap-2 shrink-0">
                             <button type="button" @click="incFood({{ $item->id }}, -1)" aria-label="減少" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-600 font-bold text-lg leading-none">−</button>
                             <input type="number" min="0" max="999" inputmode="numeric"
@@ -43,6 +48,7 @@
                 </div>
 
                 @if($orderable && $item->isDrink())
+                    <div x-show="open[{{ $item->id }}]" x-cloak x-transition.opacity>
                     <div class="mt-3 flex flex-wrap items-center gap-2">
                         <select x-model="sel[{{ $item->id }}].sugar" @change="err[{{ $item->id }}] = false" aria-label="甜度"
                                 class="flex-1 min-w-24 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm px-2 py-1.5">
@@ -62,6 +68,7 @@
                                 class="shrink-0 bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium px-3 py-1.5 rounded-lg">＋ 加入</button>
                     </div>
                     <p x-show="err[{{ $item->id }}]" x-cloak class="text-xs text-red-500 mt-1">請先選擇甜度與冰塊。</p>
+                    </div>
 
                     <ul x-show="drinkLines({{ $item->id }}).length" x-cloak class="mt-3 divide-y divide-gray-100 dark:divide-gray-700 border-t border-gray-100 dark:border-gray-700">
                         <template x-for="line in drinkLines({{ $item->id }})" :key="line.key">
