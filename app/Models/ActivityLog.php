@@ -83,8 +83,8 @@ class ActivityLog extends Model
                     if (array_key_exists($field, $original)) {
                         $oldVal = $original[$field];
                         $newVal = $dirty[$field];
-                        if (is_bool($oldVal)) $oldVal = $oldVal ? '是' : '否';
-                        if (is_bool($newVal)) $newVal = $newVal ? '是' : '否';
+                        $oldVal = static::displayValue($oldVal);
+                        $newVal = static::displayValue($newVal);
                         $oldVal = mb_strlen((string)$oldVal) > 30 ? mb_substr((string)$oldVal, 0, 30).'…' : (string)$oldVal;
                         $newVal = mb_strlen((string)$newVal) > 30 ? mb_substr((string)$newVal, 0, 30).'…' : (string)$newVal;
                         $parts[] = $field.': '.$oldVal.' → '.$newVal;
@@ -100,8 +100,8 @@ class ActivityLog extends Model
         $changes = [];
         foreach (array_diff(array_keys($dirty), $skipForProps) as $field) {
             $changes[$field] = [
-                'old' => $original[$field] ?? null,
-                'new' => $dirty[$field],
+                'old' => static::storableValue($original[$field] ?? null),
+                'new' => static::storableValue($dirty[$field]),
             ];
         }
 
@@ -116,5 +116,32 @@ class ActivityLog extends Model
             'properties'   => !empty($changes) ? $changes : null,
             'ip_address'   => Request::ip(),
         ]);
+    }
+
+    /** 記錄說明用的文字：布林轉是／否，陣列（JSON 欄位）與列舉轉成可讀文字 */
+    protected static function displayValue(mixed $value): string
+    {
+        $value = static::storableValue($value);
+
+        return match (true) {
+            is_bool($value) => $value ? '是' : '否',
+            is_array($value) => $value === [] ? '[]' : implode('、', array_map('strval', $value)),
+            default => (string) $value,
+        };
+    }
+
+    /** properties 欄位存的值：列舉存原始值，JSON 字串解回陣列 */
+    protected static function storableValue(mixed $value): mixed
+    {
+        if ($value instanceof \BackedEnum) {
+            return $value->value;
+        }
+        if (is_string($value) && str_starts_with($value, '[')) {
+            $decoded = json_decode($value, true);
+
+            return is_array($decoded) ? $decoded : $value;
+        }
+
+        return $value;
     }
 }

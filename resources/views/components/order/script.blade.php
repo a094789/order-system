@@ -71,7 +71,7 @@ function orderForm(cfg) {
     const keyOf = (l) => `${l.id}|${l.sugar}|${l.ice}`;
     const clamp = (n) => Math.min(MAX, Math.max(0, parseInt(n) || 0));
     const sel = {}, err = {}, open = {};
-    for (const id of cfg.drinkIds || []) { sel[id] = { sugar: '', ice: '' }; err[id] = false; open[id] = false; }
+    for (const id of cfg.drinkIds || []) { sel[id] = { sugar: '', ice: '', ...(cfg.drinkDefaults?.[id] || {}) }; err[id] = false; open[id] = false; }
 
     const searchItems = (cfg.items || []).map((it, order) => ({
         ...it, order, _name: searchNorm(it.name), _desc: searchNorm(it.description), _cat: searchNorm(it.category),

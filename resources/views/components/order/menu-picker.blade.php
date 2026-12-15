@@ -77,20 +77,19 @@
                 @if($interactive)
                         <div x-show="open[{{ $item->id }}]" x-cloak x-transition.opacity>
                         <div class="mt-3 flex flex-wrap items-center gap-2">
-                            <select x-model="sel[{{ $item->id }}].sugar" @change="err[{{ $item->id }}] = false" aria-label="甜度"
-                                    class="flex-1 min-w-24 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm px-2 py-1.5">
-                                <option value="">甜度</option>
-                                @foreach(config('ordering.sugar_levels') as $level)
-                                    <option value="{{ $level }}">{{ $level }}</option>
-                                @endforeach
-                            </select>
-                            <select x-model="sel[{{ $item->id }}].ice" @change="err[{{ $item->id }}] = false" aria-label="冰塊"
-                                    class="flex-1 min-w-24 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm px-2 py-1.5">
-                                <option value="">冰塊</option>
-                                @foreach(config('ordering.ice_levels') as $level)
-                                    <option value="{{ $level }}">{{ $level }}</option>
-                                @endforeach
-                            </select>
+                            @foreach([['sugar', '甜度', $item->isSugarFixed(), $item->sugarLevels(), \App\Models\MenuItem::FIXED_SUGAR], ['ice', '冰塊', $item->isIceFixed(), $item->iceLevels(), \App\Models\MenuItem::FIXED_ICE]] as [$field, $label, $fixed, $levels, $fixedLabel])
+                                @if($fixed)
+                                    <span class="flex-1 min-w-24 text-center border border-dashed border-gray-300 dark:border-gray-600 rounded-lg text-gray-500 dark:text-gray-400 text-sm px-2 py-1.5" title="店家固定，無法調整">{{ $fixedLabel }}</span>
+                                @else
+                                    <select x-model="sel[{{ $item->id }}].{{ $field }}" @change="err[{{ $item->id }}] = false" aria-label="{{ $label }}"
+                                            class="flex-1 min-w-24 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm px-2 py-1.5">
+                                        <option value="">{{ $label }}</option>
+                                        @foreach($levels as $level)
+                                            <option value="{{ $level }}">{{ $level }}</option>
+                                        @endforeach
+                                    </select>
+                                @endif
+                            @endforeach
                             <button type="button" @click="addDrink({{ $item->id }})"
                                     class="shrink-0 bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium px-3 py-1.5 rounded-lg">＋ 加入</button>
                         </div>

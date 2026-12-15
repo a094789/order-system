@@ -117,8 +117,13 @@ class OrderLineBuilder
             ])
             ->values();
 
+        $drinkDefaults = $menuItems->filter->isDrink()->mapWithKeys(fn (MenuItem $i) => [
+            $i->id => ['sugar' => $i->defaultSugar(), 'ice' => $i->defaultIce()],
+        ]);
+
         return [
             'items' => $searchItems,
+            'drinkDefaults' => $drinkDefaults,
             'prices' => $menuItems->mapWithKeys(fn (MenuItem $i) => [$i->id => (float) $i->price]),
             'drinkIds' => $menuItems->filter->isDrink()->pluck('id')->values(),
             'lines' => $lines,
@@ -132,14 +137,21 @@ class OrderLineBuilder
             return [null, null];
         }
 
-        $sugar = $row['sugar'] ?? null;
-        $ice = $row['ice'] ?? null;
+        $sugar = $item->isSugarFixed() ? MenuItem::FIXED_SUGAR : ($row['sugar'] ?? null);
+        $ice = $item->isIceFixed() ? MenuItem::FIXED_ICE : ($row['ice'] ?? null);
 
-        if (! in_array($sugar, config('ordering.sugar_levels'), true)
-            || ! in_array($ice, config('ordering.ice_levels'), true)) {
+        if (blank($sugar) || blank($ice)) {
             throw ValidationException::withMessages([
                 'message' => "請為「{$item->name}」選擇甜度與冰塊。",
             ]);
+        }
+
+        foreach ([[$sugar, $item->isSugarFixed(), $item->sugarLevels()], [$ice, $item->isIceFixed(), $item->iceLevels()]] as [$value, $fixed, $allowed]) {
+            if (! $fixed && ! in_array($value, $allowed, true)) {
+                throw ValidationException::withMessages([
+                    'message' => "「{$item->name}」不提供「{$value}」，請重新選擇。",
+                ]);
+            }
         }
 
         return [$sugar, $ice];

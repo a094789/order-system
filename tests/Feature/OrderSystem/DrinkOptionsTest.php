@@ -194,4 +194,65 @@ class DrinkOptionsTest extends TestCase
             ->assertSee('搜尋品項', false)
             ->assertSee('最低去冰', false);
     }
+
+    public function test_drink_can_limit_ice_and_fix_sugar(): void
+    {
+        $user = $this->member();
+        [$schedule] = $this->openSchedule();
+        $tea = $this->drink($schedule, ['name' => '冬瓜青檸', 'sugar_options' => [], 'ice_options' => ['少冰', '去冰']]);
+
+        $this->actingAs($user)->get(route('menu.show', $schedule))
+            ->assertOk()->assertSee('固定甜度')->assertDontSee('<option value="熱">', false);
+
+        // 不允許的冰塊會被拒絕
+        $this->actingAs($user)->post(route('orders.store'), [
+            'schedule_id' => $schedule->id,
+            'lines' => [['menu_item_id' => $tea->id, 'quantity' => 1, 'ice' => '熱']],
+        ])->assertSessionHasErrors(['message' => '「冬瓜青檸」不提供「熱」，請重新選擇。']);
+
+        // 甜度固定時不需要（也不能）選，訂單記為「固定甜度」
+        $this->actingAs($user)->post(route('orders.store'), [
+            'schedule_id' => $schedule->id,
+            'lines' => [['menu_item_id' => $tea->id, 'quantity' => 1, 'sugar' => '全糖', 'ice' => '去冰']],
+        ])->assertRedirect(route('orders.index'));
+
+        $this->assertSame('冬瓜青檸（固定甜度／去冰）', Order::sole()->items()->sole()->fullName());
+    }
+
+    public function test_admin_sets_drink_option_limits(): void
+    {
+        $admin = $this->admin();
+        [$schedule] = $this->openSchedule();
+        $restaurant = $schedule->restaurant;
+
+        $this->actingAs($admin)->post(route('admin.restaurants.menu.store', $restaurant), [
+            'name' => '青梅烏龍', 'price' => 55, 'type' => 'drink', 'is_active' => 1,
+            'sugar_mode' => 'all',
+            'ice_mode' => 'custom', 'ice_options' => ['正常冰', '少冰', '微冰'],
+        ])->assertRedirect();
+
+        $item = MenuItem::where('name', '青梅烏龍')->sole();
+        $this->assertNull($item->sugar_options);
+        $this->assertSame(['正常冰', '少冰', '微冰'], $item->iceLevels());
+
+        $this->actingAs($admin)->get(route('admin.menu.edit', $item))->assertOk()->assertSee('指定可選');
+
+        $this->actingAs($admin)->patch(route('admin.menu.update', $item), [
+            'name' => '青梅烏龍', 'price' => 55, 'type' => 'drink', 'is_active' => 1,
+            'sugar_mode' => 'fixed', 'ice_mode' => 'fixed',
+        ])->assertRedirect();
+        $this->assertTrue($item->fresh()->isSugarFixed());
+        $this->assertTrue($item->fresh()->isIceFixed());
+
+        // 指定可選卻沒勾任何選項
+        $this->actingAs($admin)->patch(route('admin.menu.update', $item), [
+            'name' => '青梅烏龍', 'price' => 55, 'type' => 'drink', 'sugar_mode' => 'custom',
+        ])->assertSessionHasErrors('sugar_options');
+
+        // 改成餐點時清除限制
+        $this->actingAs($admin)->patch(route('admin.menu.update', $item), [
+            'name' => '青梅烏龍', 'price' => 55, 'type' => 'food', 'sugar_mode' => 'fixed',
+        ])->assertRedirect();
+        $this->assertNull($item->fresh()->sugar_options);
+    }
 }
