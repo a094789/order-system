@@ -4,6 +4,7 @@ use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\Admin\RestaurantController;
 use App\Http\Controllers\Admin\MenuItemController;
 use App\Http\Controllers\Admin\ScheduleController;
@@ -34,6 +35,8 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 // 管理員路由
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/stats', [StatsController::class, 'index'])->name('stats.index');
+    Route::get('/stats/export', [StatsController::class, 'export'])->name('stats.export');
 
     Route::resource('restaurants', RestaurantController::class);
     Route::post('/restaurants/{restaurant}/menu-images', [RestaurantController::class, 'storeMenuImage'])->name('restaurants.menu-images.store');

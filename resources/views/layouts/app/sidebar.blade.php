@@ -28,6 +28,9 @@
                         <flux:sidebar.item icon="home" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')">
                             後台首頁
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="chart-bar" :href="route('admin.stats.index')" :current="request()->routeIs('admin.stats.*')">
+                            數據統計
+                        </flux:sidebar.item>
                         <flux:sidebar.item icon="building-storefront" :href="route('admin.restaurants.index')" :current="request()->routeIs('admin.restaurants.*', 'admin.menu.*')">
                             餐廳管理
                         </flux:sidebar.item>
