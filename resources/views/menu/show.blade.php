@@ -75,7 +75,7 @@
             <x-order.menu-picker :menu-items="$menuItems" :orderable="$isOrderable" />
 
             @if($isOrderable)
-                <form method="POST" action="{{ route('orders.store') }}" class="mt-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 space-y-4">
+                <form method="POST" action="{{ route('orders.store') }}" @submit="submitting = true" class="mt-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 space-y-4">
                     @csrf
                     <input type="hidden" name="schedule_id" value="{{ $schedule->id }}">
 
@@ -100,7 +100,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" :disabled="total() === 0" class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-semibold py-3 rounded-xl transition">
+                    <button type="submit" :disabled="total() === 0 || submitting" class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-semibold py-3 rounded-xl transition">
                         確認訂餐
                     </button>
                 </form>

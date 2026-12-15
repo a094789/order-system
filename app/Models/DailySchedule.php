@@ -30,9 +30,10 @@ class DailySchedule extends Model
         return $this->belongsTo(Restaurant::class)->withTrashed();
     }
 
+    /** 未取消的訂單 */
     public function orders()
     {
-        return $this->hasMany(Order::class);
+        return $this->hasMany(Order::class)->where('status', '!=', Order::STATUS_CANCELLED);
     }
 
     public function images()

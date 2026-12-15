@@ -14,8 +14,8 @@ class DashboardController extends Controller
     {
         $userCount = User::count();
         $restaurantCount = Restaurant::where('is_active', true)->count();
-        $todayOrders = Order::whereHas('dailySchedule', fn($q) => $q->whereDate('date', today()))->count();
-        $todayRevenue = Order::whereHas('dailySchedule', fn($q) => $q->whereDate('date', today()))->sum('total_amount');
+        $todayOrders = Order::active()->whereHas('dailySchedule', fn($q) => $q->whereDate('date', today()))->count();
+        $todayRevenue = Order::active()->whereHas('dailySchedule', fn($q) => $q->whereDate('date', today()))->sum('total_amount');
 
         return view('admin.dashboard', compact('userCount', 'restaurantCount', 'todayOrders', 'todayRevenue'));
     }

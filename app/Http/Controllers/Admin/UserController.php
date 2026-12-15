@@ -7,8 +7,9 @@ use App\Rules\StrongPassword;
 use App\Models\DailySchedule;
 use App\Models\Order;
 use App\Models\User;
-use App\Models\WalletTransaction;
+use App\Exceptions\InsufficientBalanceException;
 use App\Support\OrderLineBuilder;
+use App\Support\Wallet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -151,35 +152,27 @@ class UserController extends Controller
             return back()->withErrors(['message' => '請至少選擇一項餐點。']);
         }
 
-        if (bccomp((string)$user->balance, (string)$total, 2) < 0) {
+        try {
+            DB::transaction(function () use ($user, $schedule, $lines, $total, $request) {
+                $order = Order::create([
+                    'user_id' => $user->id,
+                    'daily_schedule_id' => $schedule->id,
+                    'total_amount' => $total,
+                    'note' => $request->note,
+                    'proxy_admin_id' => auth()->id(),
+                    'status' => Order::STATUS_CONFIRMED,
+                ]);
+
+                foreach ($lines as $line) {
+                    $order->items()->create($line);
+                }
+
+                Wallet::adjust($user->id, bcmul($total, '-1', 2), 'deduction',
+                    '代訂餐扣款：'.$schedule->restaurant->name.'（'.$schedule->date->format('m/d').'）', auth()->id());
+            });
+        } catch (InsufficientBalanceException) {
             return back()->withErrors(['message' => '該用戶錢包餘額不足。']);
         }
-
-        DB::transaction(function () use ($user, $schedule, $lines, $total, $request) {
-            $order = Order::create([
-                'user_id' => $user->id,
-                'daily_schedule_id' => $schedule->id,
-                'total_amount' => $total,
-                'note' => $request->note,
-                'proxy_admin_id' => auth()->id(),
-                'status' => 'confirmed',
-            ]);
-
-            foreach ($lines as $line) {
-                $order->items()->create($line);
-            }
-
-            $user->balance = bcsub((string)$user->balance, (string)$total, 2);
-            $user->save();
-
-            WalletTransaction::create([
-                'user_id' => $user->id,
-                'amount' => -$total,
-                'type' => 'deduction',
-                'note' => '代訂餐扣款：' . $schedule->restaurant->name . '（' . $schedule->date->format('m/d') . '）',
-                'created_by' => auth()->id(),
-            ]);
-        });
 
         return redirect()->route('admin.users.index')->with('success', '代訂餐成功！');
     }

@@ -40,6 +40,7 @@
                             <option value="">全部類型</option>
                             <option value="topup"     {{ $type === 'topup'     ? 'selected' : '' }}>儲值</option>
                             <option value="deduction" {{ $type === 'deduction' ? 'selected' : '' }}>扣款</option>
+                            <option value="refund"    {{ $type === 'refund'    ? 'selected' : '' }}>退款</option>
                             <option value="adjustment"{{ $type === 'adjustment'? 'selected' : '' }}>調整</option>
                         </select>
                     </div>
@@ -78,6 +79,8 @@
                                 <span class="bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap">儲值</span>
                             @elseif($tx->type === 'deduction')
                                 <span class="bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap">扣款</span>
+                            @elseif($tx->type === 'refund')
+                                <span class="bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300 text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap">退款</span>
                             @else
                                 <span class="bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap">調整</span>
                             @endif

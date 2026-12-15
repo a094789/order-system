@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\DailySchedule;
 use App\Models\Order;
-use App\Models\WalletTransaction;
+use App\Exceptions\InsufficientBalanceException;
 use App\Support\OrderLineBuilder;
+use App\Support\Wallet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -65,34 +66,26 @@ class OrderController extends Controller
         }
         $user = auth()->user();
 
-        if (bccomp((string)$user->balance, (string)$total, 2) < 0) {
+        try {
+            DB::transaction(function () use ($user, $schedule, $lines, $total, $request) {
+                $order = Order::create([
+                    'user_id' => $user->id,
+                    'daily_schedule_id' => $schedule->id,
+                    'total_amount' => $total,
+                    'note' => $request->note,
+                    'status' => Order::STATUS_CONFIRMED,
+                ]);
+
+                foreach ($lines as $line) {
+                    $order->items()->create($line);
+                }
+
+                Wallet::adjust($user->id, bcmul($total, '-1', 2), 'deduction',
+                    '訂餐扣款：'.$schedule->restaurant->name.'（'.$schedule->date->format('m/d').'）', $user->id);
+            });
+        } catch (InsufficientBalanceException) {
             return back()->withErrors(['message' => '錢包餘額不足，請聯絡管理員儲值。']);
         }
-
-        DB::transaction(function () use ($user, $schedule, $lines, $total, $request) {
-            $order = Order::create([
-                'user_id' => $user->id,
-                'daily_schedule_id' => $schedule->id,
-                'total_amount' => $total,
-                'note' => $request->note,
-                'status' => 'confirmed',
-            ]);
-
-            foreach ($lines as $line) {
-                $order->items()->create($line);
-            }
-
-            $user->balance = bcsub((string)$user->balance, (string)$total, 2);
-            $user->save();
-
-            WalletTransaction::create([
-                'user_id' => $user->id,
-                'amount' => -$total,
-                'type' => 'deduction',
-                'note' => '訂餐扣款：' . $schedule->restaurant->name . '（' . $schedule->date->format('m/d') . '）',
-                'created_by' => $user->id,
-            ]);
-        });
 
         return redirect()->route('orders.index')->with('success', '訂餐成功！');
     }
@@ -105,6 +98,10 @@ class OrderController extends Controller
 
         if ($order->proxy_admin_id) {
             return back()->withErrors(['message' => '代訂餐訂單不可自行修改。']);
+        }
+
+        if ($order->isCancelled()) {
+            return redirect()->route('orders.index')->withErrors(['message' => '這筆訂單已取消，無法修改。']);
         }
 
         $schedule = $order->dailySchedule;
@@ -129,6 +126,10 @@ class OrderController extends Controller
             return back()->withErrors(['message' => '代訂餐訂單不可自行修改。']);
         }
 
+        if ($order->isCancelled()) {
+            return redirect()->route('orders.index')->withErrors(['message' => '這筆訂單已取消，無法修改。']);
+        }
+
         $schedule = $order->dailySchedule;
 
         if (!$schedule->isOrderable()) {
@@ -145,42 +146,57 @@ class OrderController extends Controller
         if (empty($lines)) {
             return back()->withErrors(['message' => '請至少選擇一項餐點。']);
         }
-        $oldTotal = $order->total_amount;
-        $diff = bcsub((string)$newTotal, (string)$oldTotal, 2);
-
         $user = auth()->user();
 
-        if (bccomp($diff, '0', 2) > 0) {
-            if (bccomp((string)$user->balance, $diff, 2) < 0) {
-                return back()->withErrors(['message' => '錢包餘額不足以支付差額。']);
+        try {
+            DB::transaction(function () use ($user, $order, $schedule, $lines, $newTotal, $request) {
+                // 鎖住訂單，用最新的金額計算差額，避免同時修改造成重複扣退款
+                $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+                if ($order->isCancelled()) {
+                    throw new \RuntimeException('cancelled');
+                }
+                $diff = bcsub((string) $newTotal, (string) $order->total_amount, 2);
+
+                $order->items()->delete();
+                foreach ($lines as $line) {
+                    $order->items()->create($line);
+                }
+                $order->total_amount = $newTotal;
+                $order->note = $request->note;
+                $order->save();
+
+                Wallet::adjust($user->id, bcmul($diff, '-1', 2), 'adjustment',
+                    '修改訂單調整：'.$schedule->restaurant->name.'（'.$schedule->date->format('m/d').'）', $user->id);
+            });
+        } catch (InsufficientBalanceException) {
+            return back()->withErrors(['message' => '錢包餘額不足以支付差額。']);
+        } catch (\RuntimeException $e) {
+            if ($e->getMessage() !== 'cancelled') {
+                throw $e;
             }
+            return redirect()->route('orders.index')->withErrors(['message' => '這筆訂單已取消，無法修改。']);
         }
 
-        DB::transaction(function () use ($user, $order, $schedule, $lines, $newTotal, $oldTotal, $diff, $request) {
-            $order->items()->delete();
-
-            foreach ($lines as $line) {
-                $order->items()->create($line);
-            }
-
-            $order->total_amount = $newTotal;
-            $order->note = $request->note;
-            $order->save();
-
-            $user->balance = bcsub((string)$user->balance, $diff, 2);
-            $user->save();
-
-            if (bccomp($diff, '0', 2) !== 0) {
-                WalletTransaction::create([
-                    'user_id' => $user->id,
-                    'amount' => -$diff,
-                    'type' => 'adjustment',
-                    'note' => '修改訂單調整：' . $schedule->restaurant->name . '（' . $schedule->date->format('m/d') . '）',
-                    'created_by' => $user->id,
-                ]);
-            }
-        });
-
         return redirect()->route('orders.index')->with('success', '訂單已更新！');
+    }
+
+    /** 使用者在截止前取消自己的訂單，全額退回錢包 */
+    public function cancel(Order $order)
+    {
+        if ($order->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        if ($order->proxy_admin_id) {
+            return back()->withErrors(['message' => '代訂餐訂單請聯絡管理員取消。']);
+        }
+
+        if (! $order->dailySchedule->isOrderable()) {
+            return back()->withErrors(['message' => '已超過可取消時間，請聯絡管理員。']);
+        }
+
+        $order->cancelAndRefund(auth()->id());
+
+        return redirect()->route('orders.index')->with('success', '訂單已取消，款項已退回錢包。');
     }
 }

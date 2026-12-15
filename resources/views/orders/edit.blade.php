@@ -11,7 +11,7 @@
         <div x-data="orderForm(@js($formConfig))">
             <x-order.menu-picker :menu-items="$menuItems" />
 
-            <form method="POST" action="{{ route('orders.update', $order) }}" class="mt-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 space-y-4">
+            <form method="POST" action="{{ route('orders.update', $order) }}" @submit="submitting = true" class="mt-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 space-y-4">
                 @csrf
                 @method('PATCH')
 
@@ -28,7 +28,7 @@
                 </div>
                 <div class="text-right text-lg font-bold text-gray-900 dark:text-white">新合計：NT$<span x-text="total()"></span></div>
 
-                <button type="submit" :disabled="total() === 0" class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-semibold py-3 rounded-xl transition">
+                <button type="submit" :disabled="total() === 0 || submitting" class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-semibold py-3 rounded-xl transition">
                     確認修改
                 </button>
             </form>

@@ -152,7 +152,14 @@
                                 @endif
                                 <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{{ $order->created_at->format('H:i') }}</p>
                             </div>
-                            <span class="font-bold text-gray-900 dark:text-white">NT${{ number_format($order->total_amount, 0) }}</span>
+                            <div class="flex items-center gap-3">
+                                <span class="font-bold text-gray-900 dark:text-white">NT${{ number_format($order->total_amount, 0) }}</span>
+                                <form method="POST" action="{{ route('admin.orders.cancel', $order) }}" onsubmit="return confirm('確定取消 {{ $order->user->name }} 的訂單？NT${{ number_format($order->total_amount, 0) }} 會退回該用戶錢包。')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 px-2 py-1 rounded-lg">取消並退款</button>
+                                </form>
+                            </div>
                         </div>
                         <ul class="mt-2 text-sm text-gray-600 dark:text-gray-400 space-y-0.5">
                             @foreach($order->items as $item)

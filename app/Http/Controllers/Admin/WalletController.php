@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\InsufficientBalanceException;
 use App\Http\Controllers\Controller;
+use App\Support\Wallet;
 use App\Models\User;
 use App\Models\WalletTransaction;
 use Illuminate\Http\Request;
@@ -54,28 +56,16 @@ class WalletController extends Controller
             'note' => 'nullable|string|max:500',
         ]);
 
-        $user = User::findOrFail($data['user_id']);
-        $amount = $data['amount'];
+        $amount = number_format((float) $data['amount'], 2, '.', '');
 
-        if (bccomp($amount, '0', 2) < 0) {
-            $newBalance = bcadd((string)$user->balance, (string)$amount, 2);
-            if (bccomp($newBalance, '0', 2) < 0) {
-                return back()->withErrors(['amount' => '扣款後餘額將為負數，請確認金額。'])->withInput();
-            }
+        try {
+            DB::transaction(function () use ($amount, $data) {
+                Wallet::adjust((int) $data['user_id'], $amount,
+                    bccomp($amount, '0', 2) >= 0 ? 'topup' : 'adjustment', $data['note'] ?? null, auth()->id());
+            });
+        } catch (InsufficientBalanceException) {
+            return back()->withErrors(['amount' => '扣款後餘額將為負數，請確認金額。'])->withInput();
         }
-
-        DB::transaction(function () use ($user, $amount, $data) {
-            $user->balance = bcadd((string)$user->balance, (string)$amount, 2);
-            $user->save();
-
-            WalletTransaction::create([
-                'user_id' => $user->id,
-                'amount' => $amount,
-                'type' => bccomp($amount, '0', 2) >= 0 ? 'topup' : 'adjustment',
-                'note' => $data['note'] ?? null,
-                'created_by' => auth()->id(),
-            ]);
-        });
 
         return redirect()->route('admin.wallet.index')->with('success', '儲值操作已完成。');
     }

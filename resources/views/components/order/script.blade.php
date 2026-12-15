@@ -80,6 +80,8 @@ function orderForm(cfg) {
 
     return {
         q: '', searching: false, resultCount: 0, matches: {},
+        submitting: false, // 送出後鎖住按鈕，避免連點重複下單
+        init() { window.addEventListener('pageshow', () => { this.submitting = false; }); }, // 從上一頁返回時解鎖
 
         runSearch() {
             const tokens = this.q.trim().split(/\s+/).map(searchNorm).filter(Boolean);

@@ -67,9 +67,10 @@
                 @foreach($orders as $order)
                     @php
                         $schedule = $order->dailySchedule;
-                        $canEdit = !$order->proxy_admin_id && $schedule->isOrderable();
+                        $cancelled = $order->isCancelled();
+                        $canEdit = !$cancelled && !$order->proxy_admin_id && $schedule->isOrderable();
                     @endphp
-                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4">
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 {{ $cancelled ? 'opacity-60' : '' }}">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <div>
                                 <span class="font-semibold text-gray-900 dark:text-white">{{ $schedule->restaurant->name }}</span>
@@ -77,13 +78,21 @@
                                 @if($order->proxy_admin_id)
                                     <span class="ml-2 bg-orange-100 dark:bg-orange-900 text-orange-700 dark:text-orange-300 text-xs px-2 py-0.5 rounded-sm">管理員代訂</span>
                                 @endif
+                                @if($cancelled)
+                                    <span class="ml-2 bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs px-2 py-0.5 rounded-sm">已取消・已退款</span>
+                                @endif
                             </div>
                             <div class="flex items-center gap-3">
                                 @if($canEdit)
                                     <span class="text-xs text-green-600 dark:text-green-400">截止 {{ $schedule->orderDeadlineDisplay() }} 前可修改</span>
                                     <a href="{{ route('orders.edit', $order) }}" class="text-sm bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-lg">修改訂單</a>
+                                    <form method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('確定要取消這筆訂單嗎？金額會全額退回錢包。')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-sm bg-white dark:bg-gray-700 border border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 px-3 py-1 rounded-lg">取消訂單</button>
+                                    </form>
                                 @endif
-                                <span class="font-bold text-gray-900 dark:text-white">NT${{ number_format($order->total_amount, 0) }}</span>
+                                <span class="font-bold {{ $cancelled ? 'line-through text-gray-400' : 'text-gray-900 dark:text-white' }}">NT${{ number_format($order->total_amount, 0) }}</span>
                             </div>
                         </div>
                         <ul class="text-sm text-gray-700 dark:text-gray-300 space-y-0.5">

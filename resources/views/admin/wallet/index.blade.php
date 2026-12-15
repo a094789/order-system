@@ -6,7 +6,7 @@
             {{-- 儲值表單 --}}
             <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">儲值 / 沖帳</h2>
-                <form method="POST" action="{{ route('admin.wallet.store') }}" class="space-y-4" x-data="walletPicker()">
+                <form method="POST" action="{{ route('admin.wallet.store') }}" onsubmit="this.querySelectorAll('[type=submit]').forEach(b => b.disabled = true)" class="space-y-4" x-data="walletPicker()">
                     @csrf
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">選擇用戶 <span class="text-red-500">*</span></label>
@@ -118,6 +118,8 @@
                                         <span class="bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 text-xs px-2 py-0.5 rounded-full whitespace-nowrap">儲值</span>
                                     @elseif($tx->type === 'deduction')
                                         <span class="bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 text-xs px-2 py-0.5 rounded-full whitespace-nowrap">扣款</span>
+                                    @elseif($tx->type === 'refund')
+                                        <span class="bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300 text-xs px-2 py-0.5 rounded-full whitespace-nowrap">退款</span>
                                     @else
                                         <span class="bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 text-xs px-2 py-0.5 rounded-full whitespace-nowrap">調整</span>
                                     @endif

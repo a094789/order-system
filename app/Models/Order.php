@@ -2,10 +2,17 @@
 
 namespace App\Models;
 
+use App\Support\Wallet;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Order extends Model
 {
+    public const STATUS_CONFIRMED = 'confirmed';
+
+    public const STATUS_CANCELLED = 'cancelled';
+
     protected $fillable = ['user_id', 'daily_schedule_id', 'total_amount', 'note', 'proxy_admin_id', 'status'];
 
     protected function casts(): array
@@ -31,5 +38,42 @@ class Order extends Model
     public function items()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /** 未取消的訂單（統計、排程彙總都只算這些） */
+    public function scopeActive(Builder $query): void
+    {
+        $query->where('status', '!=', self::STATUS_CANCELLED);
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->status === self::STATUS_CANCELLED;
+    }
+
+    /**
+     * 取消訂單並把金額全額退回錢包。重複呼叫不會重複退款。
+     *
+     * @return bool 這次呼叫是否真的取消了訂單
+     */
+    public function cancelAndRefund(?int $byUserId): bool
+    {
+        return DB::transaction(function () use ($byUserId) {
+            $order = self::whereKey($this->id)->lockForUpdate()->firstOrFail();
+            if ($order->isCancelled()) {
+                return false;
+            }
+
+            $order->status = self::STATUS_CANCELLED;
+            $order->save();
+
+            $schedule = $order->dailySchedule;
+            Wallet::adjust($order->user_id, (string) $order->total_amount, 'refund',
+                '取消訂單退款：'.($schedule->restaurant->name ?? '餐廳').'（'.$schedule->date->format('m/d').'）', $byUserId);
+
+            $this->setRawAttributes($order->getAttributes(), true);
+
+            return true;
+        });
     }
 }

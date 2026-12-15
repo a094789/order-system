@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Wallet;
 use App\Models\DailySchedule;
 use App\Models\Restaurant;
 use App\Models\ScheduleImage;
-use App\Models\WalletTransaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -172,16 +172,8 @@ class ScheduleController extends Controller
             $dateLabel = $schedule->date->format('m/d');
 
             foreach ($orders as $order) {
-                if ($order->total_amount > 0) {
-                    $order->user->increment('balance', $order->total_amount);
-                    WalletTransaction::create([
-                        'user_id'    => $order->user_id,
-                        'amount'     => $order->total_amount,
-                        'type'       => 'adjustment',
-                        'note'       => "排程取消退款：{$restaurantName} {$dateLabel}",
-                        'created_by' => auth()->id(),
-                    ]);
-                }
+                Wallet::adjust($order->user_id, (string) $order->total_amount, 'refund',
+                    "排程取消退款：{$restaurantName} {$dateLabel}", auth()->id());
                 $order->items()->delete();
                 $order->delete();
             }
@@ -214,5 +206,14 @@ class ScheduleController extends Controller
         $image->delete();
 
         return back()->with('success', '圖片已刪除。');
+    }
+
+    /** 管理員取消單筆訂單（不受截止時間限制），全額退款 */
+    public function cancelOrder(\App\Models\Order $order)
+    {
+        $cancelled = $order->cancelAndRefund(auth()->id());
+
+        return redirect()->route('admin.schedules.show', $order->daily_schedule_id)
+            ->with('success', $cancelled ? "已取消 {$order->user->name} 的訂單並退款 NT$".number_format($order->total_amount, 0).'。' : '這筆訂單先前已取消。');
     }
 }

@@ -27,6 +27,7 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/orders/{order}/edit', [OrderController::class, 'edit'])->name('orders.edit');
     Route::patch('/orders/{order}', [OrderController::class, 'update'])->name('orders.update');
+    Route::delete('/orders/{order}', [OrderController::class, 'cancel'])->name('orders.cancel');
     Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
 });
 
@@ -44,6 +45,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/schedules/{schedule}', [ScheduleController::class, 'show'])->name('schedules.show');
     Route::patch('/schedules/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
     Route::delete('/schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
+    Route::delete('/orders/{order}', [ScheduleController::class, 'cancelOrder'])->name('orders.cancel');
     Route::post('/schedules/{schedule}/images', [ScheduleController::class, 'storeImage'])->name('schedules.images.store');
     Route::delete('/schedules/{schedule}/images/{image}', [ScheduleController::class, 'destroyImage'])->name('schedules.images.destroy');
 

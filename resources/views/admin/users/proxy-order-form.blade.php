@@ -24,7 +24,7 @@
                 <x-order.menu-picker :menu-items="$menuItems" />
             </div>
 
-            <form method="POST" action="{{ route('admin.users.proxy-order.store', $user) }}" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 space-y-4">
+            <form method="POST" action="{{ route('admin.users.proxy-order.store', $user) }}" @submit="submitting = true" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 space-y-4">
                 @csrf
                 <input type="hidden" name="schedule_id" value="{{ $schedule->id }}">
                 <x-order.hidden-lines />
@@ -39,7 +39,7 @@
                     <span class="font-bold text-gray-900 dark:text-white">合計：NT$<span x-text="total()"></span></span>
                 </div>
 
-                <button type="submit" :disabled="total() === 0" class="w-full bg-orange-600 hover:bg-orange-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-semibold py-3 rounded-xl transition">
+                <button type="submit" :disabled="total() === 0 || submitting" class="w-full bg-orange-600 hover:bg-orange-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 text-white font-semibold py-3 rounded-xl transition">
                     確認代訂
                 </button>
             </form>
