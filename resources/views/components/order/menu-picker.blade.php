@@ -19,8 +19,9 @@
 
 <p x-show="searching && resultCount === 0" x-cloak class="text-center text-sm text-gray-500 dark:text-gray-400 py-8">找不到符合的品項</p>
 
+@php($toppings = $menuItems->filter->isTopping())
 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-    @foreach($menuItems->groupBy('category') as $category => $items)
+    @foreach($menuItems->reject->isTopping()->groupBy('category') as $category => $items)
         @if($category)
             <h3 x-show="!searching" class="md:col-span-2 text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide pt-2">{{ $category }}</h3>
         @endif
@@ -93,13 +94,24 @@
                             <button type="button" @click="addDrink({{ $item->id }})"
                                     class="shrink-0 bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium px-3 py-1.5 rounded-lg">＋ 加入</button>
                         </div>
+                        @if($toppings->isNotEmpty())
+                            <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs text-gray-500 dark:text-gray-400 mr-1">加料</span>
+                                @foreach($toppings as $topping)
+                                    <button type="button" @click="toggleTopping({{ $item->id }}, {{ $topping->id }})"
+                                            :aria-pressed="hasTopping({{ $item->id }}, {{ $topping->id }}).toString()"
+                                            :class="hasTopping({{ $item->id }}, {{ $topping->id }}) ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-200' : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'"
+                                            class="text-xs border rounded-full px-2.5 py-1 transition">{{ $topping->name }} +{{ number_format($topping->price, 0) }}</button>
+                                @endforeach
+                            </div>
+                        @endif
                         <p x-show="err[{{ $item->id }}]" x-cloak class="text-xs text-red-500 mt-1">請先選擇甜度與冰塊。</p>
                         </div>
 
                         <ul x-show="drinkLines({{ $item->id }}).length" x-cloak class="mt-3 divide-y divide-gray-100 dark:divide-gray-700 border-t border-gray-100 dark:border-gray-700">
                             <template x-for="line in drinkLines({{ $item->id }})" :key="line.key">
                                 <li class="flex items-center justify-between gap-3 py-2 text-sm">
-                                    <span class="text-gray-700 dark:text-gray-300" x-text="(line.sugar || '未選甜度') + '／' + (line.ice || '未選冰塊')"></span>
+                                    <span class="text-gray-700 dark:text-gray-300" x-text="lineLabel(line)"></span>
                                     <div class="flex items-center gap-2">
                                         <button type="button" @click="changeLine(line, -1)" aria-label="減少" class="w-7 h-7 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 flex items-center justify-center hover:bg-gray-200 dark:hover:bg-gray-600 font-bold leading-none">−</button>
                                         <span class="w-8 text-center tabular-nums text-gray-900 dark:text-white" x-text="line.qty"></span>

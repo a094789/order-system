@@ -23,6 +23,8 @@ class OrderLineBuilder
             'lines.*.quantity' => 'required|integer|min:0|max:999',
             'lines.*.sugar' => 'nullable|string|max:20',
             'lines.*.ice' => 'nullable|string|max:20',
+            'lines.*.toppings' => 'nullable|array|max:10',
+            'lines.*.toppings.*' => 'integer',
         ];
     }
 
@@ -47,13 +49,14 @@ class OrderLineBuilder
             $qty = (int) ($row['quantity'] ?? 0);
             $item = $menuItems->get((int) ($row['menu_item_id'] ?? 0));
 
-            if ($qty <= 0 || ! $item) {
+            if ($qty <= 0 || ! $item || $item->isTopping()) {
                 continue;
             }
 
             [$sugar, $ice] = self::options($item, $row);
+            $toppings = self::toppings($item, $row, $menuItems);
 
-            $key = $item->id.'|'.$sugar.'|'.$ice;
+            $key = $item->id.'|'.$sugar.'|'.$ice.'|'.implode(',', array_column($toppings, 'id'));
 
             if (isset($merged[$key])) {
                 $merged[$key]['quantity'] += $qty;
@@ -63,8 +66,9 @@ class OrderLineBuilder
                     'item_name' => $item->name,
                     'sugar' => $sugar,
                     'ice' => $ice,
+                    'toppings' => $toppings ?: null,
                     'quantity' => $qty,
-                    'unit_price' => $item->price,
+                    'unit_price' => array_reduce($toppings, fn ($sum, $t) => bcadd($sum, $t['price'], 2), (string) $item->price),
                 ];
             }
         }
@@ -96,19 +100,23 @@ class OrderLineBuilder
 
         foreach ($orderItems as $orderItem) {
             $item = $byId->get($orderItem->menu_item_id);
-            if (! $item) {
+            if (! $item || $item->isTopping()) {
                 continue;
             }
             $lines[] = [
                 'id' => $item->id,
                 'sugar' => $item->isDrink() ? (string) $orderItem->sugar : '',
                 'ice' => $item->isDrink() ? (string) $orderItem->ice : '',
+                // 只帶回目前仍可選的配料
+                'toppings' => $item->isDrink()
+                    ? collect($orderItem->toppings ?? [])->pluck('id')->filter(fn ($id) => $byId->get($id)?->isTopping())->sort()->values()->all()
+                    : [],
                 'qty' => (int) $orderItem->quantity,
             ];
         }
 
         // 搜尋用：依畫面上的順序（分類分組後）排列
-        $searchItems = $menuItems->groupBy('category')->flatten(1)
+        $searchItems = $menuItems->reject->isTopping()->groupBy('category')->flatten(1)
             ->map(fn (MenuItem $i) => [
                 'id' => $i->id,
                 'name' => $i->name,
@@ -124,10 +132,37 @@ class OrderLineBuilder
         return [
             'items' => $searchItems,
             'drinkDefaults' => $drinkDefaults,
+            'toppingNames' => $menuItems->filter->isTopping()->mapWithKeys(fn (MenuItem $i) => [$i->id => $i->name]),
             'prices' => $menuItems->mapWithKeys(fn (MenuItem $i) => [$i->id => (float) $i->price]),
             'drinkIds' => $menuItems->filter->isDrink()->pluck('id')->values(),
             'lines' => $lines,
         ];
+    }
+
+    /**
+     * 飲料的加價配料：只接受同餐廳、啟用中的配料，依 id 排序並去除重複。
+     *
+     * @param  Collection<int, MenuItem>  $menuItems  以 id 為 key
+     * @return list<array{id: int, name: string, price: string}>
+     */
+    private static function toppings(MenuItem $item, array $row, Collection $menuItems): array
+    {
+        $ids = array_unique(array_map('intval', (array) ($row['toppings'] ?? [])));
+        if (! $item->isDrink() || $ids === []) {
+            return [];
+        }
+
+        sort($ids);
+        $toppings = [];
+        foreach ($ids as $id) {
+            $topping = $menuItems->get($id);
+            if (! $topping?->isTopping()) {
+                throw ValidationException::withMessages(['message' => "「{$item->name}」選了無法使用的加料，請重新選擇。"]);
+            }
+            $toppings[] = ['id' => $topping->id, 'name' => $topping->name, 'price' => (string) $topping->price];
+        }
+
+        return $toppings;
     }
 
     /** @return array{0: ?string, 1: ?string} */

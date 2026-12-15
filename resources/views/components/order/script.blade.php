@@ -68,10 +68,11 @@ function scoreToken(item, t) {
 
 function orderForm(cfg) {
     const MAX = 999;
-    const keyOf = (l) => `${l.id}|${l.sugar}|${l.ice}`;
+    const tkey = (ts) => [...(ts || [])].sort((a, b) => a - b).join(',');
+    const keyOf = (l) => `${l.id}|${l.sugar}|${l.ice}|${tkey(l.toppings)}`;
     const clamp = (n) => Math.min(MAX, Math.max(0, parseInt(n) || 0));
     const sel = {}, err = {}, open = {};
-    for (const id of cfg.drinkIds || []) { sel[id] = { sugar: '', ice: '', ...(cfg.drinkDefaults?.[id] || {}) }; err[id] = false; open[id] = false; }
+    for (const id of cfg.drinkIds || []) { sel[id] = { sugar: '', ice: '', ...(cfg.drinkDefaults?.[id] || {}), toppings: [] }; err[id] = false; open[id] = false; }
 
     const searchItems = (cfg.items || []).map((it, order) => ({
         ...it, order, _name: searchNorm(it.name), _desc: searchNorm(it.description), _cat: searchNorm(it.category),
@@ -125,15 +126,16 @@ function orderForm(cfg) {
 
         prices: cfg.prices || {},
         sel, err, open,
-        lines: (cfg.lines || []).map((l) => ({ id: l.id, sugar: l.sugar || '', ice: l.ice || '', qty: clamp(l.qty), key: keyOf(l) })),
+        toppingNames: cfg.toppingNames || {},
+        lines: (cfg.lines || []).map((l) => ({ id: l.id, sugar: l.sugar || '', ice: l.ice || '', toppings: [...(l.toppings || [])].sort((a, b) => a - b), qty: clamp(l.qty), key: keyOf(l) })),
 
-        foodLine(id) { return this.lines.find((l) => l.id === id && !l.sugar && !l.ice); },
+        foodLine(id) { return this.lines.find((l) => l.id === id && !l.sugar && !l.ice && !l.toppings.length); },
         foodQty(id) { return this.foodLine(id)?.qty || 0; },
         setFood(id, qty) {
             qty = clamp(qty);
             const line = this.foodLine(id);
             if (line) line.qty = qty;
-            else if (qty > 0) this.lines.push({ id, sugar: '', ice: '', qty, key: keyOf({ id, sugar: '', ice: '' }) });
+            else if (qty > 0) this.lines.push({ id, sugar: '', ice: '', toppings: [], qty, key: keyOf({ id, sugar: '', ice: '', toppings: [] }) });
         },
         incFood(id, d) { this.setFood(id, this.foodQty(id) + d); },
 
@@ -141,16 +143,32 @@ function orderForm(cfg) {
             this.open[id] = !this.open[id];
             if (!this.open[id]) this.err[id] = false;
         },
+        toggleTopping(id, tid) {
+            const ts = this.sel[id].toppings;
+            const at = ts.indexOf(tid);
+            at === -1 ? ts.push(tid) : ts.splice(at, 1);
+        },
+        hasTopping(id, tid) { return this.sel[id].toppings.includes(tid); },
         addDrink(id) {
             const { sugar, ice } = this.sel[id];
+            const toppings = [...this.sel[id].toppings].sort((a, b) => a - b);
             if (!sugar || !ice) { this.err[id] = true; return; }
             this.err[id] = false;
-            const line = this.lines.find((l) => l.id === id && l.sugar === sugar && l.ice === ice);
+            const key = keyOf({ id, sugar, ice, toppings });
+            const line = this.lines.find((l) => l.key === key);
             if (line) line.qty = clamp(line.qty + 1);
-            else this.lines.push({ id, sugar, ice, qty: 1, key: keyOf({ id, sugar, ice }) });
+            else this.lines.push({ id, sugar, ice, toppings, qty: 1, key });
+            this.sel[id].toppings = [];
             this.open[id] = false;
         },
-        drinkLines(id) { return this.lines.filter((l) => l.id === id && l.qty > 0 && (l.sugar || l.ice || cfg.drinkIds.includes(id))); },
+        lineLabel(line) {
+            const names = line.toppings.map((t) => this.toppingNames[t]).filter(Boolean);
+            return [line.sugar || '未選甜度', line.ice || '未選冰塊', names.length ? '加' + names.join('、') : null].filter(Boolean).join('／');
+        },
+        linePrice(line) {
+            return (parseFloat(this.prices[line.id]) || 0) + line.toppings.reduce((t, id) => t + (parseFloat(this.prices[id]) || 0), 0);
+        },
+        drinkLines(id) { return this.lines.filter((l) => l.id === id && l.qty > 0); },
         changeLine(line, d) {
             line.qty = clamp(line.qty + d);
             if (line.qty === 0) this.lines.splice(this.lines.indexOf(line), 1);
@@ -158,7 +176,7 @@ function orderForm(cfg) {
 
         activeLines() { return this.lines.filter((l) => l.qty > 0); },
         total() {
-            return Math.round(this.activeLines().reduce((t, l) => t + l.qty * (parseFloat(this.prices[l.id]) || 0), 0));
+            return Math.round(this.activeLines().reduce((t, l) => t + l.qty * this.linePrice(l), 0));
         },
     };
 }

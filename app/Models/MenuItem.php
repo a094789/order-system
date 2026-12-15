@@ -34,6 +34,11 @@ class MenuItem extends Model
         return $this->type === MenuItemType::Drink;
     }
 
+    public function isTopping(): bool
+    {
+        return $this->type === MenuItemType::Topping;
+    }
+
     /** 可選的甜度；空陣列代表店家固定 */
     public function sugarLevels(): array
     {

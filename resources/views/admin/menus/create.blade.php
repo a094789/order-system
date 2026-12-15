@@ -28,7 +28,7 @@
                         <option value="{{ $type->value }}" @selected(old('type', 'food') === $type->value)>{{ $type->label() }}</option>
                     @endforeach
                 </select>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">選「飲料」時，點餐者需選擇甜度與冰塊。</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">選「飲料」時，點餐者需選擇甜度與冰塊；選「加價配料」時（例如珍珠 +10），會出現在這間餐廳每杯飲料的加料選項。</p>
             </div>
             @include('admin.menus.partials.drink-options', ['menu' => null])
             <div class="grid grid-cols-2 gap-4">

@@ -255,4 +255,52 @@ class DrinkOptionsTest extends TestCase
         ])->assertRedirect();
         $this->assertNull($item->fresh()->sugar_options);
     }
+
+    public function test_drinks_can_add_paid_toppings(): void
+    {
+        $user = $this->member();
+        [$schedule, $rice] = $this->openSchedule();
+        $tea = $this->drink($schedule, ['name' => '珍珠奶茶', 'price' => 55]);
+        $pearl = MenuItem::create(['restaurant_id' => $schedule->restaurant_id, 'name' => '珍珠', 'price' => 10, 'type' => 'topping', 'is_active' => true]);
+        $foam = MenuItem::create(['restaurant_id' => $schedule->restaurant_id, 'name' => '奶霜', 'price' => 20, 'type' => 'topping', 'is_active' => true]);
+        $otherShop = \App\Models\Restaurant::create(['name' => '別家', 'is_active' => true]);
+        $foreign = MenuItem::create(['restaurant_id' => $otherShop->id, 'name' => '椰果', 'price' => 5, 'type' => 'topping', 'is_active' => true]);
+
+        // 點餐頁：配料不會單獨成為一張卡片，而是飲料的加料選項
+        $this->actingAs($user)->get(route('menu.show', $schedule))
+            ->assertOk()->assertSee('奶霜 +20');
+
+        $this->actingAs($user)->post(route('orders.store'), [
+            'schedule_id' => $schedule->id,
+            'lines' => [
+                ['menu_item_id' => $tea->id, 'quantity' => 2, 'sugar' => '半糖', 'ice' => '少冰', 'toppings' => [$foam->id, $pearl->id]],
+                ['menu_item_id' => $tea->id, 'quantity' => 1, 'sugar' => '半糖', 'ice' => '少冰', 'toppings' => [$pearl->id, $foam->id]],
+                ['menu_item_id' => $tea->id, 'quantity' => 1, 'sugar' => '半糖', 'ice' => '少冰'],
+                ['menu_item_id' => $rice->id, 'quantity' => 1, 'toppings' => [$pearl->id]], // 餐點不能加料，會被忽略
+                ['menu_item_id' => $pearl->id, 'quantity' => 3], // 配料不能單獨點
+            ],
+        ])->assertRedirect(route('orders.index'));
+
+        $order = Order::with('items')->sole();
+        // (55+10+20)×3 + 55 + 100 = 410
+        $this->assertSame('410.00', (string) $order->total_amount);
+        $this->assertCount(3, $order->items);
+
+        $withToppings = $order->items->first(fn ($i) => $i->toppings);
+        $this->assertSame(3, $withToppings->quantity);
+        $this->assertSame('85.00', (string) $withToppings->unit_price);
+        $this->assertSame('珍珠奶茶（半糖／少冰／加珍珠、奶霜）', $withToppings->fullName());
+        $this->assertNull($order->items->firstWhere('menu_item_id', $rice->id)->toppings);
+
+        // 別家餐廳的配料會被拒絕
+        $this->actingAs($user)->post(route('orders.store'), [
+            'schedule_id' => $schedule->id,
+            'lines' => [['menu_item_id' => $tea->id, 'quantity' => 1, 'sugar' => '半糖', 'ice' => '少冰', 'toppings' => [$foreign->id]]],
+        ])->assertSessionHasErrors('message');
+
+        // 修改訂單時帶回原本的加料
+        $this->actingAs($user)->get(route('orders.edit', $order))->assertOk();
+        $config = \App\Support\OrderLineBuilder::formConfig($schedule->restaurant->menuItems()->get(), $order->items);
+        $this->assertContains([$pearl->id, $foam->id], array_column($config['lines'], 'toppings'));
+    }
 }

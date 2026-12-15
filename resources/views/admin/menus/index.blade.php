@@ -37,7 +37,7 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-gray-600 dark:text-gray-400">
-                                    <span class="{{ $item->isDrink() ? 'bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300' : 'bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300' }} text-xs px-2 py-0.5 rounded-full">{{ $item->type->label() }}</span>
+                                    <span class="{{ $item->isDrink() ? 'bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300' : ($item->isTopping() ? 'bg-pink-100 dark:bg-pink-900 text-pink-700 dark:text-pink-300' : 'bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300') }} text-xs px-2 py-0.5 rounded-full">{{ $item->type->label() }}</span>
                                     @if($item->category)<span class="ml-1">{{ $item->category }}</span>@endif
                                 </td>
                                 <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-white">NT${{ number_format($item->price, 0) }}</td>
