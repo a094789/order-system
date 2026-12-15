@@ -1340,3 +1340,25 @@ PATCH /admin/users/{user}        → UserController@update  admin.users.update
   - 單一字只做包含比對；多個關鍵字以空白分隔、需全部符合；比對前做 NFKC 正規化（全形轉半形）與小寫。
   - 搜尋時隱藏分類標題，以 CSS `order` 依分數排序，符合的字以 `<mark>` 標示；只隱藏卡片，不影響已點品項。
 - `OrderLineBuilder::formConfig()` 多回傳 `items`（id、name、description、category，依畫面順序）供搜尋使用。
+
+## 更新紀錄 — 2026-12-16（錢包防重複、取消訂單、飲料限制、加價配料、數據統計）
+
+### 錢包與訂單
+- 所有餘額變動都經過 `App\Support\Wallet::adjust()`：必須在交易內呼叫，會 `lockForUpdate` 鎖住用戶列，餘額不足丟 `InsufficientBalanceException`。同時送出兩次、或管理者同時儲值，都不會算錯餘額。
+- 訂餐表單送出後按鈕會鎖住（`submitting`），避免連點。
+- 取消訂單：用戶可在截止前取消自己的訂單（代訂除外）；管理者在排程明細可隨時「取消並退款」。訂單狀態 `confirmed`/`cancelled`，退款記為錢包交易 `refund`。已取消的訂單不算進排程彙總、首頁與統計。
+
+### 飲料甜度冰塊限制（`2026_12_16_000001`）
+- `menu_items.sugar_options` / `ice_options`（JSON）：`null` = 全部可選、清單 = 只能選這些、`[]` = 店家固定（訂單記為「固定甜度」「固定冰塊」）。後台編輯飲料時可設定。
+
+### 加價配料（`2026_12_16_000002`）
+- 商品種類新增「加價配料」。配料不會單獨出現在菜單上，而是同餐廳每杯飲料展開後的加料選項。
+- `order_items.toppings` 存下單當時的配料快照 `[{id,name,price}]`，`unit_price` 已含配料。同飲料、同甜度冰塊、同加料才會合併成一行。
+
+### 數據統計（後台 → 數據統計，`/admin/stats`）
+- 依用餐日與餐廳篩選；總覽與前期比較、每日趨勢（附表格檢視）、餐廳與品項排行、飲料偏好（不含店家固定的甜度冰塊）、下單星期與時段、消費排行、30 天未訂餐用戶、錢包進出與總餘額。
+- 「匯出訂單明細 CSV」：UTF-8 BOM，Excel 可直接開啟。
+- 彙總在 PHP 端計算（`App\Support\OrderStats`），測試用 SQLite、正式用 MariaDB 都能跑。
+
+### 修正
+- 編輯商品時切換種類（例如餐點改飲料）會因操作紀錄無法記錄 enum/陣列而 500，已修正。

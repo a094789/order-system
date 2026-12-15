@@ -159,7 +159,7 @@
         <section class="{{ $section }}">
             <div class="flex items-baseline justify-between mb-4">
                 <h2 class="{{ $h2 }}">飲料偏好</h2>
-                <span class="{{ $hint }}">共 {{ number_format($drinks['cups']) }} 杯</span>
+                <span class="{{ $hint }}">共 {{ number_format($drinks['cups']) }} 杯・店家固定的甜度冰塊不列入</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                 @foreach([['甜度', $drinks['sugar']], ['冰塊', $drinks['ice']], ['最常見組合', $drinks['combos']], ['加料', $drinks['toppings']]] as [$label, $rows])

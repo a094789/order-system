@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
@@ -122,9 +123,16 @@ class OrderStats
         $drinks = $this->items($orders)->filter(fn (OrderItem $i) => $i->sugar || $i->ice);
         $cups = max((int) $drinks->sum('quantity'), 1);
 
-        $count = fn (callable $key) => $drinks->groupBy($key)
-            ->map(fn (Collection $g, $label) => ['label' => $label, 'quantity' => (int) $g->sum('quantity'), 'share' => $g->sum('quantity') / $cups * 100])
-            ->sortByDesc('quantity')->values();
+        // 店家固定的甜度冰塊不是客人的選擇，不列入偏好
+        $sugarFixed = fn (OrderItem $i) => ! $i->sugar || $i->sugar === MenuItem::FIXED_SUGAR;
+        $iceFixed = fn (OrderItem $i) => ! $i->ice || $i->ice === MenuItem::FIXED_ICE;
+        $count = function (Collection $items, callable $key) {
+            $total = max((int) $items->sum('quantity'), 1);
+
+            return $items->groupBy($key)
+                ->map(fn (Collection $g, $label) => ['label' => $label, 'quantity' => (int) $g->sum('quantity'), 'share' => $g->sum('quantity') / $total * 100])
+                ->sortByDesc('quantity')->values();
+        };
 
         $toppings = $drinks->flatMap(fn (OrderItem $i) => collect($i->toppings ?? [])->map(fn ($t) => ['name' => $t['name'], 'quantity' => $i->quantity]))
             ->groupBy('name')
@@ -133,9 +141,9 @@ class OrderStats
 
         return [
             'cups' => (int) $drinks->sum('quantity'),
-            'sugar' => $count(fn (OrderItem $i) => $i->sugar ?: '—'),
-            'ice' => $count(fn (OrderItem $i) => $i->ice ?: '—'),
-            'combos' => $count(fn (OrderItem $i) => ($i->sugar ?: '—').'／'.($i->ice ?: '—'))->take(8),
+            'sugar' => $count($drinks->reject($sugarFixed), fn (OrderItem $i) => $i->sugar),
+            'ice' => $count($drinks->reject($iceFixed), fn (OrderItem $i) => $i->ice),
+            'combos' => $count($drinks->reject(fn ($i) => $sugarFixed($i) || $iceFixed($i)), fn (OrderItem $i) => $i->sugar.'／'.$i->ice)->take(8),
             'toppings' => $toppings,
         ];
     }
