@@ -107,7 +107,18 @@ class OrderLineBuilder
             ];
         }
 
+        // 搜尋用：依畫面上的順序（分類分組後）排列
+        $searchItems = $menuItems->groupBy('category')->flatten(1)
+            ->map(fn (MenuItem $i) => [
+                'id' => $i->id,
+                'name' => $i->name,
+                'description' => (string) $i->description,
+                'category' => (string) $i->category,
+            ])
+            ->values();
+
         return [
+            'items' => $searchItems,
             'prices' => $menuItems->mapWithKeys(fn (MenuItem $i) => [$i->id => (float) $i->price]),
             'drinkIds' => $menuItems->filter->isDrink()->pluck('id')->values(),
             'lines' => $lines,

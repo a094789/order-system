@@ -182,4 +182,16 @@ class DrinkOptionsTest extends TestCase
             'name' => '奇怪', 'price' => 25, 'type' => 'snack',
         ])->assertSessionHasErrors('type');
     }
+
+    public function test_order_pages_include_search_box_and_item_data(): void
+    {
+        $user = $this->member();
+        [$schedule] = $this->openSchedule();
+        $this->drink($schedule, ['description' => '最低去冰', 'category' => '茶類']);
+
+        $this->actingAs($user)->get(route('menu.show', $schedule))
+            ->assertOk()
+            ->assertSee('搜尋品項', false)
+            ->assertSee('最低去冰', false);
+    }
 }

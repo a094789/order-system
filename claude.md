@@ -1329,3 +1329,14 @@ PATCH /admin/users/{user}        → UserController@update  admin.users.update
 - 共用 Blade 元件：`<x-order.menu-picker>`（商品卡片）、`<x-order.hidden-lines>`（隱藏欄位）、`<x-order.script>`（Alpine `orderForm()`）。`menu/show`、`orders/edit`、`admin/users/proxy-order-form` 都改用這三個元件。
 - `OrderItem::fullName()` 回傳「紅茶（半糖／少冰）」；我的訂單、排程明細、品項統計都改用它，統計會依甜度冰塊分開加總。
 - 順帶修正：總金額為 0 時「確認訂餐」按鈕原本不會停用（`toFixed` 回傳字串與 0 比較），現在會停用。
+
+---
+
+## 更新紀錄 — 2026-12-15（點餐頁版面與模糊搜尋）
+
+- 點餐、修改訂單、代訂頁面加寬（`max-w-6xl`），品項在 md 以上排成兩欄；飲料卡片點整張展開甜度冰塊，價格在右側。
+- `<x-order.menu-picker>` 上方新增搜尋框（純前端，邏輯在 `<x-order.script>`）：
+  - 品名「包含」＞「字序比對」（珍奶 → 珍珠奶茶）＞「錯一個字」（關鍵字 ≥ 3 字，鐵關音 → 鐵觀音）＞說明／分類包含。
+  - 單一字只做包含比對；多個關鍵字以空白分隔、需全部符合；比對前做 NFKC 正規化（全形轉半形）與小寫。
+  - 搜尋時隱藏分類標題，以 CSS `order` 依分數排序，符合的字以 `<mark>` 標示；只隱藏卡片，不影響已點品項。
+- `OrderLineBuilder::formConfig()` 多回傳 `items`（id、name、description、category，依畫面順序）供搜尋使用。

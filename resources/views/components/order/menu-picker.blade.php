@@ -1,18 +1,33 @@
 {{--
-    點餐商品清單（兩欄）：餐點用數量加減；點飲料卡片展開甜度冰塊，選好後加入。
+    點餐商品清單（兩欄、可模糊搜尋）：餐點用數量加減；點飲料卡片展開甜度冰塊，選好後加入。
     必須放在 x-data="orderForm(...)" 裡面使用（見 <x-order.script />）。
 --}}
 @props(['menuItems', 'orderable' => true])
 
-<div class="space-y-3">
+{{-- 搜尋框：字序比對（珍奶 → 珍珠奶茶）＋容許錯一個字，結果依相關程度排序 --}}
+<div class="sticky top-0 z-10 -mx-1 px-1 pt-1 pb-3 bg-gray-100 dark:bg-gray-900">
+    <div class="relative">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+        <input type="search" x-model="q" placeholder="搜尋品項，例如：珍奶、哈拿、去冰" aria-label="搜尋品項" autocomplete="off"
+               @input="if (!$event.isComposing) runSearch()" @compositionend="runSearch()" @keydown.escape="clearSearch()"
+               class="w-full border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white pl-9 pr-9 py-2.5 text-sm [&::-webkit-search-cancel-button]:hidden">
+        <button type="button" x-show="q" x-cloak @click="clearSearch()" aria-label="清除搜尋"
+                class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center justify-center">✕</button>
+    </div>
+    <p x-show="searching" x-cloak class="text-xs text-gray-500 dark:text-gray-400 mt-2" x-text="resultCount ? `找到 ${resultCount} 個品項` : ''"></p>
+</div>
+
+<p x-show="searching && resultCount === 0" x-cloak class="text-center text-sm text-gray-500 dark:text-gray-400 py-8">找不到符合的品項</p>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
     @foreach($menuItems->groupBy('category') as $category => $items)
         @if($category)
-            <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide pt-2">{{ $category }}</h3>
+            <h3 x-show="!searching" class="md:col-span-2 text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide pt-2">{{ $category }}</h3>
         @endif
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
         @foreach($items as $item)
             @php($interactive = $orderable && $item->isDrink())
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 transition"
+                 x-show="shown({{ $item->id }})" :style="searching ? { order: rankOf({{ $item->id }}) } : {}"
                  @if($interactive) :class="open[{{ $item->id }}] && 'ring-2 ring-indigo-400 dark:ring-indigo-500'" @endif>
                 @if($interactive)
                     <button type="button" @click="toggleDrink({{ $item->id }})"
@@ -26,7 +41,7 @@
                     @endif
                     <div class="flex-1 min-w-0">
                         <h4 class="font-medium text-gray-900 dark:text-white">
-                            {{ $item->name }}
+                            <span x-html="hl({{ $item->id }})">{{ $item->name }}</span>
                             @if($item->isDrink())
                                 <span class="ml-1 align-middle bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300 text-xs font-normal px-2 py-0.5 rounded-full">飲料</span>
                             @endif
@@ -98,6 +113,5 @@
                 @endif
             </div>
         @endforeach
-        </div>
     @endforeach
 </div>
