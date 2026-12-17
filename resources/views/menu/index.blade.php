@@ -50,7 +50,7 @@
                     <button type="button" x-show="past.loaded && past.hasMore && !past.loading" @click="loadPast()"
                             class="text-[15px] text-tint font-medium">載入更早的排程</button>
                 </div>
-                <p x-show="past.error" class="text-sm text-red-500 text-center">已截止的排程載入失敗，請重新整理再試一次。</p>
+                <p x-show="past.error" class="text-[15px] text-stop text-center">已截止的排程載入失敗，請重新整理再試一次。</p>
                 <div x-show="past.loaded && {{ $schedules->isEmpty() ? 'false' : 'true' }}" class="h-4"></div>
             </div>
 

@@ -4,20 +4,21 @@
     必須直接放在 x-data="orderForm(...)" 裡、菜單之後：合計列要靠這個容器的範圍才能在整份菜單上黏住底部。
     $action：表單網址；$method：PATCH 等（可省略）；$submit：按鈕文字；$note：備註預設值
     $info（slot，可省略）：合計上方的補充資訊
+    $heading／$balance／$balanceLabel：代訂時改顯示對象的名稱與餘額（預設為登入者）
 --}}
-@props(['action', 'method' => null, 'submit' => '確認訂餐', 'note' => ''])
+@props(['action', 'method' => null, 'submit' => '確認訂餐', 'note' => '', 'heading' => '你的訂單', 'balance' => null, 'balanceLabel' => '錢包餘額'])
 
 {{-- 底部合計列；顯示時通知「回到頂端」按鈕讓位 --}}
 <div x-show="count() > 0 && !formSeen" x-cloak x-transition.opacity
      x-effect="$dispatch('cart-bar', count() > 0 && !formSeen)"
-     class="sticky bottom-3 z-20 mt-4">
+     class="sticky z-20 mt-4" style="bottom: calc(var(--tabbar-h) + 0.75rem)">
     <div class="glass rounded-[18px] ring-1 ring-hairline shadow-[0_8px_30px_rgb(0_0_0/0.12)] flex items-center gap-3 pl-4 pr-2 py-2">
         <div class="flex-1 min-w-0">
             <p class="text-[13px] text-ink-2 num" x-text="`已選 ${count()} 份`"></p>
             <p class="text-[17px] font-semibold text-ink num" x-text="`$${total().toLocaleString()}`"></p>
         </div>
         <button type="button" @click="$refs.checkout.scrollIntoView({ behavior: 'smooth', block: 'start' })"
-                class="h-11 px-5 rounded-[12px] bg-tint text-white text-[16px] font-semibold hover:opacity-90">檢視訂單</button>
+                class="h-11 px-5 rounded-[12px] bg-tint-fill text-white text-[16px] font-semibold hover:opacity-90">檢視訂單</button>
     </div>
 </div>
 
@@ -29,7 +30,7 @@
     {{ $hidden ?? '' }}
     <x-order.hidden-lines />
 
-    <h2 class="px-4 mb-1.5 text-[13px] text-ink-2">你的訂單</h2>
+    <h2 class="px-4 mb-1.5 text-[13px] text-ink-2">{{ $heading }}</h2>
     <div class="bg-cell rounded-[14px] overflow-hidden">
         <p x-show="count() === 0" class="px-4 py-6 text-center text-[15px] text-ink-2">還沒有選任何品項</p>
         <ul x-show="count() > 0" x-cloak class="divide-y divide-hairline">
@@ -55,12 +56,12 @@
 
     <div class="mt-3 px-4 space-y-1 text-[15px]">
         {{ $info ?? '' }}
-        <div class="flex justify-between text-ink-2"><span>錢包餘額</span><span class="num">${{ number_format(auth()->user()->balance, 0) }}</span></div>
+        <div class="flex justify-between text-ink-2"><span>{{ $balanceLabel }}</span><span class="num">${{ number_format($balance ?? auth()->user()->balance, 0) }}</span></div>
         <div class="flex justify-between items-baseline pt-1"><span class="text-[17px] font-semibold text-ink">合計</span><span class="text-[22px] font-semibold text-ink num" x-text="'$' + total().toLocaleString()"></span></div>
     </div>
 
     <button type="submit" :disabled="total() === 0 || submitting"
-            class="mt-4 w-full h-[50px] rounded-[14px] bg-tint text-white text-[17px] font-semibold hover:opacity-90 disabled:bg-fill disabled:text-ink-3 transition">
+            class="mt-4 w-full h-[50px] rounded-[14px] bg-tint-fill text-white text-[17px] font-semibold hover:opacity-90 disabled:bg-fill disabled:text-ink-3 transition">
         <span x-show="!submitting">{{ $submit }}</span><span x-show="submitting" x-cloak>送出中…</span>
     </button>
 </form>

@@ -67,7 +67,7 @@
                     @else
                         {{-- 還沒點：一顆加入鈕；點了之後變成 iOS 風格的步進器 --}}
                         <button type="button" x-show="!foodQty({{ $item->id }})" @click="incFood({{ $item->id }}, 1)" aria-label="加入 {{ $item->name }}"
-                                class="shrink-0 w-8 h-8 rounded-full bg-tint-soft text-tint flex items-center justify-center hover:bg-tint hover:text-white transition-colors">
+                                class="shrink-0 w-8 h-8 rounded-full bg-tint-soft text-tint flex items-center justify-center hover:bg-tint-fill hover:text-white transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
                         </button>
                         <div x-show="foodQty({{ $item->id }})" x-cloak class="shrink-0 flex items-center bg-fill rounded-[9px]">
@@ -102,7 +102,7 @@
                                 @endif
                             @endforeach
                             <button type="button" @click="addDrink({{ $item->id }})"
-                                    class="shrink-0 bg-tint hover:opacity-90 text-white text-[15px] font-semibold px-4 py-2 rounded-[10px]">加入</button>
+                                    class="shrink-0 bg-tint-fill hover:opacity-90 text-white text-[15px] font-semibold px-4 py-2 rounded-[10px]">加入</button>
                         </div>
                         @if($toppings->isNotEmpty())
                             <div class="mt-2 flex flex-wrap items-center gap-1.5">

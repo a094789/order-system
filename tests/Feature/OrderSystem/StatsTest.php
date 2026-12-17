@@ -65,7 +65,7 @@ class StatsTest extends TestCase
         $admin = $this->admin();
 
         $this->actingAs($admin)->get(route('admin.stats.index'))
-            ->assertOk()->assertSee('數據統計')->assertSee('NT$350')->assertSee('半糖')->assertSee('另有 1 筆已取消');
+            ->assertOk()->assertSee('數據統計')->assertSee('$350')->assertSee('半糖')->assertSee('另有 1 筆已取消');
 
         foreach (['this_week', 'last_month', 'last_30', 'this_year'] as $preset) {
             $this->actingAs($admin)->get(route('admin.stats.index', ['preset' => $preset]))->assertOk();
@@ -76,7 +76,7 @@ class StatsTest extends TestCase
         ]))->assertOk()->assertSee('這段期間沒有資料');
 
         $this->actingAs($admin)->get(route('admin.stats.index', ['restaurant_id' => $schedule->restaurant_id + 999]))
-            ->assertOk()->assertDontSee('NT$350');
+            ->assertOk()->assertDontSee('$350');
     }
 
     public function test_csv_export_contains_order_lines(): void

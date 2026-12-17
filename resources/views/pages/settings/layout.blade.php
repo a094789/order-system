@@ -1,19 +1,25 @@
-<div class="flex items-start max-md:flex-col">
-    <div class="me-10 w-full pb-4 md:w-[220px]">
-        <flux:navlist aria-label="{{ __('Settings') }}">
-            <flux:navlist.item :href="route('security.edit')" wire:navigate>{{ __('Security') }}</flux:navlist.item>
-            <flux:navlist.item :href="route('appearance.edit')" wire:navigate>{{ __('Appearance') }}</flux:navlist.item>
-        </flux:navlist>
+{{-- 設定頁：分段切換（安全性／外觀）、內容區、登出 --}}
+<div>
+    <nav class="ui-segmented mb-6" aria-label="{{ __('Settings') }}">
+        <a href="{{ route('security.edit') }}" wire:navigate @class(['is-on' => request()->routeIs('security.edit')])>{{ __('Security') }}</a>
+        <a href="{{ route('appearance.edit') }}" wire:navigate @class(['is-on' => request()->routeIs('appearance.edit')])>{{ __('Appearance') }}</a>
+    </nav>
+
+    <div class="px-1 mb-3">
+        <h2 class="text-[20px] font-semibold text-ink">{{ $heading ?? '' }}</h2>
+        @if (! empty($subheading))
+            <p class="mt-0.5 text-[15px] text-ink-2">{{ $subheading }}</p>
+        @endif
     </div>
 
-    <flux:separator class="md:hidden" />
-
-    <div class="flex-1 self-stretch max-md:pt-6">
-        <flux:heading>{{ $heading ?? '' }}</flux:heading>
-        <flux:subheading>{{ $subheading ?? '' }}</flux:subheading>
-
-        <div class="mt-5 w-full max-w-lg">
-            {{ $slot }}
-        </div>
+    <div class="w-full">
+        {{ $slot }}
     </div>
+
+    <form method="POST" action="{{ route('logout') }}" class="mt-10">
+        @csrf
+        <button type="submit" class="ui-card w-full px-4 py-3 text-[17px] text-stop text-center hover:bg-fill transition-colors" data-test="logout-button">
+            {{ __('Log out') }}
+        </button>
+    </form>
 </div>

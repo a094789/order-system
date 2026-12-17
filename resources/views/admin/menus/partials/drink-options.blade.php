@@ -5,8 +5,11 @@
         ['ice', '冰塊', config('ordering.ice_levels'), $menu?->ice_options, \App\Models\MenuItem::FIXED_ICE],
     ];
 @endphp
-<div x-show="type === 'drink'" x-cloak class="rounded-lg border border-gray-200 dark:border-gray-700 p-4 space-y-4">
-    <p class="text-sm font-medium text-gray-700 dark:text-gray-300">飲料選項限制 <span class="text-xs font-normal text-gray-400">（例如：僅限冰飲、最低微糖、固定糖冰）</span></p>
+<div x-show="type === 'drink'" x-cloak class="rounded-[12px] bg-canvas p-4 space-y-5">
+    <div>
+        <p class="text-[15px] font-semibold text-ink">飲料選項限制</p>
+        <p class="text-[13px] text-ink-2">例如：僅限冰飲、最低微糖、固定糖冰</p>
+    </div>
     @foreach($groups as [$field, $label, $levels, $current, $fixedLabel])
         @php
             $currentMode = $current === null ? 'all' : ($current === [] ? 'fixed' : 'custom');
@@ -14,16 +17,20 @@
             $checked = old("{$field}_options", $current ?: []);
         @endphp
         <div x-data="{ mode: @js($mode) }">
-            <p class="text-sm text-gray-700 dark:text-gray-300 mb-1.5">{{ $label }}</p>
-            <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-700 dark:text-gray-300">
-                <label class="inline-flex items-center gap-1.5"><input type="radio" name="{{ $field }}_mode" value="all" x-model="mode"> 全部可選</label>
-                <label class="inline-flex items-center gap-1.5"><input type="radio" name="{{ $field }}_mode" value="custom" x-model="mode"> 指定可選</label>
-                <label class="inline-flex items-center gap-1.5"><input type="radio" name="{{ $field }}_mode" value="fixed" x-model="mode"> 店家固定（不可選，訂單記為「{{ $fixedLabel }}」）</label>
+            <p class="ui-label">{{ $label }}</p>
+            {{-- 分段控制：radio 藏起來，由外層 label 呈現選取狀態 --}}
+            <div class="ui-segmented">
+                @foreach(['all' => '全部可選', 'custom' => '指定可選', 'fixed' => '店家固定'] as $value => $text)
+                    <label :class="mode === '{{ $value }}' && 'is-on'" class="cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-tint">
+                        <input type="radio" name="{{ $field }}_mode" value="{{ $value }}" x-model="mode" class="sr-only"> {{ $text }}
+                    </label>
+                @endforeach
             </div>
+            <p x-show="mode === 'fixed'" x-cloak class="ui-hint">點餐者不能選，訂單記為「{{ $fixedLabel }}」。</p>
             <div x-show="mode === 'custom'" x-cloak class="mt-2 flex flex-wrap gap-2">
                 @foreach($levels as $level)
-                    <label class="inline-flex items-center gap-1.5 border border-gray-300 dark:border-gray-600 rounded-lg px-2.5 py-1 text-sm text-gray-700 dark:text-gray-300 has-checked:border-indigo-500 has-checked:bg-indigo-50 dark:has-checked:bg-indigo-900/40">
-                        <input type="checkbox" name="{{ $field }}_options[]" value="{{ $level }}" @checked(in_array($level, $checked, true)) class="rounded-sm"> {{ $level }}
+                    <label class="inline-flex items-center h-8 px-3 rounded-full text-[14px] cursor-pointer bg-cell text-ink ring-1 ring-hairline has-checked:bg-tint-soft has-checked:text-tint has-checked:ring-tint has-focus-visible:outline-2 has-focus-visible:outline-tint">
+                        <input type="checkbox" name="{{ $field }}_options[]" value="{{ $level }}" @checked(in_array($level, $checked, true)) class="sr-only"> {{ $level }}
                     </label>
                 @endforeach
             </div>

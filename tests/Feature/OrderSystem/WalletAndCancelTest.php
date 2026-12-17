@@ -120,7 +120,7 @@ class WalletAndCancelTest extends TestCase
         $this->assertSame('940.00', (string) $user->fresh()->balance);
 
         $this->actingAs($admin)->get(route('admin.schedules.show', $schedule))
-            ->assertOk()->assertSee('NT$60')->assertDontSee('雞腿飯 ×');
+            ->assertOk()->assertSee('$60')->assertDontSee('雞腿飯');
         $this->assertSame(1, $schedule->orders()->count());
         $this->assertSame($second->id, $schedule->orders()->sole()->id);
     }

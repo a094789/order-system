@@ -1,71 +1,72 @@
-<x-app-layout>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <a href="{{ route('admin.restaurants.index') }}" class="inline-flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 mb-4">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-            餐廳管理
-        </a>
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">{{ $restaurant->name }} 菜單</h1>
-            <a href="{{ route('admin.restaurants.menu.create', $restaurant) }}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium">新增品項</a>
-        </div>
+<x-app-layout :title="$restaurant->name . ' 菜單'">
+    @php
+        // 依分類分組（沒填分類的依商品種類），組內維持原本順序
+        $groups = $menuItems->groupBy(fn ($item) => $item->category ?: $item->type->label());
+        // 同時賣餐點和飲料的店才標「飲料」，純飲料店不必每項都標
+        $mixed = $menuItems->contains(fn ($i) => $i->isDrink()) && $menuItems->contains(fn ($i) => ! $i->isDrink() && ! $i->isTopping());
+    @endphp
+    <x-ui.page :title="$restaurant->name" subtitle="菜單品項" :back="route('admin.restaurants.index')" back-label="餐廳管理">
+        <x-slot:actions>
+            <a href="{{ route('admin.restaurants.edit', $restaurant) }}" class="ui-btn ui-btn-gray">編輯餐廳</a>
+            <a href="{{ route('admin.restaurants.menu.create', $restaurant) }}" class="ui-btn ui-btn-primary">新增品項</a>
+        </x-slot:actions>
 
         @if($menuItems->isEmpty())
-            <p class="text-gray-500 dark:text-gray-400">尚無菜單項目。</p>
+            <x-ui.empty>這間餐廳還沒有品項。<a href="{{ route('admin.restaurants.menu.create', $restaurant) }}" class="block mt-2 text-tint font-medium">新增品項</a></x-ui.empty>
         @else
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
-                <table class="w-full text-sm">
-                    <thead class="bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-xs uppercase">
-                        <tr>
-                            <th class="px-4 py-3 text-left">名稱</th>
-                            <th class="px-4 py-3 text-left">種類／分類</th>
-                            <th class="px-4 py-3 text-right">價格</th>
-                            <th class="px-4 py-3 text-left">狀態</th>
-                            <th class="px-4 py-3 text-left">操作</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                        @foreach($menuItems as $item)
-                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                                <td class="px-4 py-3">
-                                    <div class="flex items-center gap-3">
-                                        @if($item->image_path)
-                                            <img src="{{ Storage::url($item->image_path) }}"
-                                                 class="w-10 h-10 rounded-lg object-cover cursor-zoom-in hover:opacity-80 transition"
-                                                 @click="$dispatch('open-lightbox', { src: '{{ Storage::url($item->image_path) }}', alt: '{{ $item->name }}' })">
-                                        @endif
-                                        <p class="font-medium text-gray-900 dark:text-white">{{ $item->name }}</p>
-                                    </div>
-                                </td>
-                                <td class="px-4 py-3 text-gray-600 dark:text-gray-400">
-                                    <span class="{{ $item->isDrink() ? 'bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300' : ($item->isTopping() ? 'bg-pink-100 dark:bg-pink-900 text-pink-700 dark:text-pink-300' : 'bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300') }} text-xs px-2 py-0.5 rounded-full">{{ $item->type->label() }}</span>
-                                    @if($item->category)<span class="ml-1">{{ $item->category }}</span>@endif
-                                </td>
-                                <td class="px-4 py-3 text-right font-medium text-gray-900 dark:text-white">NT${{ number_format($item->price, 0) }}</td>
-                                <td class="px-4 py-3">
-                                    @if($item->is_active)
-                                        <span class="bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 text-xs px-2 py-0.5 rounded-full">啟用</span>
-                                    @else
-                                        <span class="bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-xs px-2 py-0.5 rounded-full">停用</span>
+            <div x-data="{ q: '' }">
+                @if($menuItems->count() > 10)
+                    <div class="mb-5">
+                        <label for="menu-q" class="sr-only">搜尋品項</label>
+                        <input id="menu-q" type="search" x-model="q" placeholder="搜尋品項（{{ $menuItems->count() }} 項）" class="ui-input">
+                    </div>
+                @endif
+
+                @foreach($groups as $group => $items)
+                    <section x-data="{ names: @js($items->pluck('name')) }" x-show="!q || names.some(n => n.includes(q.trim()))" class="mb-6">
+                        <h2 class="ui-section">{{ $group }}<span class="num">・{{ $items->count() }}</span></h2>
+                        <div class="ui-card">
+                            @foreach($items as $item)
+                                <div class="ui-row flex items-center gap-3" x-show="!q || @js($item->name).includes(q.trim())">
+                                    @if($item->image_path)
+                                        <button type="button" class="shrink-0" @click="$dispatch('open-lightbox', { src: @js(Storage::url($item->image_path)), alt: @js($item->name) })" aria-label="放大 {{ $item->name }} 的圖片">
+                                            <img src="{{ Storage::url($item->image_path) }}" alt="" class="size-10 rounded-[8px] object-cover">
+                                        </button>
                                     @endif
-                                </td>
-                                <td class="px-4 py-3">
-                                    <div class="flex items-center gap-3">
-                                        <a href="{{ route('admin.menu.edit', $item) }}" class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200" title="編輯">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="flex items-center gap-2">
+                                            <span @class(['text-[17px] truncate', 'text-ink' => $item->is_active, 'text-ink-3' => ! $item->is_active])>{{ $item->name }}</span>
+                                            @if($mixed && $item->isDrink() && $group !== $item->type->label())
+                                                <span class="ui-badge is-tint">飲料</span>
+                                            @elseif($item->isTopping() && $group !== $item->type->label())
+                                                <span class="ui-badge is-warn">加價配料</span>
+                                            @endif
+                                            @unless($item->is_active)
+                                                <span class="ui-badge">停用</span>
+                                            @endunless
+                                        </p>
+                                        @if($item->description)
+                                            <p class="text-[13px] text-ink-2 truncate">{{ $item->description }}</p>
+                                        @endif
+                                    </div>
+                                    <p class="text-[17px] text-ink num shrink-0">${{ number_format($item->price, 0) }}</p>
+                                    <div class="flex items-center shrink-0 -mr-2">
+                                        <a href="{{ route('admin.menu.edit', $item) }}" class="ui-icon-btn" title="編輯" aria-label="編輯 {{ $item->name }}">
+                                            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
                                         </a>
-                                        <form method="POST" action="{{ route('admin.menu.destroy', $item) }}" onsubmit="return confirm('確定刪除？歷史訂單品項名稱仍會保留。')" class="flex items-center">
+                                        <form method="POST" action="{{ route('admin.menu.destroy', $item) }}" onsubmit="return confirm('確定刪除「{{ addslashes($item->name) }}」？歷史訂單的品項名稱仍會保留。')" class="contents">
                                             @csrf @method('DELETE')
-                                            <button type="submit" class="text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-200" title="刪除">
-                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                            <button type="submit" class="ui-icon-btn is-danger" title="刪除" aria-label="刪除 {{ $item->name }}">
+                                                <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                                             </button>
                                         </form>
                                     </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                                </div>
+                            @endforeach
+                        </div>
+                    </section>
+                @endforeach
             </div>
         @endif
-    </div>
+    </x-ui.page>
 </x-app-layout>

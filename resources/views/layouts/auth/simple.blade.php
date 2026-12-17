@@ -3,16 +3,16 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-white antialiased dark:bg-linear-to-b dark:from-neutral-950 dark:to-neutral-900">
-        <div class="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-            <div class="flex w-full max-w-sm flex-col gap-2">
+    <body class="min-h-screen bg-canvas text-ink antialiased">
+        <div class="flex min-h-svh flex-col items-center justify-center gap-6 px-4 py-10">
+            <div class="flex w-full max-w-sm flex-col gap-5">
                 <a href="{{ route('home') }}" class="flex flex-col items-center gap-2 font-medium" wire:navigate>
-                    <span class="flex h-9 w-9 mb-1 items-center justify-center rounded-md">
-                        <x-app-logo-icon class="size-9 fill-current text-black dark:text-white" />
+                    <span class="flex size-14 items-center justify-center rounded-[14px] bg-tint-fill">
+                        <x-app-logo-icon class="size-8 fill-current text-white" />
                     </span>
                     <span class="sr-only">{{ config('app.name', 'Laravel') }}</span>
                 </a>
-                <div class="flex flex-col gap-6">
+                <div class="ui-card flex flex-col gap-6 p-6 sm:p-7">
                     {{ $slot }}
                 </div>
             </div>

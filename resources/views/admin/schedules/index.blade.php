@@ -1,251 +1,172 @@
-<x-app-layout>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">訂餐排程</h1>
-
-        <div class="grid lg:grid-cols-3 gap-6">
-            {{-- 新增排程表單 --}}
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">新增排程</h2>
-                <form method="POST" action="{{ route('admin.schedules.store') }}" class="space-y-3" x-data="restaurantPicker()">
+<x-app-layout title="每日排程">
+    @php
+        $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+        $hasFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo) || ($status ?? '') !== '' || !empty($filterById);
+        $sortLink = fn ($key) => request()->fullUrlWithQuery(['sort' => $key, 'dir' => ($sort === $key && $dir === 'asc') ? 'desc' : 'asc', 'page' => 1]);
+    @endphp
+    <x-ui.page title="每日排程" :back="route('admin.dashboard')" back-label="後台" width="full">
+        <div class="grid lg:grid-cols-[22rem_1fr] gap-6 items-start">
+            {{-- 新增排程 --}}
+            <section class="lg:sticky lg:top-6">
+                <h2 class="ui-section">新增排程</h2>
+                <form method="POST" action="{{ route('admin.schedules.store') }}" class="ui-card-pad space-y-4" x-data="restaurantPicker()">
                     @csrf
                     <div>
-                        <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">餐廳 <span class="text-red-500">*</span></label>
+                        <label class="ui-label" id="pick-label">餐廳 <span class="text-stop">*</span></label>
                         <div class="relative">
-                            <button type="button" @click="open = !open" class="w-full flex items-center justify-between border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 text-sm">
-                                <span x-text="selectedName || '請選擇餐廳'"></span>
-                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            <button type="button" @click="open = !open; $nextTick(() => open && $refs.q.focus())" aria-labelledby="pick-label" :aria-expanded="open.toString()"
+                                    class="ui-input flex items-center justify-between text-left">
+                                <span x-text="selectedName || '請選擇餐廳'" :class="!selectedName && 'text-ink-3'"></span>
+                                <svg class="w-4 h-4 text-ink-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                             </button>
                             <input type="hidden" name="restaurant_id" :value="selectedId">
-                            <div x-show="open" @click.outside="open = false" class="absolute z-10 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg shadow-lg">
-                                <input type="text" x-model="query" placeholder="搜尋餐廳..." class="w-full px-3 py-2 text-sm border-b border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-t-lg">
-                                <ul class="max-h-48 overflow-y-auto">
+                            <div x-show="open" x-cloak x-transition.opacity @click.outside="open = false" @keydown.escape="open = false"
+                                 class="absolute z-20 w-full mt-1.5 bg-cell rounded-[12px] ring-1 ring-hairline shadow-[0_10px_40px_rgb(0_0_0/0.18)] overflow-hidden">
+                                <div class="p-2 border-b border-hairline">
+                                    <input type="search" x-ref="q" x-model="query" placeholder="搜尋餐廳" class="ui-input !py-1.5">
+                                </div>
+                                <ul class="max-h-60 overflow-y-auto py-1">
                                     <template x-for="r in filtered()" :key="r.id">
-                                        <li @click="select(r)" class="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white" x-text="r.name"></li>
+                                        <li>
+                                            <button type="button" @click="select(r)" class="w-full flex items-center justify-between px-3 py-2 text-[15px] text-ink text-left hover:bg-fill">
+                                                <span x-text="r.name"></span>
+                                                <svg x-show="r.id === selectedId" class="w-4 h-4 text-tint" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                            </button>
+                                        </li>
                                     </template>
-                                    <li x-show="filtered().length === 0" class="px-3 py-2 text-sm text-gray-400">無符合結果</li>
+                                    <li x-show="filtered().length === 0" class="px-3 py-2 text-[15px] text-ink-3">沒有符合的餐廳</li>
                                 </ul>
-                                <button x-show="selectedId" type="button" @click="clear()" class="w-full px-3 py-2 text-xs text-red-500 hover:bg-gray-50 dark:hover:bg-gray-700 border-t border-gray-200 dark:border-gray-600">清除選擇</button>
                             </div>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">日期 <span class="text-red-500">*</span></label>
-                        <input type="date" name="date" id="sched_date" value="{{ old('date', today()->format('Y-m-d')) }}" min="{{ today()->format('Y-m-d') }}" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 text-sm">
+                        <label for="sched_date" class="ui-label">用餐日期 <span class="text-stop">*</span></label>
+                        <input type="date" name="date" id="sched_date" value="{{ old('date', today()->format('Y-m-d')) }}" min="{{ today()->format('Y-m-d') }}" required class="ui-input">
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">開始日期（選填）</label>
-                            <input type="date" name="order_start_date" id="order_start_date" value="{{ old('order_start_date', today()->format('Y-m-d')) }}" min="{{ today()->format('Y-m-d') }}" onchange="const d=document.getElementById('sched_date');d.min=this.value;if(d.value<this.value)d.value=this.value;syncStartTimeMin();" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 text-sm">
+                            <label for="order_start_date" class="ui-label">開放日期</label>
+                            <input type="date" name="order_start_date" id="order_start_date" value="{{ old('order_start_date', today()->format('Y-m-d')) }}" min="{{ today()->format('Y-m-d') }}" onchange="const d=document.getElementById('sched_date');d.min=this.value;if(d.value<this.value)d.value=this.value;syncStartTimeMin();" class="ui-input">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">開始時間 <span class="text-red-500">*</span></label>
-                            <input type="time" name="order_start" id="order_start_time" value="{{ old('order_start', now()->format('H:i')) }}" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 text-sm">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">截止日期（選填）</label>
-                            <input type="date" name="order_deadline_date" value="{{ old('order_deadline_date') }}" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">截止時間 <span class="text-red-500">*</span></label>
-                            <input type="time" name="order_deadline" value="{{ old('order_deadline', '10:00') }}" required class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 text-sm">
+                            <label for="order_start_time" class="ui-label">開放時間 <span class="text-stop">*</span></label>
+                            <input type="time" name="order_start" id="order_start_time" value="{{ old('order_start', now()->format('H:i')) }}" required class="ui-input">
                         </div>
                     </div>
-                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg text-sm font-medium">建立</button>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="order_deadline_date" class="ui-label">截止日期</label>
+                            <input type="date" name="order_deadline_date" id="order_deadline_date" value="{{ old('order_deadline_date') }}" class="ui-input">
+                        </div>
+                        <div>
+                            <label for="order_deadline" class="ui-label">截止時間 <span class="text-stop">*</span></label>
+                            <input type="time" name="order_deadline" id="order_deadline" value="{{ old('order_deadline', '10:00') }}" required class="ui-input">
+                        </div>
+                    </div>
+                    <p class="ui-hint !mt-0">開放、截止日期留空時，預設為用餐當天。</p>
+                    <button type="submit" class="ui-btn ui-btn-primary w-full">建立排程</button>
                 </form>
-            </div>
+            </section>
 
             {{-- 排程列表 --}}
-            <div class="lg:col-span-2 space-y-4">
-
-                {{-- 篩選列 --}}
-                @php $hasFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo) || ($status ?? '') !== '' || !empty($filterById); @endphp
-                <div x-data="{ open: {{ $hasFilters ? 'true' : 'false' }} }">
-                    <button type="button" @click="open = !open"
-                            class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/80 transition-all duration-200 shadow-xs">
-                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/>
-                        </svg>
-                        <span x-text="open ? '收起篩選' : '展開篩選'"></span>
-                        <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-                    <form method="GET" action="{{ route('admin.schedules.index') }}" x-show="open" x-transition style="display:none"
-                          class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xs p-4 mt-2">
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">餐廳名稱</label>
-                                <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="搜尋餐廳..."
-                                       class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-1.5 text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">排程 ID</label>
-                                <input type="number" name="schedule_id" value="{{ $filterById ?? '' }}" placeholder="輸入 ID..."
-                                       class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-1.5 text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">狀態</label>
-                                <select name="status" class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-1.5 text-sm">
-                                    <option value="" {{ ($status ?? '') === '' ? 'selected' : '' }}>全部</option>
-                                    <option value="active" {{ ($status ?? '') === 'active' ? 'selected' : '' }}>進行中</option>
-                                    <option value="passed" {{ ($status ?? '') === 'passed' ? 'selected' : '' }}>已截止</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">訂餐日 從</label>
-                                <input type="date" name="date_from" value="{{ $dateFrom ?? '' }}"
-                                       class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-1.5 text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">訂餐日 至</label>
-                                <input type="date" name="date_to" value="{{ $dateTo ?? '' }}"
-                                       class="w-full border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-1.5 text-sm">
-                            </div>
-                        </div>
-                        <div class="flex gap-2 mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-                            <button type="submit" class="flex items-center gap-1.5 px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-medium transition-colors duration-200">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                開始篩選
-                            </button>
-                            <a href="{{ route('admin.schedules.index') }}" class="flex items-center gap-1.5 px-4 py-1.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-xl text-xs font-medium transition-colors duration-200">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                                重置篩選
-                            </a>
-                        </div>
-                    </form>
-                </div>
-
-                @if($schedules->isEmpty())
-                    <p class="text-gray-500 dark:text-gray-400">尚無排程記錄。</p>
-                @else
-                    <div class="flex justify-end items-center gap-2 mb-2">
-                        <span class="text-xs text-gray-500 dark:text-gray-400">每頁顯示：</span>
-                        <select onchange="changePerPage(this.value)" class="border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-2 py-1 text-xs">
-                            <option value="10"  {{ (!($perPageAll??false)&&($perPage??10)==10)  ? 'selected' : '' }}>10 筆</option>
-                            <option value="20"  {{ (!($perPageAll??false)&&($perPage??10)==20)  ? 'selected' : '' }}>20 筆</option>
-                            <option value="50"  {{ (!($perPageAll??false)&&($perPage??10)==50)  ? 'selected' : '' }}>50 筆</option>
-                            <option value="100" {{ (!($perPageAll??false)&&($perPage??10)==100) ? 'selected' : '' }}>100 筆</option>
-                            <option value="all" {{ ($perPageAll??false) ? 'selected' : '' }}>全部顯示</option>
+            <section class="min-w-0">
+                <x-ui.filter :reset="route('admin.schedules.index')" :active="$hasFilters">
+                    <div>
+                        <label for="f-search" class="ui-label">餐廳名稱</label>
+                        <input id="f-search" type="search" name="search" value="{{ $search ?? '' }}" placeholder="搜尋餐廳" class="ui-input">
+                    </div>
+                    <div>
+                        <label for="f-id" class="ui-label">排程編號</label>
+                        <input id="f-id" type="number" name="schedule_id" value="{{ $filterById ?? '' }}" placeholder="例：123" class="ui-input">
+                    </div>
+                    <div>
+                        <label for="f-status" class="ui-label">狀態</label>
+                        <select id="f-status" name="status" class="ui-input">
+                            <option value="" @selected(($status ?? '') === '')>全部</option>
+                            <option value="active" @selected(($status ?? '') === 'active')>進行中</option>
+                            <option value="passed" @selected(($status ?? '') === 'passed')>已截止</option>
                         </select>
                     </div>
-                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
-                        <table class="w-full text-sm">
-                            <thead class="bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-xs uppercase">
-                                <tr>
-                                    <th class="px-4 py-3 text-left text-gray-500 dark:text-gray-400">ID</th>
-                                    <th class="px-4 py-3 text-left">
-                                        <a href="{{ request()->fullUrlWithQuery(['sort' => 'date', 'dir' => ($sort === 'date' && $dir === 'asc') ? 'desc' : 'asc', 'page' => 1]) }}"
-                                           class="inline-flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
-                                            日期
-                                            @if($sort === 'date')
-                                                <svg class="w-3 h-3 transition-transform {{ $dir === 'desc' ? 'rotate-180' : '' }}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                                            @else
-                                                <svg class="w-3 h-3 opacity-30" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                                            @endif
-                                        </a>
-                                    </th>
-                                    <th class="px-4 py-3 text-left">餐廳</th>
-                                    <th class="px-4 py-3 text-left">
-                                        <a href="{{ request()->fullUrlWithQuery(['sort' => 'start', 'dir' => ($sort === 'start' && $dir === 'asc') ? 'desc' : 'asc', 'page' => 1]) }}"
-                                           class="inline-flex items-center gap-1 hover:text-gray-700 dark:hover:text-gray-200 transition-colors">
-                                            時間
-                                            @if($sort === 'start')
-                                                <svg class="w-3 h-3 transition-transform {{ $dir === 'desc' ? 'rotate-180' : '' }}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                                            @else
-                                                <svg class="w-3 h-3 opacity-30" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                                            @endif
-                                        </a>
-                                    </th>
-                                    <th class="px-4 py-3 text-center">訂單</th>
-                                    <th class="px-4 py-3 text-left">操作</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                                @foreach($schedules as $schedule)
-                                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                                        <td class="px-4 py-3 text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">#{{ $schedule->id }}</td>
-                                        <td class="px-4 py-3 text-gray-900 dark:text-white whitespace-nowrap">{{ $schedule->date->format('Y/m/d') }}</td>
-                                        <td class="px-4 py-3 text-gray-900 dark:text-white">
-                                            {{ $schedule->restaurant->name }}
-                                        </td>
-                                        <td class="px-4 py-3 text-gray-600 dark:text-gray-400 whitespace-nowrap text-xs">{{ $schedule->orderStartDisplay() }} – {{ $schedule->orderDeadlineDisplay() }}</td>
-                                        <td class="px-4 py-3 text-center">
-                                            @if($schedule->orders->count() > 0)
-                                                <span class="bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 text-xs px-2 py-0.5 rounded-full">{{ $schedule->orders->count() }}</span>
-                                            @else
-                                                <span class="bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 text-xs px-2 py-0.5 rounded-full">0</span>
-                                            @endif
-                                        </td>
-                                        <td class="px-4 py-3">
-                                            <div class="flex items-center justify-center gap-2">
-                                                {{-- 查看 --}}
-                                                <a href="{{ route('admin.schedules.show', $schedule) }}"
-                                                   title="查看"
-                                                   class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-indigo-200 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 hover:bg-indigo-100 dark:hover:bg-indigo-900/30 hover:border-indigo-300 dark:hover:border-indigo-600 hover:shadow-md hover:scale-105 transition-all duration-200 transform group">
-                                                    <svg class="w-4 h-4 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                                    </svg>
-                                                </a>
-                                                {{-- 刪除 / 已截止 --}}
-                                                @if(!$schedule->isDeadlinePassed())
-                                                    <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}" onsubmit="return confirm(@js($schedule->orders->count() > 0 ? '此排程有 ' . $schedule->orders->count() . ' 筆訂單，刪除後將自動退款。確定刪除？' : '確定刪除此排程？'))" class="contents">
-                                                        @csrf @method('DELETE')
-                                                        <button type="submit"
-                                                                title="刪除"
-                                                                class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-red-200 dark:border-red-700 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 hover:border-red-300 dark:hover:border-red-600 hover:shadow-md hover:scale-105 transition-all duration-200 transform group">
-                                                            <svg class="w-4 h-4 group-hover:scale-110 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                                            </svg>
-                                                        </button>
-                                                    </form>
-                                                @else
-                                                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-300 dark:text-gray-600 cursor-default" title="已截止無法刪除">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                                        </svg>
-                                                    </span>
-                                                @endif
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+                    <div>
+                        <label for="f-from" class="ui-label">用餐日期（起）</label>
+                        <input id="f-from" type="date" name="date_from" value="{{ $dateFrom ?? '' }}" class="ui-input">
                     </div>
-                    @if(!($perPageAll??false))
-                        <div>{{ $schedules->links() }}</div>
+                    <div>
+                        <label for="f-to" class="ui-label">用餐日期（訖）</label>
+                        <input id="f-to" type="date" name="date_to" value="{{ $dateTo ?? '' }}" class="ui-input">
+                    </div>
+                    <x-slot:trailing>
+                        <div class="flex items-center gap-3">
+                            <div class="ui-segmented" aria-label="排序">
+                                @foreach(['date' => '用餐日', 'start' => '開放時間'] as $key => $label)
+                                    <a href="{{ $sortLink($key) }}" @class(['is-on' => $sort === $key])>{{ $label }}@if($sort === $key) {{ $dir === 'asc' ? '↑' : '↓' }}@endif</a>
+                                @endforeach
+                            </div>
+                            @unless($schedules->isEmpty())
+                                <span class="hidden sm:inline"><x-ui.per-page :per-page="$perPage ?? 10" :all="$perPageAll ?? false" :options="[10, 20, 50, 100]" /></span>
+                            @endunless
+                        </div>
+                    </x-slot:trailing>
+                </x-ui.filter>
+
+                @if($schedules->isEmpty())
+                    <x-ui.empty>{{ $hasFilters ? '沒有符合篩選條件的排程。' : '還沒有排程，用左邊的表單新增。' }}</x-ui.empty>
+                @else
+                    <div class="ui-card">
+                        @foreach($schedules as $schedule)
+                            @php
+                                $passed = $schedule->isDeadlinePassed();
+                                $count = $schedule->orders->count();
+                            @endphp
+                            <div class="ui-row flex items-center gap-3 !pr-2">
+                                <a href="{{ route('admin.schedules.show', $schedule) }}" class="flex-1 min-w-0 flex items-center gap-3 group">
+                                    <span @class(['w-12 shrink-0 text-center rounded-[10px] py-1', 'bg-fill' => $passed, 'bg-tint-soft' => ! $passed])>
+                                        <span @class(['block text-[11px] font-semibold', 'text-ink-2' => $passed, 'text-tint' => ! $passed])>{{ $schedule->date->month }}月・{{ $weekDays[$schedule->date->dayOfWeek] }}</span>
+                                        <span @class(['block text-[20px] leading-tight font-semibold num', 'text-ink-2' => $passed, 'text-ink' => ! $passed])>{{ $schedule->date->day }}</span>
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span @class(['block text-[17px] truncate group-hover:text-tint', 'text-ink' => ! $passed, 'text-ink-2' => $passed])>{{ $schedule->restaurant->name }}</span>
+                                        <span class="block text-[13px] text-ink-2 num truncate">{{ $schedule->orderStartDisplay() }} – {{ $schedule->orderDeadlineDisplay() }}<span class="text-ink-3">・#{{ $schedule->id }}</span></span>
+                                    </span>
+                                </a>
+                                <span @class(['ui-badge num', 'is-tint' => $count > 0])>{{ $count }} 筆</span>
+                                @if(! $passed)
+                                    <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}" onsubmit="return confirm(@js($count > 0 ? '此排程有 ' . $count . ' 筆訂單，刪除後將自動退款。確定刪除？' : '確定刪除此排程？'))" class="contents">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="ui-icon-btn is-danger" title="刪除排程" aria-label="刪除 {{ $schedule->restaurant->name }} {{ $schedule->date->format('n/j') }} 的排程">
+                                            <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                        </button>
+                                    </form>
+                                @else
+                                    <span class="w-9 shrink-0" aria-hidden="true"></span>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                    @if(!($perPageAll ?? false))
+                        <div class="mt-5">{{ $schedules->links() }}</div>
                     @endif
                 @endif
-            </div>
+            </section>
         </div>
-    </div>
+    </x-ui.page>
 
 @if($warn = session('closed_day_warning'))
 {{-- 公休日確認 Modal --}}
-<div x-data="{ show: true }" x-show="show"
-     class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+<div x-data="{ show: true }" x-show="show" role="alertdialog" aria-modal="true" aria-labelledby="closed-title"
+     class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-6"
      style="display:none">
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 max-w-sm w-full">
-        <div class="flex items-start gap-3 mb-4">
-            <div class="shrink-0 w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center">
-                <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-                </svg>
-            </div>
-            <div>
-                <h3 class="font-semibold text-gray-900 dark:text-white">店家公休提醒</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                    <span class="font-medium text-gray-900 dark:text-white">{{ $warn['restaurant_name'] }}</span>
-                    在 {{ $warn['date'] }}（{{ $warn['day_name'] }}）為公休日。<br>
-                    是否仍要繼續安排訂餐日程？
-                </p>
-            </div>
+    {{-- iOS 警告框樣式：置中標題、說明、兩個按鈕 --}}
+    <div class="bg-cell rounded-[14px] shadow-2xl max-w-[18rem] w-full text-center overflow-hidden">
+        <div class="px-5 pt-5 pb-4">
+            <h3 id="closed-title" class="text-[17px] font-semibold text-ink">店家公休提醒</h3>
+            <p class="text-[13px] text-ink mt-1">
+                {{ $warn['restaurant_name'] }} 在 {{ $warn['date'] }}（{{ $warn['day_name'] }}）公休。<br>
+                仍要安排這天的訂餐嗎？
+            </p>
         </div>
-        <div class="flex gap-3">
-            <form method="POST" action="{{ route('admin.schedules.store') }}" class="flex-1">
+        <div class="flex flex-col gap-2 px-4 pb-4">
+            <form method="POST" action="{{ route('admin.schedules.store') }}">
                 @csrf
                 <input type="hidden" name="restaurant_id"       value="{{ old('restaurant_id') }}">
                 <input type="hidden" name="date"                value="{{ old('date') }}">
@@ -254,12 +175,9 @@
                 <input type="hidden" name="order_deadline"      value="{{ old('order_deadline') }}">
                 <input type="hidden" name="order_deadline_date" value="{{ old('order_deadline_date') }}">
                 <input type="hidden" name="force" value="1">
-                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg text-sm font-medium">繼續安排</button>
+                <button type="submit" class="ui-btn ui-btn-primary w-full">繼續安排</button>
             </form>
-            <button type="button" @click="show = false"
-                    class="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 py-2 rounded-lg text-sm font-medium">
-                重新選擇
-            </button>
+            <button type="button" @click="show = false" class="ui-btn ui-btn-gray w-full">重新選擇</button>
         </div>
     </div>
 </div>
@@ -267,11 +185,6 @@
 </x-app-layout>
 
 <script>
-function changePerPage(val) {
-    const url = new URL(window.location.href);
-    url.searchParams.set('per_page', val);
-    window.location.href = url.toString();
-}
 function syncStartTimeMin() {
     const sd = document.getElementById('order_start_date');
     const st = document.getElementById('order_start_time');
