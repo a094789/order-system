@@ -4,14 +4,18 @@
         @include('partials.head')
     </head>
     <body class="has-tabbar min-h-screen bg-canvas text-ink antialiased">
-        <flux:sidebar sticky collapsible="mobile" class="border-e border-hairline bg-cell">
+        {{-- collapsible：電腦版可收成只剩圖示（狀態記在瀏覽器）；手機版不顯示側欄，改用底部分頁列 --}}
+        <flux:sidebar sticky collapsible class="border-e border-hairline bg-cell">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ auth()->user()->homeUrl() }}" />
-                <flux:sidebar.collapse class="lg:hidden" />
+                <flux:sidebar.collapse tooltip="收合／展開側欄" class="in-data-flux-sidebar-on-desktop:not-in-data-flux-sidebar-collapsed-desktop:-me-2" />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group heading="訂餐" class="grid">
+                <div class="grid">
+                    {{-- 不用 flux:sidebar.group 的 heading：Flux 收合時會把整組（連同項目）藏起來；這裡收合時標題改成一條細線 --}}
+                    <div class="px-3 py-2 text-sm text-ink-3 font-medium leading-none truncate in-data-flux-sidebar-collapsed-desktop:hidden">訂餐</div>
+                    <div class="hidden in-data-flux-sidebar-collapsed-desktop:block mx-2 my-2 border-t border-hairline" aria-hidden="true"></div>
                     <flux:sidebar.item icon="shopping-bag" :href="route('menu.index')" :current="request()->routeIs('menu.*')">
                         今日訂餐
                     </flux:sidebar.item>
@@ -21,10 +25,13 @@
                     <flux:sidebar.item icon="wallet" :href="route('wallet.index')" :current="request()->routeIs('wallet.*')">
                         我的錢包
                     </flux:sidebar.item>
-                </flux:sidebar.group>
+                </div>
 
                 @if (auth()->user()->isAdmin())
-                    <flux:sidebar.group heading="餐廳" class="grid">
+                    <div class="grid">
+                    {{-- 不用 flux:sidebar.group 的 heading：Flux 收合時會把整組（連同項目）藏起來；這裡收合時標題改成一條細線 --}}
+                    <div class="px-3 py-2 text-sm text-ink-3 font-medium leading-none truncate in-data-flux-sidebar-collapsed-desktop:hidden">餐廳</div>
+                    <div class="hidden in-data-flux-sidebar-collapsed-desktop:block mx-2 my-2 border-t border-hairline" aria-hidden="true"></div>
                         <flux:sidebar.item icon="home" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')">
                             後台首頁
                         </flux:sidebar.item>
@@ -37,9 +44,12 @@
                         <flux:sidebar.item icon="calendar-days" :href="route('admin.schedules.index')" :current="request()->routeIs('admin.schedules.*')">
                             每日排程
                         </flux:sidebar.item>
-                    </flux:sidebar.group>
+                    </div>
 
-                    <flux:sidebar.group heading="用戶" class="grid">
+                    <div class="grid">
+                    {{-- 不用 flux:sidebar.group 的 heading：Flux 收合時會把整組（連同項目）藏起來；這裡收合時標題改成一條細線 --}}
+                    <div class="px-3 py-2 text-sm text-ink-3 font-medium leading-none truncate in-data-flux-sidebar-collapsed-desktop:hidden">用戶</div>
+                    <div class="hidden in-data-flux-sidebar-collapsed-desktop:block mx-2 my-2 border-t border-hairline" aria-hidden="true"></div>
                         <flux:sidebar.item icon="users" :href="route('admin.users.index')" :current="request()->routeIs('admin.users.*')">
                             用戶管理
                         </flux:sidebar.item>
@@ -49,7 +59,7 @@
                         <flux:sidebar.item icon="document-text" :href="route('admin.activity-logs.index')" :current="request()->routeIs('admin.activity-logs.*')">
                             操作紀錄
                         </flux:sidebar.item>
-                    </flux:sidebar.group>
+                    </div>
                 @endif
             </flux:sidebar.nav>
 
