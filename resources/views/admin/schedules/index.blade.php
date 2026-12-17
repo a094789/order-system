@@ -125,7 +125,10 @@
                                         <span @class(['block text-[20px] leading-tight font-semibold num', 'text-ink-2' => $passed, 'text-ink' => ! $passed])>{{ $schedule->date->day }}</span>
                                     </span>
                                     <span class="min-w-0">
-                                        <span @class(['block text-[17px] truncate group-hover:text-tint', 'text-ink' => ! $passed, 'text-ink-2' => $passed])>{{ $schedule->restaurant->name }}</span>
+                                        <span class="flex items-center gap-2 min-w-0">
+                                            <span @class(['text-[17px] truncate group-hover:text-tint', 'text-ink' => ! $passed, 'text-ink-2' => $passed])>{{ $schedule->restaurant->name }}</span>
+                                            @if(! $passed && ! $schedule->isRestaurantAvailable())<span class="ui-badge is-stop shrink-0">餐廳已停用</span>@endif
+                                        </span>
                                         <span class="block text-[13px] text-ink-2 num truncate">{{ $schedule->orderStartDisplay() }} – {{ $schedule->orderDeadlineDisplay() }}<span class="text-ink-3">・#{{ $schedule->id }}</span></span>
                                     </span>
                                 </a>

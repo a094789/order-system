@@ -41,7 +41,7 @@ class ActivityLog extends Model
 
         if ($type === 'WalletTransaction') {
             $sign = $model->amount >= 0 ? '+' : '';
-            $identifier = '：NT$'.$sign.number_format($model->amount, 0);
+            $identifier = '：$'.$sign.number_format($model->amount, 0);
             if ($model->note) $identifier .= '（'.$model->note.'）';
         } elseif ($type === 'Order') {
             $scheduleInfo = '';
@@ -51,7 +51,7 @@ class ActivityLog extends Model
                     if ($s) $scheduleInfo = '（'.$s->restaurant->name.' '.$s->date->format('m/d').'）';
                 } catch (\Throwable $e) {}
             }
-            $identifier = '：#'.($model->id ?? '?').'（NT$'.number_format($model->total_amount ?? 0, 0).'）'.$scheduleInfo;
+            $identifier = '：#'.($model->id ?? '?').'（$'.number_format($model->total_amount ?? 0, 0).'）'.$scheduleInfo;
         } elseif ($type === 'MenuItem') {
             $identifier = '：'.$model->name;
             try {

@@ -15,7 +15,7 @@ class MenuController extends Controller
     {
         $endDate = today()->addDays(self::DAYS_PER_LOAD - 1);
 
-        $schedules = DailySchedule::with('restaurant')
+        $schedules = DailySchedule::with('restaurant')->withAvailableRestaurant()
             ->whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
             ->whereDate('date', '<=', $endDate)
             ->orderBy('date')
@@ -23,7 +23,7 @@ class MenuController extends Controller
             ->get()
             ->groupBy(fn($s) => $s->date->format('Y-m-d'));
 
-        $hasMore = DailySchedule::whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
+        $hasMore = DailySchedule::withAvailableRestaurant()->whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
             ->whereDate('date', '>', $endDate)
             ->exists();
 
@@ -40,7 +40,7 @@ class MenuController extends Controller
         $afterDate = Carbon::parse($after);
         $endDate = $afterDate->copy()->addDays(self::DAYS_PER_LOAD - 1);
 
-        $schedules = DailySchedule::with('restaurant')
+        $schedules = DailySchedule::with('restaurant')->withAvailableRestaurant()
             ->whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
             ->whereDate('date', '>', $afterDate)
             ->whereDate('date', '<=', $endDate)
@@ -49,7 +49,7 @@ class MenuController extends Controller
             ->get()
             ->groupBy(fn($s) => $s->date->format('Y-m-d'));
 
-        $hasMore = DailySchedule::whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
+        $hasMore = DailySchedule::withAvailableRestaurant()->whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
             ->whereDate('date', '>', $endDate)
             ->exists();
 

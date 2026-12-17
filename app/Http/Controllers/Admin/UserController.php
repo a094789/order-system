@@ -46,9 +46,18 @@ class UserController extends Controller
         $perPage    = in_array((int) $request->input('per_page'), [10, 20, 50, 100]) ? (int) $request->input('per_page') : 10;
         $perPageAll = $request->input('per_page') === 'all';
 
+        // 名稱用自然排序（同事2 在 同事10 前面）；MariaDB 有 NATURAL_SORT_KEY，其他資料庫照一般排序
+        $query->orderBy('role');
+        $connection = $query->getConnection();
+        if ($connection instanceof \Illuminate\Database\MySqlConnection && $connection->isMaria()) {
+            $query->orderByRaw('NATURAL_SORT_KEY(name)');
+        } else {
+            $query->orderBy('name');
+        }
+
         $users = $perPageAll
-            ? $query->orderBy('role')->orderBy('name')->get()
-            : $query->orderBy('role')->orderBy('name')->paginate($perPage)->withQueryString();
+            ? $query->get()
+            : $query->paginate($perPage)->withQueryString();
 
         return view('admin.users.index', compact('users', 'search', 'status', 'role', 'perPage', 'perPageAll'));
     }
@@ -111,7 +120,7 @@ class UserController extends Controller
 
     public function proxyOrder(User $user)
     {
-        $schedules = DailySchedule::with('restaurant')
+        $schedules = DailySchedule::with('restaurant')->withAvailableRestaurant()
             ->whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
             ->get()
             ->filter(fn($s) => $s->isOrderable());

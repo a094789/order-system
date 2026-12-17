@@ -128,6 +128,7 @@ function orderForm(cfg) {
         prices: cfg.prices || {},
         sel, err, open,
         toppingNames: cfg.toppingNames || {},
+        keptPrices: cfg.keptPrices || {},
         lines: (cfg.lines || []).map((l) => ({ id: l.id, sugar: l.sugar || '', ice: l.ice || '', toppings: [...(l.toppings || [])].sort((a, b) => a - b), qty: clamp(l.qty), key: keyOf(l) })),
 
         foodLine(id) { return this.lines.find((l) => l.id === id && !l.sugar && !l.ice && !l.toppings.length); },
@@ -169,6 +170,8 @@ function orderForm(cfg) {
             return [line.sugar || '未選甜度', line.ice || '未選冰塊', names.length ? '加' + names.join('、') : null].filter(Boolean).join('／');
         },
         linePrice(line) {
+            // 修改訂單：原本就點、內容沒變的行沿用下單時的單價
+            if (this.keptPrices[line.key] !== undefined) return parseFloat(this.keptPrices[line.key]);
             return (parseFloat(this.prices[line.id]) || 0) + line.toppings.reduce((t, id) => t + (parseFloat(this.prices[id]) || 0), 0);
         },
         drinkLines(id) { return this.lines.filter((l) => l.id === id && l.qty > 0); },

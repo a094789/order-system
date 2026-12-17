@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DailySchedule;
 use App\Models\Restaurant;
 use App\Models\RestaurantImage;
 use Illuminate\Http\Request;
@@ -112,16 +113,33 @@ class RestaurantController extends Controller
         $data['closed_days'] = array_map('intval', $request->input('closed_days', []));
         unset($data['image'], $data['remove_image']);
 
+        $wasActive = $restaurant->is_active;
         $restaurant->update($data);
 
-        return redirect()->route('admin.restaurants.index')->with('success', '餐廳已更新。');
+        $message = '餐廳已更新。';
+        if ($wasActive && ! $restaurant->is_active) {
+            $message = '餐廳已停用，尚未截止的排程不能再下單。'.$this->openOrdersHint($restaurant);
+        }
+
+        return redirect()->route('admin.restaurants.index')->with('success', $message);
     }
 
     public function destroy(Restaurant $restaurant)
     {
+        $hint = $this->openOrdersHint($restaurant);
         $restaurant->delete();
 
-        return redirect()->route('admin.restaurants.index')->with('success', '餐廳已刪除（歷史排程資料保留）。');
+        return redirect()->route('admin.restaurants.index')->with('success', '餐廳已刪除（歷史排程資料保留），尚未截止的排程不能再下單。'.$hint);
+    }
+
+    /** 停用或刪除時，提醒管理員還有哪些已下單的進行中排程要處理 */
+    private function openOrdersHint(Restaurant $restaurant): string
+    {
+        ['schedules' => $schedules, 'orders' => $orders] = DailySchedule::openOrdersSummary($restaurant->id);
+
+        return $orders > 0
+            ? "目前還有 {$schedules} 個排程、共 {$orders} 筆已下單的訂單保留中，如果不會出餐，請到「每日排程」取消並退款。"
+            : '';
     }
 
     public function show(Restaurant $restaurant)

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\Wallet;
 use App\Models\DailySchedule;
 use App\Models\Restaurant;
 use App\Models\ScheduleImage;
@@ -167,15 +166,12 @@ class ScheduleController extends Controller
         }
 
         DB::transaction(function () use ($schedule) {
-            $orders = $schedule->orders()->with('user')->get();
             $restaurantName = $schedule->restaurant->name ?? '餐廳';
             $dateLabel = $schedule->date->format('m/d');
 
-            foreach ($orders as $order) {
-                Wallet::adjust($order->user_id, (string) $order->total_amount, 'refund',
-                    "排程取消退款：{$restaurantName} {$dateLabel}", auth()->id());
-                $order->items()->delete();
-                $order->delete();
+            // 訂單不刪除，改標「已取消」並退款，使用者在「我的訂單」仍看得到
+            foreach ($schedule->orders()->get() as $order) {
+                $order->cancelAndRefund(auth()->id(), "排程取消退款：{$restaurantName} {$dateLabel}");
             }
 
             $schedule->delete();
@@ -214,6 +210,6 @@ class ScheduleController extends Controller
         $cancelled = $order->cancelAndRefund(auth()->id());
 
         return redirect()->route('admin.schedules.show', $order->daily_schedule_id)
-            ->with('success', $cancelled ? "已取消 {$order->user->name} 的訂單並退款 NT$".number_format($order->total_amount, 0).'。' : '這筆訂單先前已取消。');
+            ->with('success', $cancelled ? "已取消 {$order->user->name} 的訂單並退款 $".number_format($order->total_amount, 0).'。' : '這筆訂單先前已取消。');
     }
 }

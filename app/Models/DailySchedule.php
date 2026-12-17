@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DailySchedule extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'restaurant_id',
         'date',
@@ -63,9 +67,36 @@ class DailySchedule extends Model
         return now() > $this->orderDeadlineAt();
     }
 
+    /** 餐廳仍在營業（未停用、未刪除）；停用或刪除後，已排好的排程也不能再下單 */
+    public function isRestaurantAvailable(): bool
+    {
+        $restaurant = $this->restaurant;
+
+        return $restaurant !== null && $restaurant->is_active && ! $restaurant->trashed();
+    }
+
     public function isOrderable(): bool
     {
-        return $this->isStarted() && !$this->isDeadlinePassed();
+        return $this->isRestaurantAvailable() && $this->isStarted() && !$this->isDeadlinePassed();
+    }
+
+    /** 只取餐廳仍在營業的排程（restaurant 關聯含已刪除，這裡要明確排除） */
+    public function scopeWithAvailableRestaurant(Builder $query): void
+    {
+        $query->whereHas('restaurant', fn ($q) => $q->where('is_active', true)->whereNull('restaurants.deleted_at'));
+    }
+
+    /** 尚未截止、但有訂單的排程數與訂單數（餐廳停用或刪除時提醒管理員用） */
+    public static function openOrdersSummary(int $restaurantId): array
+    {
+        $schedules = self::where('restaurant_id', $restaurantId)
+            ->whereRaw('COALESCE(order_deadline_date, date) >= ?', [today()->toDateString()])
+            ->withCount('orders')
+            ->get()
+            ->reject->isDeadlinePassed()
+            ->filter(fn ($s) => $s->orders_count > 0);
+
+        return ['schedules' => $schedules->count(), 'orders' => $schedules->sum('orders_count')];
     }
 
     public function orderStartDisplay(): string

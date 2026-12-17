@@ -81,10 +81,13 @@ class MenuItemController extends Controller
 
     public function destroy(MenuItem $menu)
     {
-        $restaurant = $menu->restaurant;
+        $restaurant = $menu->restaurant()->withTrashed()->first();
         $menu->delete();
 
-        return redirect()->route('admin.restaurants.menu.index', $restaurant)->with('success', '菜單項目已刪除。');
+        // 餐廳已刪除時沒有菜單頁可回，改回餐廳列表
+        return ($restaurant && ! $restaurant->trashed()
+            ? redirect()->route('admin.restaurants.menu.index', $restaurant)
+            : redirect()->route('admin.restaurants.index'))->with('success', '菜單項目已刪除。');
     }
 
     public function show(MenuItem $menu)

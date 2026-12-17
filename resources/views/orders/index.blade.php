@@ -58,7 +58,7 @@
                             @if($order->proxy_admin_id || $cancelled || $canEdit)
                                 <div class="flex flex-wrap gap-1.5 mt-2">
                                     @if($cancelled)
-                                        <span class="ui-badge">已取消・已退款</span>
+                                        <span class="ui-badge">{{ $schedule->trashed() ? '排程取消・已退款' : '已取消・已退款' }}</span>
                                     @elseif($canEdit)
                                         <span class="ui-badge is-go">{{ $schedule->orderDeadlineDisplay() }} 前可修改</span>
                                     @endif

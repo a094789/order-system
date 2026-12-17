@@ -27,6 +27,8 @@
                     </span>
                 @elseif($isPassed)
                     <span class="text-ink-2">訂餐已截止（{{ $schedule->orderDeadlineDisplay() }}），菜單僅供查看。</span>
+                @elseif(! $schedule->isRestaurantAvailable())
+                    <span class="text-ink-2">這間餐廳已暫停供應，無法訂餐，菜單僅供查看。</span>
                 @else
                     <span class="text-ink-2">{{ $schedule->orderStartDisplay() }} 開放訂餐，{{ $schedule->orderDeadlineDisplay() }} 截止。現在可以先看菜單。</span>
                 @endif

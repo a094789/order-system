@@ -34,10 +34,17 @@ class OrderLineBuilder
      *
      * @return array{lines: list<array<string, mixed>>, total: string}
      *
+     * 修改訂單時傳入 $original（原本的明細）：內容完全相同（同商品、甜度、冰塊、加料）的行沿用下單時的單價，
+     * 之後菜單漲價或降價都不影響已點的部分；新加或改過選項的行才用目前價格。
+     *
+     * @param  iterable<OrderItem>  $original
+     *
      * @throws ValidationException 飲料沒有選甜度冰塊，或選了不在清單內的值
      */
-    public static function build(DailySchedule $schedule, array $input): array
+    public static function build(DailySchedule $schedule, array $input, iterable $original = []): array
     {
+        $keptPrices = self::keptPrices($original);
+
         $menuItems = $schedule->restaurant->menuItems()
             ->where('is_active', true)
             ->get()
@@ -56,7 +63,7 @@ class OrderLineBuilder
             [$sugar, $ice] = self::options($item, $row);
             $toppings = self::toppings($item, $row, $menuItems);
 
-            $key = $item->id.'|'.$sugar.'|'.$ice.'|'.implode(',', array_column($toppings, 'id'));
+            $key = self::lineKey($item->id, $sugar, $ice, array_column($toppings, 'id'));
 
             if (isset($merged[$key])) {
                 $merged[$key]['quantity'] += $qty;
@@ -68,7 +75,7 @@ class OrderLineBuilder
                     'ice' => $ice,
                     'toppings' => $toppings ?: null,
                     'quantity' => $qty,
-                    'unit_price' => array_reduce($toppings, fn ($sum, $t) => bcadd($sum, $t['price'], 2), (string) $item->price),
+                    'unit_price' => $keptPrices[$key] ?? array_reduce($toppings, fn ($sum, $t) => bcadd($sum, $t['price'], 2), (string) $item->price),
                 ];
             }
         }
@@ -85,6 +92,70 @@ class OrderLineBuilder
         unset($line);
 
         return ['lines' => array_values($merged), 'total' => $total];
+    }
+
+    /** 一行明細的識別：商品、甜度、冰塊、加料（id 排序）；與前端 orderForm() 的 keyOf() 格式相同 */
+    public static function lineKey(int $menuItemId, ?string $sugar, ?string $ice, array $toppingIds): string
+    {
+        sort($toppingIds);
+
+        return $menuItemId.'|'.$sugar.'|'.$ice.'|'.implode(',', $toppingIds);
+    }
+
+    /**
+     * 原本明細每一行的下單單價，以 lineKey 為 key
+     *
+     * @param  iterable<OrderItem>  $original
+     * @return array<string, string>
+     */
+    public static function keptPrices(iterable $original): array
+    {
+        $prices = [];
+        foreach ($original as $orderItem) {
+            if ($orderItem->menu_item_id === null) {
+                continue;
+            }
+            $key = self::lineKey($orderItem->menu_item_id, $orderItem->sugar, $orderItem->ice,
+                array_map('intval', array_column($orderItem->toppings ?? [], 'id')));
+            $prices[$key] = (string) $orderItem->unit_price;
+        }
+
+        return $prices;
+    }
+
+    /**
+     * 修改訂單時要提醒的事：原本點的品項已下架、加料已下架、甜度冰塊已不提供
+     *
+     * @param  Collection<int, MenuItem>  $menuItems  目前可點的商品
+     * @param  iterable<OrderItem>  $orderItems
+     * @return list<string>
+     */
+    public static function editNotices(Collection $menuItems, iterable $orderItems): array
+    {
+        $byId = $menuItems->keyBy('id');
+        $notices = [];
+
+        foreach ($orderItems as $orderItem) {
+            $item = $byId->get($orderItem->menu_item_id);
+            if (! $item || $item->isTopping()) {
+                $notices[] = "「{$orderItem->displayName()}」已下架，送出後會從訂單移除並退回 $".number_format($orderItem->unit_price * $orderItem->quantity, 0).'。';
+                continue;
+            }
+            if (! $item->isDrink()) {
+                continue;
+            }
+            $gone = collect($orderItem->toppings ?? [])->reject(fn ($t) => $byId->get($t['id'] ?? 0)?->isTopping())->pluck('name');
+            if ($gone->isNotEmpty()) {
+                $notices[] = "「{$item->name}」的加料「{$gone->implode('、')}」已下架，送出後會移除，這杯改用目前價格計算。";
+            }
+            foreach ([[$orderItem->sugar, $item->isSugarFixed(), $item->sugarLevels(), '甜度'], [$orderItem->ice, $item->isIceFixed(), $item->iceLevels(), '冰塊']] as [$value, $fixed, $allowed, $label]) {
+                if (! $fixed && $value !== null && ! in_array($value, $allowed, true)) {
+                    $notices[] = "「{$item->name}」已不提供{$label}「{$value}」，請重新選擇後再送出。";
+                }
+            }
+        }
+
+        return $notices;
     }
 
     /**
@@ -136,6 +207,8 @@ class OrderLineBuilder
             'prices' => $menuItems->mapWithKeys(fn (MenuItem $i) => [$i->id => (float) $i->price]),
             'drinkIds' => $menuItems->filter->isDrink()->pluck('id')->values(),
             'lines' => $lines,
+            // 修改訂單：原本就點的行沿用下單時的單價（key 同 lineKey）
+            'keptPrices' => array_map('floatval', self::keptPrices($orderItems)),
         ];
     }
 

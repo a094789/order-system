@@ -112,8 +112,9 @@ class OrderController extends Controller
 
         $menuItems = $schedule->restaurant->menuItems()->where('is_active', true)->get();
         $formConfig = OrderLineBuilder::formConfig($menuItems, $order->items);
+        $notices = OrderLineBuilder::editNotices($menuItems, $order->items);
 
-        return view('orders.edit', compact('order', 'schedule', 'menuItems', 'formConfig'));
+        return view('orders.edit', compact('order', 'schedule', 'menuItems', 'formConfig', 'notices'));
     }
 
     public function update(Request $request, Order $order)
@@ -141,7 +142,7 @@ class OrderController extends Controller
             ...OrderLineBuilder::rules(),
         ]);
 
-        ['lines' => $lines, 'total' => $newTotal] = OrderLineBuilder::build($schedule, $request->input('lines'));
+        ['lines' => $lines, 'total' => $newTotal] = OrderLineBuilder::build($schedule, $request->input('lines'), $order->items);
 
         if (empty($lines)) {
             return back()->withErrors(['message' => '請至少選擇一項餐點。']);
@@ -195,7 +196,10 @@ class OrderController extends Controller
             return back()->withErrors(['message' => '已超過可取消時間，請聯絡管理員。']);
         }
 
-        $order->cancelAndRefund(auth()->id());
+        if (! $order->cancelAndRefund(auth()->id())) {
+            // 例如開兩個分頁各按一次取消，或管理員已先取消：不重複退款，也不要說「已退回」
+            return redirect()->route('orders.index')->with('success', '這筆訂單先前已取消，款項已退回過，不會重複退款。');
+        }
 
         return redirect()->route('orders.index')->with('success', '訂單已取消，款項已退回錢包。');
     }

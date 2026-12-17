@@ -27,7 +27,8 @@ class Order extends Model
 
     public function dailySchedule()
     {
-        return $this->belongsTo(DailySchedule::class);
+        // 排程被刪除（軟刪除）後，訂單紀錄仍要能顯示餐廳與日期
+        return $this->belongsTo(DailySchedule::class)->withTrashed();
     }
 
     public function proxyAdmin()
@@ -56,9 +57,9 @@ class Order extends Model
      *
      * @return bool 這次呼叫是否真的取消了訂單
      */
-    public function cancelAndRefund(?int $byUserId): bool
+    public function cancelAndRefund(?int $byUserId, ?string $refundNote = null): bool
     {
-        return DB::transaction(function () use ($byUserId) {
+        return DB::transaction(function () use ($byUserId, $refundNote) {
             $order = self::whereKey($this->id)->lockForUpdate()->firstOrFail();
             if ($order->isCancelled()) {
                 return false;
@@ -69,7 +70,7 @@ class Order extends Model
 
             $schedule = $order->dailySchedule;
             Wallet::adjust($order->user_id, (string) $order->total_amount, 'refund',
-                '取消訂單退款：'.($schedule->restaurant->name ?? '餐廳').'（'.$schedule->date->format('m/d').'）', $byUserId);
+                $refundNote ?? '取消訂單退款：'.($schedule->restaurant->name ?? '餐廳').'（'.$schedule->date->format('m/d').'）', $byUserId);
 
             $this->setRawAttributes($order->getAttributes(), true);
 
