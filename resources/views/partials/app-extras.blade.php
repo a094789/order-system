@@ -224,10 +224,12 @@
     </div>
 
     {{-- 回到頂部 --}}
-    <div x-data="{ show: false }"
+    {{-- 手機上不顯示（點狀態列即可回頂端，也避免擋住價格）；點餐頁底部合計列出現時讓位 --}}
+    <div x-data="{ show: false, cartBar: false }"
         x-init="window.addEventListener('scroll', () => { show = window.scrollY > 300 })"
-        class="fixed bottom-6 right-6 z-40">
-        <button x-show="show"
+        @cart-bar.window="cartBar = $event.detail"
+        class="fixed bottom-6 right-6 z-40 hidden md:block">
+        <button x-show="show && !cartBar"
             x-transition:enter="transition ease-out duration-200"
             x-transition:enter-start="opacity-0 scale-75"
             x-transition:enter-end="opacity-100 scale-100"
@@ -237,7 +239,7 @@
             @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
             style="display:none"
             title="回到頂部"
-            class="p-2.5 rounded-full bg-white dark:bg-gray-700 shadow-lg border border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 hover:scale-110 transition-all duration-200 focus:outline-none">
+            class="p-2.5 rounded-full glass ring-1 ring-hairline shadow-lg text-ink-2 hover:text-ink transition-all duration-200 focus:outline-none">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
             </svg>

@@ -82,6 +82,7 @@ function orderForm(cfg) {
     return {
         q: '', searching: false, resultCount: 0, matches: {},
         submitting: false, // 送出後鎖住按鈕，避免連點重複下單
+        formSeen: false,   // 結帳區是否在畫面上（決定底部合計列要不要出現）
         init() { window.addEventListener('pageshow', () => { this.submitting = false; }); }, // 從上一頁返回時解鎖
 
         runSearch() {
@@ -119,7 +120,7 @@ function orderForm(cfg) {
             let out = '', n = 0;
             for (const ch of name) {
                 if (/\s/.test(ch)) { out += ch; continue; }
-                out += m.idx.has(n++) ? `<mark class="bg-transparent text-indigo-600 dark:text-indigo-400 font-semibold">${escapeHtml(ch)}</mark>` : escapeHtml(ch);
+                out += m.idx.has(n++) ? `<mark class="bg-transparent text-tint font-semibold">${escapeHtml(ch)}</mark>` : escapeHtml(ch);
             }
             return out;
         },
@@ -161,6 +162,8 @@ function orderForm(cfg) {
             this.sel[id].toppings = [];
             this.open[id] = false;
         },
+        itemName(id) { return nameById[id] ?? ''; },
+        count() { return this.activeLines().reduce((n, l) => n + l.qty, 0); },
         lineLabel(line) {
             const names = line.toppings.map((t) => this.toppingNames[t]).filter(Boolean);
             return [line.sugar || '未選甜度', line.ice || '未選冰塊', names.length ? '加' + names.join('、') : null].filter(Boolean).join('／');

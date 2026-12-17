@@ -137,7 +137,7 @@ class DrinkOptionsTest extends TestCase
 
         $this->actingAs($user)->get(route('menu.show', $schedule))
             ->assertOk()
-            ->assertSee('＋ 加入')
+            ->assertSee('>加入<', false)
             ->assertSee('正常冰')
             ->assertSee('雞腿飯');
     }

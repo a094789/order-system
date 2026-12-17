@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DailySchedule;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -28,7 +29,9 @@ class MenuController extends Controller
 
         $lastDate = $endDate->format('Y-m-d');
 
-        return view('menu.index', compact('schedules', 'hasMore', 'lastDate'));
+        $myOrders = $this->myOrders($schedules);
+
+        return view('menu.index', compact('schedules', 'hasMore', 'lastDate', 'myOrders'));
     }
 
     public function more(Request $request)
@@ -53,7 +56,7 @@ class MenuController extends Controller
         $lastDate = $endDate->format('Y-m-d');
 
         return response()->json([
-            'html' => view('menu.partials.schedule-groups', compact('schedules'))->render(),
+            'html' => view('menu.partials.schedule-groups', ['schedules' => $schedules, 'myOrders' => $this->myOrders($schedules)])->render(),
             'hasMore' => $hasMore,
             'lastDate' => $lastDate,
         ]);
@@ -84,7 +87,7 @@ class MenuController extends Controller
         $oldest = $dates->last();
 
         return response()->json([
-            'html' => view('menu.partials.schedule-groups', compact('schedules'))->render(),
+            'html' => view('menu.partials.schedule-groups', ['schedules' => $schedules, 'myOrders' => $this->myOrders($schedules)])->render(),
             'hasMore' => $oldest !== null && $base()->whereDate('date', '<', $oldest)->exists(),
             'before' => $oldest,
         ]);
@@ -99,5 +102,27 @@ class MenuController extends Controller
         $formConfig = \App\Support\OrderLineBuilder::formConfig($menuItems);
 
         return view('menu.show', compact('schedule', 'menuItems', 'formConfig'));
+    }
+
+    /**
+     * 目前用戶在這些排程點了什麼，例如「雞腿飯×2、紅茶」；以排程 id 為 key。
+     *
+     * @param  \Illuminate\Support\Collection<string, \Illuminate\Support\Collection<int, DailySchedule>>  $schedules  依日期分組
+     */
+    private function myOrders($schedules)
+    {
+        $ids = $schedules->flatten(1)->pluck('id');
+        if ($ids->isEmpty()) {
+            return collect();
+        }
+
+        return Order::active()->with('items')
+            ->where('user_id', auth()->id())
+            ->whereIn('daily_schedule_id', $ids)
+            ->get()
+            ->groupBy('daily_schedule_id')
+            ->map(fn ($orders) => $orders->flatMap->items
+                ->map(fn ($i) => $i->displayName().($i->quantity > 1 ? '×'.$i->quantity : ''))
+                ->implode('、'));
     }
 }
