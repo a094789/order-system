@@ -22,11 +22,11 @@
               class="{{ $section }} flex flex-wrap items-end gap-3">
             <label class="text-sm">
                 <span class="ui-label">期間</span>
-                <select name="preset" x-model="preset" class="ui-input w-auto">
+                <x-ui.select name="preset" x-model="preset" class="min-w-40">
                     @foreach($presets as $value => $label)
                         <option value="{{ $value }}" @selected($filters['preset'] === $value)>{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-ui.select>
             </label>
             <label class="text-sm" x-show="preset === 'custom'" x-cloak>
                 <span class="ui-label">從</span>
@@ -38,12 +38,12 @@
             </label>
             <label class="text-sm">
                 <span class="ui-label">餐廳</span>
-                <select name="restaurant_id" class="ui-input w-auto">
+                <x-ui.select name="restaurant_id" class="min-w-40">
                     <option value="">全部餐廳</option>
                     @foreach($restaurants as $r)
                         <option value="{{ $r->id }}" @selected($filters['restaurant_id'] === $r->id)>{{ $r->name }}{{ $r->trashed() ? '（已刪除）' : '' }}</option>
                     @endforeach
-                </select>
+                </x-ui.select>
             </label>
             <button type="submit" class="ui-btn ui-btn-primary">套用</button>
             <a href="{{ route('admin.stats.export', request()->only('preset', 'from', 'to', 'restaurant_id')) }}"

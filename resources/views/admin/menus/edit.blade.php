@@ -16,12 +16,12 @@
                           class="ui-input">{{ old('description', $menu->description) }}</textarea>
             </div>
             <div>
-                <label class="ui-label">商品種類 <span class="text-stop">*</span></label>
-                <select name="type" x-model="type" required class="ui-input">
+                <label for="m-type" class="ui-label">商品種類 <span class="text-stop">*</span></label>
+                <x-ui.select id="m-type" name="type" x-model="type" required>
                     @foreach(\App\Enums\MenuItemType::cases() as $type)
                         <option value="{{ $type->value }}" @selected(old('type', $menu->type->value) === $type->value)>{{ $type->label() }}</option>
                     @endforeach
-                </select>
+                </x-ui.select>
                 <p class="ui-hint">選「飲料」時，點餐者需選擇甜度與冰塊；選「加價配料」時（例如珍珠 +10），會出現在這間餐廳每杯飲料的加料選項。</p>
             </div>
             @include('admin.menus.partials.drink-options', ['menu' => $menu])

@@ -7,12 +7,12 @@
         <x-ui.filter :reset="route('orders.index')" :active="$hasFilters">
             <div>
                 <label for="f-restaurant" class="ui-label">餐廳</label>
-                <select id="f-restaurant" name="restaurant_id" class="ui-input">
+                <x-ui.select id="f-restaurant" name="restaurant_id">
                     <option value="">全部餐廳</option>
                     @foreach($restaurants as $r)
                         <option value="{{ $r->id }}" @selected($restaurantId == $r->id)>{{ $r->name }}</option>
                     @endforeach
-                </select>
+                </x-ui.select>
             </div>
             <div>
                 <label for="f-from" class="ui-label">用餐日期（起）</label>

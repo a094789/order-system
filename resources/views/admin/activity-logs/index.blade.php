@@ -20,12 +20,12 @@
             </div>
             <div>
                 <label for="f-action" class="ui-label">操作類型</label>
-                <select id="f-action" name="action" class="ui-input">
+                <x-ui.select id="f-action" name="action">
                     <option value="" @selected(($action ?? '') === '')>全部類型</option>
                     @foreach($actions as $value => [$label])
                         <option value="{{ $value }}" @selected(($action ?? '') === $value)>{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-ui.select>
             </div>
             @unless($logs->isEmpty())
                 <x-slot:trailing>

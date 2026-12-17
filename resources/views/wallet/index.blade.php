@@ -27,12 +27,12 @@
             </div>
             <div>
                 <label for="f-type" class="ui-label">交易類型</label>
-                <select id="f-type" name="type" class="ui-input">
+                <x-ui.select id="f-type" name="type">
                     <option value="">全部類型</option>
                     @foreach($types as $value => [$label])
                         <option value="{{ $value }}" @selected($type === $value)>{{ $label }}</option>
                     @endforeach
-                </select>
+                </x-ui.select>
             </div>
             @unless($transactions->isEmpty())
                 <x-slot:trailing>

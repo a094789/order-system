@@ -92,13 +92,13 @@
                                 @if($fixed)
                                     <span class="flex-1 min-w-24 text-center rounded-[10px] bg-fill text-ink-2 text-[15px] px-2 py-2" title="店家固定，無法調整">{{ $fixedLabel }}</span>
                                 @else
-                                    <select x-model="sel[{{ $item->id }}].{{ $field }}" @change="err[{{ $item->id }}] = false" aria-label="{{ $label }}"
-                                            class="select-ios flex-1 min-w-24 text-[15px]">
+                                    <x-ui.select x-model="sel[{{ $item->id }}].{{ $field }}" x-on:change="err[{{ $item->id }}] = false" aria-label="{{ $label }}"
+                                                 prompt button="select-ios !pr-2 text-[15px]" class="flex-1 min-w-24">
                                         <option value="">{{ $label }}</option>
                                         @foreach($levels as $level)
                                             <option value="{{ $level }}">{{ $level }}</option>
                                         @endforeach
-                                    </select>
+                                    </x-ui.select>
                                 @endif
                             @endforeach
                             <button type="button" @click="addDrink({{ $item->id }})"

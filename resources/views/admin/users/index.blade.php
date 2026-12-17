@@ -8,19 +8,19 @@
             </div>
             <div>
                 <label for="f-role" class="ui-label">角色</label>
-                <select id="f-role" name="role" class="ui-input">
+                <x-ui.select id="f-role" name="role">
                     <option value="" @selected(($role ?? '') === '')>全部角色</option>
                     <option value="admin" @selected(($role ?? '') === 'admin')>管理員</option>
                     <option value="user" @selected(($role ?? '') === 'user')>一般用戶</option>
-                </select>
+                </x-ui.select>
             </div>
             <div>
                 <label for="f-status" class="ui-label">狀態</label>
-                <select id="f-status" name="status" class="ui-input">
+                <x-ui.select id="f-status" name="status">
                     <option value="" @selected(($status ?? '') === '')>全部狀態</option>
                     <option value="active" @selected(($status ?? '') === 'active')>啟用</option>
                     <option value="inactive" @selected(($status ?? '') === 'inactive')>停用</option>
-                </select>
+                </x-ui.select>
             </div>
             @unless($users->isEmpty())
                 <x-slot:trailing>

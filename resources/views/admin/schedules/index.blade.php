@@ -81,11 +81,11 @@
                     </div>
                     <div>
                         <label for="f-status" class="ui-label">狀態</label>
-                        <select id="f-status" name="status" class="ui-input">
+                        <x-ui.select id="f-status" name="status">
                             <option value="" @selected(($status ?? '') === '')>全部</option>
                             <option value="active" @selected(($status ?? '') === 'active')>進行中</option>
                             <option value="passed" @selected(($status ?? '') === 'passed')>已截止</option>
-                        </select>
+                        </x-ui.select>
                     </div>
                     <div>
                         <label for="f-from" class="ui-label">用餐日期（起）</label>
