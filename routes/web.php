@@ -23,6 +23,7 @@ Route::get('/', function () {
 Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
     Route::get('/menu/more', [MenuController::class, 'more'])->name('menu.more');
+    Route::get('/menu/past', [MenuController::class, 'past'])->name('menu.past');
     Route::get('/menu/{schedule}', [MenuController::class, 'show'])->name('menu.show');
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
