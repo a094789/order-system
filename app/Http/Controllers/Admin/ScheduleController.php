@@ -4,13 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\DailySchedule;
+use App\Models\Order;
 use App\Models\Restaurant;
-use App\Models\ScheduleImage;
 use Carbon\Carbon;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class ScheduleController extends Controller
 {
@@ -125,7 +124,7 @@ class ScheduleController extends Controller
 
     public function show(DailySchedule $schedule)
     {
-        $schedule->load(['restaurant', 'orders.user', 'orders.proxyAdmin', 'orders.items', 'images', 'refundsDue.user']);
+        $schedule->load(['restaurant', 'orders.user', 'orders.proxyAdmin', 'orders.items', 'refundsDue.user']);
 
         $orderCount  = $schedule->orders->count();
         $userCount   = $schedule->orders->pluck('user_id')->unique()->count();
@@ -196,38 +195,14 @@ class ScheduleController extends Controller
         return redirect()->route('admin.schedules.index')->with('success', $schedule->pay_separately ? '訂單已刪除，所有人的點餐都已取消。' : '訂單已刪除，所有人的點餐都已退款。');
     }
 
-    public function storeImage(Request $request, DailySchedule $schedule)
-    {
-        if ($schedule->images()->count() >= 3) {
-            return back()->withErrors(['image' => '最多只能上傳 3 張菜單圖片。']);
-        }
-
-        $request->validate(['image' => 'required|file|mimes:jpg,jpeg,png,webp|max:5120']);
-
-        $schedule->images()->create([
-            'image_path' => $request->file('image')->store('schedule-menus', 'public'),
-            'sort_order' => $schedule->images()->count(),
-        ]);
-
-        return back()->with('success', '菜單圖片已上傳。');
-    }
-
-    public function destroyImage(DailySchedule $schedule, ScheduleImage $image)
-    {
-        Storage::disk('public')->delete($image->image_path);
-        $image->delete();
-
-        return back()->with('success', '圖片已刪除。');
-    }
-
     /** 另外支付：標記已收款（記下當時金額），或取消標記／確認已退還 */
-    public function setPaid(Request $request, \App\Models\Order $order)
+    public function setPaid(Request $request, Order $order)
     {
         abort_unless($order->isPaidSeparately(), 404);
         $paid = $request->boolean('paid');
 
         DB::transaction(function () use ($order, $paid) {
-            $order = \App\Models\Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
             $order->paid_amount = $paid && ! $order->isCancelled() ? $order->total_amount : null;
             $order->save();
         });
@@ -241,7 +216,7 @@ class ScheduleController extends Controller
     }
 
     /** 管理員取消單筆訂單（不受截止時間限制），全額退款（另外支付的只取消） */
-    public function cancelOrder(\App\Models\Order $order)
+    public function cancelOrder(Order $order)
     {
         $cancelled = $order->cancelAndRefund(auth()->id());
 

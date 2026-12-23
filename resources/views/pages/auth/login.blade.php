@@ -5,11 +5,6 @@
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        {{-- Passkey 在 config/fortify.php 啟用後才顯示 --}}
-        @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::passkeys()))
-            <x-passkey-verify />
-        @endif
-
         @php($sso = App\Support\CyutSso::enabled())
         @error('sso')
             <p class="text-sm text-center text-red-600 dark:text-red-400" role="alert" data-test="sso-error">{{ $message }}</p>

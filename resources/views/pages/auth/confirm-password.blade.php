@@ -7,17 +7,6 @@
 
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        {{-- Passkey 在 config/fortify.php 啟用後才顯示 --}}
-        @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::passkeys()))
-            <x-passkey-verify
-                options-route="passkey.confirm-options"
-                submit-route="passkey.confirm"
-                :label="__('Confirm with passkey')"
-                :loading-label="__('Confirming...')"
-                :separator="__('Or confirm with password')"
-            />
-        @endif
-
         <form method="POST" action="{{ route('password.confirm.store') }}" class="flex flex-col gap-6">
             @csrf
 

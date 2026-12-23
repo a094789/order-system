@@ -114,11 +114,6 @@ class DailySchedule extends Model
             ->sortByDesc('quantity');
     }
 
-    public function images()
-    {
-        return $this->hasMany(ScheduleImage::class)->orderBy('sort_order');
-    }
-
     /**
      * 這個排程的訂單要扣款、補差額或退款時都走這裡；「另外支付」的排程完全不動錢包。
      * 必須在 DB::transaction() 裡呼叫，參數同 Wallet::adjust()。

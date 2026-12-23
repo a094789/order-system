@@ -96,7 +96,7 @@ class MenuController extends Controller
     /** 已截止的排程也可以看菜單（唯讀） */
     public function show(DailySchedule $schedule)
     {
-        $schedule->load(['restaurant', 'images']);
+        $schedule->load('restaurant');
         $menuItems = $schedule->restaurant->menuItems()->where('is_active', true)->get();
 
         $formConfig = \App\Support\OrderLineBuilder::formConfig($menuItems);
