@@ -42,4 +42,18 @@ class PrintOrderTest extends TestCase
         $this->actingAs($user)->get(route('admin.schedules.print', $schedule))->assertForbidden();
         $this->actingAs($this->admin())->get(route('admin.schedules.print', $schedule))->assertOk()->assertSee('已付')->assertSee('請向每個人收款');
     }
+
+    public function test_same_product_is_listed_together(): void
+    {
+        [$schedule] = $this->openSchedule();
+        $order = \App\Models\Order::create(['user_id' => $this->member()->id, 'daily_schedule_id' => $schedule->id, 'total_amount' => 0, 'status' => 'confirmed']);
+        foreach ([['濃煮奶茶', '少糖', 2], ['珍珠奶茶', '無糖', 1], ['經典五桐茶', '半糖', 1], ['珍珠奶茶', '微糖', 2]] as [$name, $sugar, $qty]) {
+            $order->items()->create(['menu_item_id' => \App\Models\MenuItem::firstOrFail()->id, 'item_name' => $name, 'sugar' => $sugar, 'ice' => '微冰', 'quantity' => $qty, 'unit_price' => 50]);
+        }
+
+        $this->assertSame(
+            ['珍珠奶茶（微糖／微冰）', '珍珠奶茶（無糖／微冰）', '濃煮奶茶（少糖／微冰）', '經典五桐茶（半糖／微冰）'],
+            $schedule->fresh()->itemSummary()->keys()->all(),
+        );
+    }
 }

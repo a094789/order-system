@@ -98,20 +98,26 @@ class DailySchedule extends Model
     }
 
     /**
-     * 品項統計（同品項、同甜度冰塊加料合併），數量多的在前。用於訂單頁與列印單。
+     * 品項統計（同品項、同甜度冰塊加料合併）。用於訂單頁與列印單。
+     * 同一種商品排在一起：商品依總數量多到少，商品內再依各種做法的數量多到少。
      *
      * @return Collection<string, array{quantity: int, amount: string}> 品項全名 => 數量與金額
      */
     public function itemSummary(): Collection
     {
-        return $this->orders->toBase()
-            ->flatMap(fn (Order $order) => $order->items)
+        $all = $this->orders->toBase()->flatMap(fn (Order $order) => $order->items);
+        $productTotals = $all->groupBy(fn (OrderItem $item) => $item->displayName())->map(fn (Collection $items) => (int) $items->sum('quantity'));
+        $sortKey = fn (Collection $items) => [
+            -$productTotals[$items->first()->displayName()], $items->first()->displayName(), -$items->sum('quantity'), $items->first()->fullName(),
+        ];
+
+        return $all
             ->groupBy(fn (OrderItem $item) => $item->fullName())
+            ->sort(fn (Collection $a, Collection $b) => $sortKey($a) <=> $sortKey($b))
             ->map(fn (Collection $items) => [
                 'quantity' => (int) $items->sum('quantity'),
                 'amount' => $items->reduce(fn (string $sum, OrderItem $i) => bcadd($sum, bcmul((string) $i->unit_price, (string) $i->quantity, 2), 2), '0'),
-            ])
-            ->sortByDesc('quantity');
+            ]);
     }
 
     /**
