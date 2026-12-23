@@ -1,14 +1,14 @@
 <x-app-layout title="新增訂單">
     @php
         $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-        $hasFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo) || ($status ?? '') !== '' || !empty($filterById);
-        $sortLink = fn ($key) => request()->fullUrlWithQuery(['sort' => $key, 'dir' => ($sort === $key && $dir === 'asc') ? 'desc' : 'asc', 'page' => 1]);
+        $hasFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo) || ($status ?? '') !== '' || $number !== '';
+        $sortLink = fn ($key) => request()->fullUrlWithQuery(['sort' => $key, 'dir' => ($sort === $key && $dir === 'desc') ? 'asc' : 'desc', 'page' => 1]);
     @endphp
     <x-ui.page :back="route('admin.dashboard')" back-label="後台">
         <div class="grid lg:grid-cols-[22rem_1fr] gap-6 items-start">
             {{-- 新增排程 --}}
             <section class="lg:sticky lg:top-[82px]">
-                <h2 class="ui-section">新增排程</h2>
+                <h2 class="ui-section">新增訂單</h2>
                 <form method="POST" action="{{ route('admin.schedules.store') }}" class="ui-card-pad space-y-4" x-data="restaurantPicker()">
                     @csrf
                     <div>
@@ -71,7 +71,7 @@
                         </label>
                         <input type="checkbox" name="pay_separately" id="pay_separately" value="1" @checked(old('pay_separately')) class="ui-switch">
                     </div>
-                    <button type="submit" class="ui-btn ui-btn-primary w-full">建立排程</button>
+                    <button type="submit" class="ui-btn ui-btn-primary w-full">建立訂單</button>
                 </form>
             </section>
 
@@ -83,8 +83,8 @@
                         <input id="f-search" type="search" name="search" value="{{ $search ?? '' }}" placeholder="搜尋餐廳" class="ui-input">
                     </div>
                     <div>
-                        <label for="f-id" class="ui-label">排程編號</label>
-                        <input id="f-id" type="number" name="schedule_id" value="{{ $filterById ?? '' }}" placeholder="例：123" class="ui-input">
+                        <label for="f-id" class="ui-label">訂單編號</label>
+                        <input id="f-id" type="search" name="number" value="{{ $number }}" placeholder="例：{{ now()->format('Ymd') }}-01" class="ui-input">
                     </div>
                     <div>
                         <label for="f-status" class="ui-label">狀態</label>
@@ -105,7 +105,7 @@
                     <x-slot:trailing>
                         <div class="flex items-center gap-3">
                             <div class="ui-segmented" aria-label="排序">
-                                @foreach(['date' => '用餐日', 'start' => '開放時間'] as $key => $label)
+                                @foreach(['number' => '訂單編號', 'date' => '用餐日', 'start' => '開放時間'] as $key => $label)
                                     <a href="{{ $sortLink($key) }}" @class(['is-on' => $sort === $key])>{{ $label }}@if($sort === $key) {{ $dir === 'asc' ? '↑' : '↓' }}@endif</a>
                                 @endforeach
                             </div>
@@ -137,7 +137,7 @@
                                             @if($schedule->pay_separately)<span class="ui-badge is-warn shrink-0">另外支付</span>@endif
                                             @if(! $passed && ! $schedule->isRestaurantAvailable())<span class="ui-badge is-stop shrink-0">餐廳已停用</span>@endif
                                         </span>
-                                        <span class="block text-[13px] text-ink-2 num truncate">{{ $schedule->orderStartDisplay() }} – {{ $schedule->orderDeadlineDisplay() }}<span class="text-ink-3">・#{{ $schedule->id }}</span></span>
+                                        <span class="flex flex-wrap gap-x-2 text-[13px] text-ink-2 num"><span>{{ $schedule->number }}</span><span class="text-ink-3">{{ $schedule->orderStartDisplay() }} – {{ $schedule->orderDeadlineDisplay() }}</span></span>
                                     </span>
                                 </a>
                                 <span @class(['ui-badge num', 'is-tint' => $count > 0])>{{ $count }} 筆</span>

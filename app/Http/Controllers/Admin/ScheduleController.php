@@ -7,6 +7,7 @@ use App\Models\DailySchedule;
 use App\Models\Restaurant;
 use App\Models\ScheduleImage;
 use Carbon\Carbon;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -19,24 +20,29 @@ class ScheduleController extends Controller
         $dateTo    = $request->input('date_to');
         $search    = $request->input('search');
         $status    = $request->input('status', '');
-        $filterById = $request->input('schedule_id');
+        $number    = trim((string) $request->input('number'));
 
-        $sort = in_array($request->input('sort'), ['date', 'start']) ? $request->input('sort') : 'date';
-        $dir  = $request->input('dir') === 'desc' ? 'desc' : 'asc';
+        $sort = in_array($request->input('sort'), ['number', 'date', 'start'], true) ? $request->input('sort') : 'number';
+        $dir  = $request->input('dir') === 'asc' ? 'asc' : 'desc'; // 預設新的在上面
 
         $query = DailySchedule::with(['restaurant', 'orders']);
-        if ($sort === 'start') {
+        if ($sort === 'number') {
+            $query->orderBy('id', $dir); // 編號依建立順序產生，和 id 同序
+        } elseif ($sort === 'start') {
             $query->orderByRaw("COALESCE(order_start_date, `date`) $dir")
                   ->orderBy('order_start', $dir);
         } else {
             $query->orderBy('date', $dir)
                   ->orderBy('order_start', $dir);
         }
+        if ($sort !== 'number') {
+            $query->orderBy('id', $dir);
+        }
 
         if ($dateFrom)    $query->where('date', '>=', $dateFrom);
         if ($dateTo)      $query->where('date', '<=', $dateTo);
         if ($search)      $query->whereHas('restaurant', fn($q) => $q->where('name', 'like', '%'.$search.'%'));
-        if ($filterById)  $query->where('id', (int) $filterById);
+        if ($number !== '') $query->where('number', 'like', '%'.$number.'%');
         if ($status === 'passed') {
             $nowStr = now()->format('Y-m-d H:i:s');
             $query->whereRaw(
@@ -59,7 +65,7 @@ class ScheduleController extends Controller
             : $query->paginate($perPage)->withQueryString();
         $restaurants = Restaurant::where('is_active', true)->orderBy('name')->get();
 
-        return view('admin.schedules.index', compact('schedules', 'restaurants', 'dateFrom', 'dateTo', 'search', 'status', 'perPage', 'perPageAll', 'sort', 'dir', 'filterById'));
+        return view('admin.schedules.index', compact('schedules', 'restaurants', 'dateFrom', 'dateTo', 'search', 'status', 'perPage', 'perPageAll', 'sort', 'dir', 'number'));
     }
 
     public function store(Request $request)
@@ -111,9 +117,10 @@ class ScheduleController extends Controller
             }
         }
 
-        DailySchedule::create($data);
+        // 兩位管理員同時建立時可能取到同一個編號，重試就會拿到下一號
+        $schedule = retry(3, fn () => DailySchedule::create($data), 50, fn ($e) => $e instanceof UniqueConstraintViolationException);
 
-        return redirect()->route('admin.schedules.index')->with('success', '排程已建立。');
+        return redirect()->route('admin.schedules.index')->with('success', "訂單 {$schedule->number} 已建立。");
     }
 
     public function show(DailySchedule $schedule)
@@ -210,7 +217,7 @@ class ScheduleController extends Controller
     {
         $cancelled = $order->cancelAndRefund(auth()->id());
 
-        return redirect()->route('admin.schedules.show', $order->daily_schedule_id)
+        return redirect()->route('admin.schedules.show', $order->dailySchedule)
             ->with('success', match (true) {
                 ! $cancelled => '這筆訂單先前已取消。',
                 $order->isPaidSeparately() => "已取消 {$order->user->name} 的訂單。",

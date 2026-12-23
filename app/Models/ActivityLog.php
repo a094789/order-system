@@ -64,7 +64,7 @@ class ActivityLog extends Model
                 $rName = $r ? $r->name : '?';
             } catch (\Throwable $e) { $rName = '?'; }
             $dateStr = $model->date ? $model->date->format('m/d') : '?';
-            $identifier = '：#'.($model->id ?? '?').' '.$rName.' '.$dateStr;
+            $identifier = '：'.($model->number ?? '#'.$model->id).' '.$rName.' '.$dateStr;
         } elseif (isset($model->name)) {
             $identifier = '：'.$model->name;
         } else {

@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\WalletController as AdminWalletController;
+use App\Models\DailySchedule;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -46,14 +48,19 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/restaurants/{restaurant}/menu-images/{image}', [RestaurantController::class, 'destroyMenuImage'])->name('restaurants.menu-images.destroy');
     Route::resource('restaurants.menu', MenuItemController::class)->shallow();
 
-    Route::get('/schedules', [ScheduleController::class, 'index'])->name('schedules.index');
-    Route::post('/schedules', [ScheduleController::class, 'store'])->name('schedules.store');
-    Route::get('/schedules/{schedule}', [ScheduleController::class, 'show'])->name('schedules.show');
-    Route::patch('/schedules/{schedule}', [ScheduleController::class, 'update'])->name('schedules.update');
-    Route::delete('/schedules/{schedule}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
-    Route::delete('/orders/{order}', [ScheduleController::class, 'cancelOrder'])->name('orders.cancel');
-    Route::post('/schedules/{schedule}/images', [ScheduleController::class, 'storeImage'])->name('schedules.images.store');
-    Route::delete('/schedules/{schedule}/images/{image}', [ScheduleController::class, 'destroyImage'])->name('schedules.images.destroy');
+    // 一張訂單＝一間餐廳在某天的一次訂餐（DailySchedule），網址用訂單編號，例：/admin/orders/20261223-01
+    Route::get('/orders', [ScheduleController::class, 'index'])->name('schedules.index');
+    Route::post('/orders', [ScheduleController::class, 'store'])->name('schedules.store');
+    Route::get('/orders/{schedule:number}', [ScheduleController::class, 'show'])->name('schedules.show');
+    Route::patch('/orders/{schedule:number}', [ScheduleController::class, 'update'])->name('schedules.update');
+    Route::delete('/orders/{schedule:number}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
+    Route::post('/orders/{schedule:number}/images', [ScheduleController::class, 'storeImage'])->name('schedules.images.store');
+    Route::delete('/orders/{schedule:number}/images/{image}', [ScheduleController::class, 'destroyImage'])->name('schedules.images.destroy');
+    // 取消某位用戶點的餐
+    Route::delete('/member-orders/{order}', [ScheduleController::class, 'cancelOrder'])->name('orders.cancel');
+    // 舊網址
+    Route::get('/schedules', fn (Request $request) => redirect()->route('admin.schedules.index', $request->query()));
+    Route::get('/schedules/{schedule}', fn (DailySchedule $schedule) => redirect()->route('admin.schedules.show', $schedule));
 
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');

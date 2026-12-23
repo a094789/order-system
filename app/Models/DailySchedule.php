@@ -25,6 +25,23 @@ class DailySchedule extends Model
 
     protected $attributes = ['pay_separately' => false];
 
+    protected static function booted(): void
+    {
+        static::creating(function (self $schedule) {
+            $schedule->number ??= self::nextNumber();
+        });
+    }
+
+    /** 下一個訂單編號：建立日期＋當天第幾張（例：20261223-01）。已刪除的也算，編號不重複使用 */
+    public static function nextNumber(): string
+    {
+        $day = now()->format('Ymd');
+        $last = self::withTrashed()->where('number', 'like', $day.'-%')->pluck('number')
+            ->max(fn (string $number) => (int) substr($number, 9));
+
+        return sprintf('%s-%02d', $day, $last + 1);
+    }
+
     protected function casts(): array
     {
         return [

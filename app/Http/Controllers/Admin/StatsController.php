@@ -51,7 +51,7 @@ class StatsController extends Controller
         return response()->streamDownload(function () use ($orders) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['用餐日', '餐廳', '訂單編號', '用戶', '品項', '甜度', '冰塊', '加料', '單價', '數量', '小計', '備註', '代訂', '下單時間', '付款方式']);
+            fputcsv($out, ['用餐日', '餐廳', '個人訂單編號', '用戶', '品項', '甜度', '冰塊', '加料', '單價', '數量', '小計', '備註', '代訂', '下單時間', '付款方式', '訂單編號']);
             foreach ($orders as $order) {
                 foreach ($order->items as $item) {
                     fputcsv($out, [
@@ -70,6 +70,7 @@ class StatsController extends Controller
                         $order->proxy_admin_id ? '是' : '',
                         $order->created_at->format('Y-m-d H:i'),
                         $order->isPaidSeparately() ? '另外支付' : '錢包',
+                        $order->dailySchedule->number,
                     ]);
                 }
             }

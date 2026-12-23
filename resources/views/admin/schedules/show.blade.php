@@ -19,7 +19,8 @@
             @endif
         </x-slot:actions>
 
-        <p class="-mt-3 mb-5 flex items-center gap-2 text-[14px] text-ink-2">
+        <p class="-mt-3 mb-5 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
+            <span class="num">{{ $schedule->number }}</span>
             <span class="num">{{ $schedule->date->format('n月j日') }}（{{ $weekDays[$schedule->date->dayOfWeek] }}）</span>
             <span class="ui-badge {{ $statusTone }}">{{ $statusText }}</span>
             @if($schedule->pay_separately)<span class="ui-badge is-warn">另外支付</span>@endif
@@ -52,7 +53,7 @@
                 </div>
                 <div>
                     <label for="e-start" class="ui-label">開放時間</label>
-                    <input id="e-start" type="time" name="order_start" value="{{ old('order_start', $schedule->order_start) }}" required class="ui-input">
+                    <input id="e-start" type="time" name="order_start" value="{{ old('order_start', substr($schedule->order_start, 0, 5)) }}" required class="ui-input">
                 </div>
                 <div>
                     <label for="e-dl-date" class="ui-label">截止日期</label>
@@ -60,7 +61,7 @@
                 </div>
                 <div>
                     <label for="e-dl" class="ui-label">截止時間</label>
-                    <input id="e-dl" type="time" name="order_deadline" value="{{ old('order_deadline', $schedule->order_deadline) }}" required class="ui-input">
+                    <input id="e-dl" type="time" name="order_deadline" value="{{ old('order_deadline', substr($schedule->order_deadline, 0, 5)) }}" required class="ui-input">
                 </div>
                 <div class="col-span-2 flex justify-end gap-2">
                     <button type="button" @click="editing = false" class="ui-btn ui-btn-gray">取消</button>
