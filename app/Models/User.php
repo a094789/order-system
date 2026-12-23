@@ -19,6 +19,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property string $role
  * @property bool $is_active
+ * @property string|null $sso_account
+ * @property string|null $sso_unit
  * @property string $balance
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -41,6 +43,8 @@ class User extends Authenticatable implements PasskeyUser
         'role',
         'is_active',
         'balance',
+        'sso_account',
+        'sso_unit',
     ];
 
     protected $hidden = [
@@ -58,6 +62,12 @@ class User extends Authenticatable implements PasskeyUser
             'is_active' => 'boolean',
             'balance' => 'decimal:2',
         ];
+    }
+
+    /** 用學校 SSO 登入的帳號（姓名與信箱由學校提供，沒有本機密碼） */
+    public function isSso(): bool
+    {
+        return $this->sso_account !== null;
     }
 
     public function isAdmin(): bool

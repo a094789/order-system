@@ -11,6 +11,7 @@
                 ['用戶管理', '帳號、權限、代訂', 'admin.users.index', 'user'],
                 ['儲值管理', '儲值、扣款、調整餘額', 'admin.wallet.index', 'money'],
                 ['餘額明細', '每個人儲值、消費與餘額，可列印', 'admin.balances.index', 'wallet'],
+                ['登入例外', '允許其他單位的人用學校帳號登入', 'admin.sso-exceptions.index', 'shield'],
                 ['操作紀錄', '誰在什麼時候改了什麼', 'admin.activity-logs.index', 'log'],
             ],
         ];

@@ -1362,3 +1362,14 @@ PATCH /admin/users/{user}        → UserController@update  admin.users.update
 
 ### 修正
 - 編輯商品時切換種類（例如餐點改飲料）會因操作紀錄無法記錄 enum/陣列而 500，已修正。
+
+---
+
+## 學校單一登入（SSO，2026-12-23）
+
+- 流程與 cyut-shorturl 相同：`/auth/cyut` → `auth2.cyut.edu.tw/cyApp/{CYUT_APP_NAME}` → `/auth/callback?token=…`
+- `.env` 的 `CYUT_APP_NAME`、`CYUT_SSO_GUID` 都填了才啟用；啟用後關閉自行註冊，本地帳號仍可登入
+- 只看**一級單位**（`Employees[].ColNo`）是否在 `CYUT_ALLOWED_UNITS`（預設 `AW0`）；二級單位（`DepNo`，如 AW4）不參與判斷。檢查在 `App\Support\CyutSso::authorize()`
+- 例外名單：`sso_exceptions` 表，後台 `/admin/sso-exceptions`。停用的帳號即使在名單內也不能登入
+- 學校帳號（`users.sso_account` 有值）與本地帳號**不合併**；學校帳號不能用密碼登入
+- 被拒絕的登入會記在 log（帳號與單位代碼），GUID 與 token 不可寫入 log

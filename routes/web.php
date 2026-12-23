@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Auth\CyutSsoController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\Admin\BalanceController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\SsoExceptionController;
 use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\Admin\RestaurantController;
 use App\Http\Controllers\Admin\MenuItemController;
@@ -21,6 +23,10 @@ Route::get('/', function () {
         ? redirect(auth()->user()->homeUrl())
         : redirect()->route('login');
 })->name('home');
+
+// 學校單一登入（callback 網址要和學校登記的一致）
+Route::get('/auth/cyut', [CyutSsoController::class, 'redirect'])->name('sso.redirect');
+Route::get('/auth/callback', [CyutSsoController::class, 'callback'])->middleware('throttle:30,1')->name('sso.callback');
 
 // 一般用戶路由
 Route::middleware(['auth', 'role:user'])->group(function () {
@@ -77,6 +83,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/wallet', [AdminWalletController::class, 'store'])->name('wallet.store');
     Route::get('/balances', [BalanceController::class, 'index'])->name('balances.index');
     Route::get('/balances/print', [BalanceController::class, 'print'])->name('balances.print');
+    Route::get('/sso-exceptions', [SsoExceptionController::class, 'index'])->name('sso-exceptions.index');
+    Route::post('/sso-exceptions', [SsoExceptionController::class, 'store'])->name('sso-exceptions.store');
+    Route::delete('/sso-exceptions/{exception}', [SsoExceptionController::class, 'destroy'])->name('sso-exceptions.destroy');
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 });
 

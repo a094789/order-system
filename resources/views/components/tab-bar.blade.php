@@ -8,7 +8,7 @@
     if (auth()->user()->isAdmin()) {
         $tabs[] = ['後台', 'squares-2x2', route('admin.dashboard'), request()->routeIs('admin.*')];
     }
-    $tabs[] = ['帳號', 'user-circle', route('security.edit'), request()->routeIs('security.*', 'appearance.*', 'two-factor.*')];
+    $tabs[] = ['帳號', 'user-circle', route(auth()->user()->isSso() ? 'appearance.edit' : 'security.edit'), request()->routeIs('security.*', 'appearance.*', 'two-factor.*')];
 @endphp
 
 <nav aria-label="主要分頁"

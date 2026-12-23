@@ -28,6 +28,14 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // 朝陽科技大學單一登入：APP_NAME 與 GUID 都填了才會啟用
+    'cyut' => [
+        'url' => env('CYUT_SSO_URL', 'https://auth2.cyut.edu.tw'),
+        'app_name' => env('CYUT_APP_NAME'),
+        'guid' => env('CYUT_SSO_GUID'), // 等同密碼，只能放在 .env
+        'allowed_units' => env('CYUT_ALLOWED_UNITS', 'AW0'), // 可登入的一級單位（ColNo），多個用逗號分隔
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

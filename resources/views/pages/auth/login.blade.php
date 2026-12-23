@@ -1,6 +1,6 @@
 <x-layouts::auth :title="__('Log in')">
     <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+        <x-auth-header :title="__('Log in to your account')" :description="App\Support\CyutSso::enabled() ? '圖資處教職員請用學校帳號登入' : __('Enter your email and password below to log in')" />
 
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
@@ -10,7 +10,18 @@
             <x-passkey-verify />
         @endif
 
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
+        @php($sso = App\Support\CyutSso::enabled())
+        @error('sso')
+            <p class="text-sm text-center text-red-600 dark:text-red-400" role="alert" data-test="sso-error">{{ $message }}</p>
+        @enderror
+        @if ($sso)
+            <flux:button variant="primary" :href="route('sso.redirect')" class="w-full" data-test="sso-button">使用學校帳號登入</flux:button>
+        @endif
+
+        {{-- 啟用學校登入後，本地帳號的表單收合起來 --}}
+        <details @if (! $sso || $errors->hasAny(['email', 'password'])) open @endif class="group">
+        <summary @class(['text-sm text-center cursor-pointer text-zinc-600 dark:text-zinc-400', 'hidden' => ! $sso])>使用本地帳號登入</summary>
+        <form method="POST" action="{{ route('login.store') }}" @class(['flex flex-col gap-6', 'mt-6' => $sso])>
             @csrf
 
             <!-- Email Address -->
@@ -53,10 +64,13 @@
                 </flux:button>
             </div>
         </form>
+        </details>
 
+        @unless ($sso)
         <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
             <span>{{ __('Don\'t have an account?') }}</span>
             <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
         </div>
+        @endunless
     </div>
 </x-layouts::auth>

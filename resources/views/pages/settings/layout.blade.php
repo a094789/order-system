@@ -1,7 +1,7 @@
 {{-- 設定頁：分段切換（安全性／外觀）、內容區、登出 --}}
 <div>
     <nav class="ui-segmented mb-6" aria-label="{{ __('Settings') }}">
-        <a href="{{ route('security.edit') }}" wire:navigate @class(['is-on' => request()->routeIs('security.edit')])>{{ __('Security') }}</a>
+        @unless(auth()->user()->isSso())<a href="{{ route('security.edit') }}" wire:navigate @class(['is-on' => request()->routeIs('security.edit')])>{{ __('Security') }}</a>@endunless
         <a href="{{ route('appearance.edit') }}" wire:navigate @class(['is-on' => request()->routeIs('appearance.edit')])>{{ __('Appearance') }}</a>
     </nav>
 

@@ -8,7 +8,7 @@
         </span>
     </button>
     <div class="ui-menu left-[10px] bottom-[calc(100%-8px)] !w-[212px]" x-show="open" x-cloak>
-        <a href="{{ route('security.edit') }}" class="ui-menu-item" wire:navigate><x-ui.icon name="settings" />{{ __('Settings') }}</a>
+        <a href="{{ route(auth()->user()->isSso() ? 'appearance.edit' : 'security.edit') }}" class="ui-menu-item" wire:navigate><x-ui.icon name="settings" />{{ __('Settings') }}</a>
         <hr>
         <div class="ui-segmented" role="group" aria-label="{{ __('Appearance') }}">
             @foreach (['light' => 'sun', 'dark' => 'moon', 'system' => 'screen'] as $mode => $icon)

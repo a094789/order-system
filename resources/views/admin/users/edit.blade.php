@@ -1,5 +1,14 @@
 <x-app-layout :title="'編輯用戶：' . $user->name">
     <x-ui.page :back="route('admin.users.index')" back-label="用戶管理" width="narrow">
+        @if($user->isSso())
+            <h2 class="ui-section">學校帳號</h2>
+            <dl class="ui-card text-[14px]">
+                @foreach([['姓名', $user->name], ['學校帳號', $user->sso_account], ['Email', $user->email], ['單位', $user->sso_unit ?? '—']] as [$label, $value])
+                    <div class="ui-row flex justify-between gap-4"><dt class="text-ink-2 shrink-0">{{ $label }}</dt><dd class="text-ink text-right break-all">{{ $value }}</dd></div>
+                @endforeach
+            </dl>
+            <p class="ui-footnote">資料由學校提供，每次登入自動更新，密碼也在學校修改。</p>
+        @else
         <form method="POST" action="{{ route('admin.users.update', $user) }}" class="space-y-6">
             @csrf
             @method('PATCH')
@@ -44,5 +53,6 @@
                 <button type="submit" class="ui-btn ui-btn-primary">儲存變更</button>
             </div>
         </form>
+        @endif
     </x-ui.page>
 </x-app-layout>

@@ -18,6 +18,7 @@
             ['用戶管理', 'user', 'admin.users.index', ['admin.users.*']],
             ['儲值管理', 'money', 'admin.wallet.index', ['admin.wallet.*']],
             ['餘額明細', 'wallet', 'admin.balances.index', ['admin.balances.*']],
+            ['登入例外', 'shield', 'admin.sso-exceptions.index', ['admin.sso-exceptions.*']],
             ['操作紀錄', 'log', 'admin.activity-logs.index', ['admin.activity-logs.*']],
         ];
     }

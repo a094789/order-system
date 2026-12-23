@@ -33,6 +33,7 @@ class ActivityLog extends Model
             'User'             => '用戶',
             'Order'            => '訂單',
             'WalletTransaction'=> '錢包交易',
+            'SsoException'     => '登入例外',
         ];
         $actionNames = ['create' => '新增', 'update' => '修改', 'delete' => '刪除'];
 
@@ -65,6 +66,8 @@ class ActivityLog extends Model
             } catch (\Throwable $e) { $rName = '?'; }
             $dateStr = $model->date ? $model->date->format('m/d') : '?';
             $identifier = '：'.($model->number ?? '#'.$model->id).' '.$rName.' '.$dateStr;
+        } elseif ($type === 'SsoException') {
+            $identifier = '：'.$model->account.($model->note ? '（'.$model->note.'）' : '');
         } elseif (isset($model->name)) {
             $identifier = '：'.$model->name;
         } else {

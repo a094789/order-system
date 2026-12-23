@@ -43,9 +43,10 @@
                                     <span @class(['text-[15px] truncate group-hover:text-tint', 'text-ink' => $user->is_active, 'text-ink-3' => ! $user->is_active])>{{ $user->name }}</span>
                                     @if($isSelf)<span class="text-[13px] text-ink-2 shrink-0">（你）</span>@endif
                                     @if($user->isAdmin())<span class="ui-badge is-tint">管理員</span>@endif
+                                    @if($user->isSso())<span class="ui-badge">學校帳號</span>@endif
                                     @unless($user->is_active)<span class="ui-badge">停用</span>@endunless
                                 </span>
-                                <span class="block text-[13px] text-ink-2 truncate">{{ $user->email }}</span>
+                                <span class="block text-[13px] text-ink-2 truncate">{{ $user->email }}{{ $user->sso_unit ? '・'.$user->sso_unit : '' }}</span>
                             </span>
                         </a>
 
