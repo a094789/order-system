@@ -16,8 +16,6 @@ use Illuminate\Support\Collection;
  */
 class OrderStats
 {
-    public const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-
     public function __construct(
         public readonly Carbon $from,
         public readonly Carbon $to,
@@ -70,24 +68,6 @@ class OrderStats
             'previousLabel' => $prevTo->copy()->subDays($days - 1)->format('m/d').'–'.$prevTo->format('m/d'),
             'cancelled' => $cancelled,
         ];
-    }
-
-    /** 每日訂單數與營業額（期間內每一天都有一筆，沒訂單為 0） */
-    public function daily(Collection $orders): Collection
-    {
-        $byDate = $orders->groupBy(fn (Order $o) => $o->dailySchedule->date->toDateString());
-
-        return collect(range(0, (int) $this->from->diffInDays($this->to)))->map(function ($i) use ($byDate) {
-            $date = $this->from->copy()->addDays($i);
-            $day = $byDate->get($date->toDateString(), collect());
-
-            return [
-                'date' => $date,
-                'label' => $date->format('m/d').'（'.self::WEEKDAYS[$date->dayOfWeek].'）',
-                'orders' => $day->count(),
-                'revenue' => (float) $day->sum('total_amount'),
-            ];
-        });
     }
 
     public function restaurants(Collection $orders): Collection
@@ -148,23 +128,6 @@ class OrderStats
         ];
     }
 
-    /** 消費排行，以及 30 天內沒有訂餐的啟用用戶 */
-    public function users(Collection $orders, int $limit = 10): array
-    {
-        $top = $orders->groupBy('user_id')
-            ->map(fn (Collection $o) => [
-                'name' => $o->first()->user->name ?? '（已刪除）',
-                'orders' => $o->count(),
-                'amount' => (float) $o->sum('total_amount'),
-            ])
-            ->sortByDesc('amount')->take($limit)->values();
-
-        $recent = Order::active()->where('created_at', '>=', now()->subDays(30))->distinct()->pluck('user_id');
-        $inactive = User::where('is_active', true)->whereNotIn('id', $recent)->orderBy('name')->get(['id', 'name']);
-
-        return ['top' => $top, 'inactive' => $inactive];
-    }
-
     /** 期間內（依交易時間）的錢包進出，以及目前全部餘額 */
     public function wallet(): array
     {
@@ -180,25 +143,6 @@ class OrderStats
             'adjustment' => $sum('adjustment'),
             'balance' => (float) User::sum('balance'),
         ];
-    }
-
-    /** 下單時間分佈：星期幾、幾點（依實際下單時間） */
-    public function orderTimes(Collection $orders): array
-    {
-        $weekday = collect(range(1, 7))->map(fn ($d) => [
-            'label' => '週'.self::WEEKDAYS[$d % 7],
-            'orders' => $orders->filter(fn (Order $o) => $o->created_at->dayOfWeekIso === $d)->count(),
-        ]);
-
-        $hours = $orders->groupBy(fn (Order $o) => $o->created_at->hour);
-        $first = (int) min($hours->keys()->min() ?? 8, 8);
-        $last = (int) max($hours->keys()->max() ?? 18, 18);
-        $hour = collect(range($first, $last))->map(fn ($h) => [
-            'label' => sprintf('%02d 時', $h),
-            'orders' => $hours->get($h, collect())->count(),
-        ]);
-
-        return ['weekday' => $weekday, 'hour' => $hour];
     }
 
     private function items(Collection $orders): Collection

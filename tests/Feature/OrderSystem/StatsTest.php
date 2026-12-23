@@ -54,8 +54,6 @@ class StatsTest extends TestCase
         $this->assertSame(3, $drinks['cups']);
         $this->assertSame('半糖', $drinks['sugar']->first()['label']);
 
-        $this->assertSame(350.0, $stats->daily($orders)->firstWhere(fn ($d) => $d['date']->isToday())['revenue']);
-        $this->assertSame('Alice', $stats->users($orders)['top']->first()['name']);
         $this->assertSame(500.0, $stats->wallet()['refund']);
     }
 
@@ -65,7 +63,9 @@ class StatsTest extends TestCase
         $admin = $this->admin();
 
         $this->actingAs($admin)->get(route('admin.stats.index'))
-            ->assertOk()->assertSee('數據統計')->assertSee('$350')->assertSee('半糖')->assertSee('另有 1 筆已取消');
+            ->assertOk()->assertSee('數據統計')->assertSee('$350')->assertSee('半糖')->assertSee('另有 1 筆已取消')
+            ->assertSeeInOrder(['餐廳排行', '熱門品項', '飲料偏好', '目前所有用戶錢包餘額合計'])
+            ->assertDontSee('每日趨勢')->assertDontSee('下單星期')->assertDontSee('下單時段')->assertDontSee('消費排行')->assertDontSee('沒有訂餐');
 
         foreach (['this_week', 'last_month', 'last_30', 'this_year'] as $preset) {
             $this->actingAs($admin)->get(route('admin.stats.index', ['preset' => $preset]))->assertOk();

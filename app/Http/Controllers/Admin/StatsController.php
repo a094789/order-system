@@ -31,13 +31,10 @@ class StatsController extends Controller
             'presets' => self::PRESETS,
             'restaurants' => Restaurant::withTrashed()->orderBy('name')->get(['id', 'name', 'deleted_at']),
             'summary' => $stats->summary($orders),
-            'daily' => $stats->daily($orders),
             'byRestaurant' => $stats->restaurants($orders),
             'topItems' => $stats->topItems($orders),
             'drinks' => $stats->drinkPreferences($orders),
-            'users' => $stats->users($orders),
             'wallet' => $stats->wallet(),
-            'times' => $stats->orderTimes($orders),
         ]);
     }
 
