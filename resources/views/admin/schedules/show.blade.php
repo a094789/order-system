@@ -9,7 +9,7 @@
         $noteOrders = $schedule->orders->filter(fn($o) => !blank($o->note));
         [$statusText, $statusTone] = $schedule->isOrderable() ? ['訂餐中', 'is-go'] : ($schedule->isDeadlinePassed() ? ['已截止', ''] : (! $schedule->isRestaurantAvailable() ? ['餐廳已停用，暫停訂餐', 'is-stop'] : ['尚未開放', 'is-tint']));
     @endphp
-    <x-ui.page :back="route('admin.schedules.index')" back-label="每日排程">
+    <x-ui.page :back="route('admin.schedules.index')" back-label="新增訂單">
         <x-slot:actions>
             @if($schedule->restaurant->phone)
                 <a href="tel:{{ $schedule->restaurant->phone }}" class="ui-btn ui-btn-gray">

@@ -138,7 +138,7 @@ class RestaurantController extends Controller
         ['schedules' => $schedules, 'orders' => $orders] = DailySchedule::openOrdersSummary($restaurant->id);
 
         return $orders > 0
-            ? "目前還有 {$schedules} 個排程、共 {$orders} 筆已下單的訂單保留中，如果不會出餐，請到「每日排程」取消並退款。"
+            ? "目前還有 {$schedules} 個排程、共 {$orders} 筆已下單的訂單保留中，如果不會出餐，請到「新增訂單」取消並退款。"
             : '';
     }
 

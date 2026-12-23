@@ -5,7 +5,7 @@
             '餐廳' => [
                 ['數據統計', '訂單量、營業額、熱門品項', 'admin.stats.index', 'bars'],
                 ['餐廳管理', '餐廳資料、菜單、品項', 'admin.restaurants.index', 'store'],
-                ['每日排程', '安排每天開放訂餐的餐廳', 'admin.schedules.index', 'calendar'],
+                ['新增訂單', '安排每天開放訂餐的餐廳', 'admin.schedules.index', 'calendar'],
             ],
             '用戶' => [
                 ['用戶管理', '帳號、權限、代訂', 'admin.users.index', 'user'],

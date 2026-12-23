@@ -12,7 +12,7 @@
             ['後台首頁', 'home', 'admin.dashboard', ['admin.dashboard']],
             ['數據統計', 'bars', 'admin.stats.index', ['admin.stats.*']],
             ['餐廳管理', 'store', 'admin.restaurants.index', ['admin.restaurants.*', 'admin.menu.*']],
-            ['每日排程', 'calendar', 'admin.schedules.index', ['admin.schedules.*']],
+            ['新增訂單', 'calendar', 'admin.schedules.index', ['admin.schedules.*']],
         ];
         $nav['用戶'] = [
             ['用戶管理', 'user', 'admin.users.index', ['admin.users.*']],
