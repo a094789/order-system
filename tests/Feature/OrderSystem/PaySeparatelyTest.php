@@ -92,9 +92,9 @@ class PaySeparatelyTest extends TestCase
         $this->actingAs($user)->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$rice->id => 1])]);
 
         $this->actingAs($this->admin())->delete(route('admin.schedules.destroy', $schedule))
-            ->assertSessionHas('success', '排程已刪除，訂單已全數取消。');
+            ->assertSessionHas('success', '訂單已刪除，所有人的點餐都已取消。');
         $this->assertTrue(Order::sole()->isCancelled());
         $this->assertWalletUntouched($user, '50.00');
-        $this->actingAs($user)->get(route('orders.index'))->assertOk()->assertSee('排程取消')->assertDontSee('已退款');
+        $this->actingAs($user)->get(route('orders.index'))->assertOk()->assertSee('整筆訂單取消')->assertDontSee('已退款');
     }
 }

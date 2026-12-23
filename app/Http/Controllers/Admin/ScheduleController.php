@@ -171,14 +171,14 @@ class ScheduleController extends Controller
 
         $schedule->update($data);
 
-        return redirect()->route('admin.schedules.show', $schedule)->with('success', '排程時間已更新。');
+        return redirect()->route('admin.schedules.show', $schedule)->with('success', '訂餐時間已更新。');
     }
 
     public function destroy(DailySchedule $schedule)
     {
         if ($schedule->isDeadlinePassed()) {
             return redirect()->route('admin.schedules.index')
-                ->withErrors(['message' => '訂餐截止後不可刪除排程。']);
+                ->withErrors(['message' => '訂餐截止後不能刪除訂單。']);
         }
 
         DB::transaction(function () use ($schedule) {
@@ -187,13 +187,13 @@ class ScheduleController extends Controller
 
             // 訂單不刪除，改標「已取消」並退款，使用者在「我的訂單」仍看得到
             foreach ($schedule->orders()->get() as $order) {
-                $order->cancelAndRefund(auth()->id(), "排程取消退款：{$restaurantName} {$dateLabel}");
+                $order->cancelAndRefund(auth()->id(), "整筆訂單取消退款：{$restaurantName} {$dateLabel}");
             }
 
             $schedule->delete();
         });
 
-        return redirect()->route('admin.schedules.index')->with('success', $schedule->pay_separately ? '排程已刪除，訂單已全數取消。' : '排程已刪除，訂單已全數退款。');
+        return redirect()->route('admin.schedules.index')->with('success', $schedule->pay_separately ? '訂單已刪除，所有人的點餐都已取消。' : '訂單已刪除，所有人的點餐都已退款。');
     }
 
     public function storeImage(Request $request, DailySchedule $schedule)

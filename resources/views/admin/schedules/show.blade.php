@@ -70,7 +70,7 @@
         </section>
 
         @if($schedule->pay_separately)
-            <p class="mb-3 text-[14px] text-ink-2">這個排程不從用戶錢包扣款，下方金額請另外收款。</p>
+            <p class="mb-3 text-[14px] text-ink-2">這張訂單不從用戶錢包扣款，下方金額請另外收款。</p>
         @endif
 
         {{-- 數字摘要 --}}

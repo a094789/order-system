@@ -36,7 +36,7 @@ class SimulationFindingsTest extends TestCase
         $this->actingAs($this->member())->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$rice->id => 1])]);
 
         $this->actingAs($this->admin())->put(route('admin.restaurants.update', $schedule->restaurant), ['name' => '測試餐廳'])
-            ->assertSessionHas('success', fn ($m) => str_contains($m, '1 筆已下單'));
+            ->assertSessionHas('success', fn ($m) => str_contains($m, '1 筆點餐保留中'));
     }
 
     public function test_restaurant_can_be_disabled_and_enabled_from_the_list(): void
@@ -52,7 +52,7 @@ class SimulationFindingsTest extends TestCase
         $this->assertSame([$restaurant->id => ['schedules' => 1, 'orders' => 1]], $counts->all());
 
         $this->actingAs($admin)->patch(route('admin.restaurants.set-active', $other), ['is_active' => 0])
-            ->assertSessionHas('success', fn ($m) => ! str_contains($m, '已下單'));
+            ->assertSessionHas('success', fn ($m) => ! str_contains($m, '點餐保留中'));
         $this->assertFalse($other->fresh()->is_active);
         // 停用的排在最後，即使比較新
         $this->actingAs($admin)->get(route('admin.restaurants.index'))->assertSeeInOrder(['測試餐廳', '後來新增的店']);
@@ -64,7 +64,7 @@ class SimulationFindingsTest extends TestCase
         $this->assertTrue($other->fresh()->is_active);
 
         $this->actingAs($admin)->patch(route('admin.restaurants.set-active', $restaurant), ['is_active' => 0])
-            ->assertSessionHas('success', fn ($m) => str_contains($m, '1 筆已下單'));
+            ->assertSessionHas('success', fn ($m) => str_contains($m, '1 筆點餐保留中'));
         $this->assertSame(Order::STATUS_CONFIRMED, Order::sole()->status);
 
         $this->actingAs($this->member())->patch(route('admin.restaurants.set-active', $restaurant), ['is_active' => 1])->assertForbidden();

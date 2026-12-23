@@ -15,7 +15,7 @@
 
         <h2 class="ui-section">選擇要代訂的餐廳</h2>
         @if($schedules->isEmpty())
-            <div class="ui-card ui-row text-[14px] text-ink-2">目前沒有可訂餐的排程。</div>
+            <div class="ui-card ui-row text-[14px] text-ink-2">目前沒有開放訂餐的餐廳。</div>
         @else
             <div class="ui-card">
                 @foreach($schedules as $schedule)

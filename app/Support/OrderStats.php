@@ -5,8 +5,6 @@ namespace App\Support;
 use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\User;
-use App\Models\WalletTransaction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -125,23 +123,6 @@ class OrderStats
             'ice' => $count($drinks->reject($iceFixed), fn (OrderItem $i) => $i->ice),
             'combos' => $count($drinks->reject(fn ($i) => $sugarFixed($i) || $iceFixed($i)), fn (OrderItem $i) => $i->sugar.'／'.$i->ice)->take(8),
             'toppings' => $toppings,
-        ];
-    }
-
-    /** 期間內（依交易時間）的錢包進出，以及目前全部餘額 */
-    public function wallet(): array
-    {
-        $tx = WalletTransaction::whereDate('created_at', '>=', $this->from->toDateString())
-            ->whereDate('created_at', '<=', $this->to->toDateString())
-            ->get(['type', 'amount']);
-        $sum = fn (string $type) => (float) $tx->where('type', $type)->sum('amount');
-
-        return [
-            'topup' => $sum('topup'),
-            'deduction' => -$sum('deduction'),
-            'refund' => $sum('refund'),
-            'adjustment' => $sum('adjustment'),
-            'balance' => (float) User::sum('balance'),
         ];
     }
 

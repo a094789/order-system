@@ -52,6 +52,8 @@
                     <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
                         {{ __('Forgot your password?') }}
                     </flux:link>
+                @else
+                    <p class="mt-2 text-[13px] text-ink-2">忘記密碼請聯絡管理員重設。</p>
                 @endif
             </div>
 

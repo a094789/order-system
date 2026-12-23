@@ -75,6 +75,6 @@ class PastSchedulesTest extends TestCase
         $this->pastSchedule('過去餐廳', 1);
 
         $this->actingAs($this->member())->get(route('menu.index'))
-            ->assertOk()->assertSee('目前沒有訂餐中或預告的排程')->assertSee('查看已截止的排程');
+            ->assertOk()->assertSee('目前沒有訂餐中或預告的餐廳')->assertSee('查看已截止的訂餐');
     }
 }

@@ -162,7 +162,8 @@ return [
 
     'features' => [
         Features::registration(),
-        Features::resetPasswords(),
+        // 沒有寄信服務，忘記密碼由管理員在「用戶管理」重設；開放寄信（MAIL_MAILER）後再恢復這一行
+        // Features::resetPasswords(),
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,

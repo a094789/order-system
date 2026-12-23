@@ -3,7 +3,7 @@
         <div x-data="{ ...menuFilter(), hasMore: {{ $hasMore ? 'true' : 'false' }}, lastDate: '{{ $lastDate }}' }">
             {{-- 篩選：狀態可複選；日期範圍收在按鈕裡 --}}
             <div class="mb-5 space-y-3">
-                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="篩選排程">
+                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="篩選餐廳">
                     @foreach(['orderable' => '訂餐中', 'preview' => '預告', 'passed' => '已截止'] as $key => $label)
                         <button type="button" @click="toggleStatus('{{ $key }}')" :aria-pressed="filters.{{ $key }}.toString()"
                                 :class="filters.{{ $key }} && 'is-on'" class="ui-btn ui-btn-sm">{{ $label }}</button>
@@ -25,10 +25,10 @@
 
             <div x-show="!anyVisible() && !past.loading" x-cloak class="text-ink-2 text-center text-[14px] py-16">
                 <template x-if="!filters.passed && {{ $schedules->isEmpty() ? 'true' : 'false' }}">
-                    <p>目前沒有訂餐中或預告的排程。<button type="button" @click="toggleStatus('passed')" class="block mx-auto mt-2 text-tint font-medium">查看已截止的排程</button></p>
+                    <p>目前沒有訂餐中或預告的餐廳。<button type="button" @click="toggleStatus('passed')" class="block mx-auto mt-2 text-tint font-medium">查看已截止的訂餐</button></p>
                 </template>
                 <template x-if="filters.passed || {{ $schedules->isEmpty() ? 'false' : 'true' }}">
-                    <p>沒有符合篩選條件的排程。</p>
+                    <p>沒有符合篩選條件的餐廳。</p>
                 </template>
             </div>
 
@@ -40,9 +40,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
                     <button type="button" x-show="past.loaded && past.hasMore && !past.loading" @click="loadPast()"
-                            class="text-[14px] text-tint font-medium">載入更早的排程</button>
+                            class="text-[14px] text-tint font-medium">載入更早的訂餐</button>
                 </div>
-                <p x-show="past.error" class="text-[14px] text-stop text-center">已截止的排程載入失敗，請重新整理再試一次。</p>
+                <p x-show="past.error" class="text-[14px] text-stop text-center">已截止的訂餐載入失敗，請重新整理再試一次。</p>
                 <div x-show="past.loaded && {{ $schedules->isEmpty() ? 'false' : 'true' }}" class="h-4"></div>
             </div>
 

@@ -35,7 +35,7 @@ return [
         'quantity' => '數量',
         'date' => '日期',
         'user_id' => '用戶',
-        'schedule_id' => '排程',
+        'schedule_id' => '訂單',
         'restaurant_id' => '餐廳',
         'order_start' => '開始時間',
         'order_deadline' => '截止時間',

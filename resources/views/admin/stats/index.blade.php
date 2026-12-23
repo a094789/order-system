@@ -109,26 +109,6 @@
                 @endforeach
             </div>
         </section>
-
-        {{-- 錢包 --}}
-        <section class="{{ $section }}">
-            <div class="flex items-baseline justify-between mb-4"><h2 class="{{ $h2 }}">錢包</h2><span class="{{ $hint }}">依交易時間・不分餐廳</span></div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-                <dl class="divide-y divide-hairline text-[14px]">
-                    @foreach([['儲值', $wallet['topup']], ['訂餐扣款', $wallet['deduction']], ['退款', $wallet['refund']], ['手動調整（淨額）', $wallet['adjustment']]] as [$label, $value])
-                        <div class="flex justify-between py-2.5">
-                            <dt class="text-ink-2">{{ $label }}</dt>
-                            <dd class="num text-ink">{{ $value < 0 ? '−' : '' }}{{ $money(abs($value)) }}</dd>
-                        </div>
-                    @endforeach
-                </dl>
-                <div class="rounded-[10px] bg-canvas p-4">
-                    <p class="text-[14px] text-ink-2">目前所有用戶錢包餘額合計</p>
-                    <p class="text-[24px] font-semibold text-ink num mt-1">{{ $money($wallet['balance']) }}</p>
-                    <p class="{{ $hint }} mt-1">代表目前替大家保管、尚未用掉的金額</p>
-                </div>
-            </div>
-        </section>
       </div>
     </x-ui.page>
 </x-app-layout>

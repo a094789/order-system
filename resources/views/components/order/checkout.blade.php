@@ -5,9 +5,10 @@
     $action：表單網址；$method：PATCH 等（可省略）；$submit：按鈕文字；$note：備註預設值
     $info（slot，可省略）：合計上方的補充資訊
     $heading／$balance／$balanceLabel：代訂時改顯示對象的名稱與餘額（預設為登入者）
-    $paySeparately：排程為「另外支付」時不顯示餘額，改提醒要另外付款
+    $noteMax：備註字數上限（代訂 500，用戶自己訂 20）
+    $paySeparately：訂單為「另外支付」時不顯示餘額，改提醒要另外付款
 --}}
-@props(['action', 'method' => null, 'submit' => '確認訂餐', 'note' => '', 'heading' => '你的訂單', 'balance' => null, 'balanceLabel' => '錢包餘額', 'paySeparately' => false])
+@props(['action', 'method' => null, 'submit' => '確認訂餐', 'note' => '', 'heading' => '你的訂單', 'balance' => null, 'balanceLabel' => '錢包餘額', 'paySeparately' => false, 'noteMax' => 20])
 
 {{-- 底部合計列；顯示時通知「回到頂端」按鈕讓位 --}}
 <div x-show="count() > 0 && !formSeen" x-cloak x-transition.opacity
@@ -46,12 +47,12 @@
                 </li>
             </template>
         </ul>
-        <div x-data="{ noteLeft: 20 - @js($note).length }" class="border-t border-hairline px-4 py-2.5 flex items-center gap-3">
+        <div x-data="{ noteLeft: {{ $noteMax }} - @js($note).length }" class="border-t border-hairline px-4 py-2.5 flex items-center gap-3">
             <label for="order-note" class="text-[14px] text-ink shrink-0">備註</label>
-            <input id="order-note" type="text" name="note" value="{{ $note }}" placeholder="特殊需求（選填）" maxlength="20"
-                   x-on:input="noteLeft = 20 - $el.value.length"
+            <input id="order-note" type="text" name="note" value="{{ $note }}" placeholder="特殊需求（選填）" maxlength="{{ $noteMax }}"
+                   x-on:input="noteLeft = {{ $noteMax }} - $el.value.length"
                    class="flex-1 min-w-0 border-0 bg-transparent p-0 text-[16px] lg:text-[14px] text-ink placeholder:text-ink-3 text-right focus:ring-0">
-            <span class="text-[13px] num shrink-0 w-6 text-right" :class="noteLeft <= 5 ? 'text-stop' : 'text-ink-3'" x-text="noteLeft"></span>
+            <span class="text-[13px] num shrink-0 min-w-6 text-right" :class="noteLeft <= 5 ? 'text-stop' : 'text-ink-3'" x-text="noteLeft"></span>
         </div>
     </div>
 

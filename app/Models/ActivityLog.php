@@ -29,9 +29,9 @@ class ActivityLog extends Model
         $typeNames = [
             'Restaurant'       => '餐廳',
             'MenuItem'         => '菜單項目',
-            'DailySchedule'    => '每日排程',
+            'DailySchedule'    => '訂單',
             'User'             => '用戶',
-            'Order'            => '訂單',
+            'Order'            => '點餐',
             'WalletTransaction'=> '錢包交易',
             'SsoException'     => '登入例外',
         ];

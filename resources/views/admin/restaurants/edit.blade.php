@@ -49,7 +49,7 @@
                         </label>
                     @endforeach
                 </div>
-                <p class="ui-hint">排程至公休日時將提示確認</p>
+                <p class="ui-hint">在公休日新增訂單時會先提醒確認</p>
             </div>
             <div class="flex items-center justify-between gap-3 rounded-[10px] bg-canvas px-4 py-2.5">
                 <label for="is_active" class="text-[15px] text-ink">啟用</label>

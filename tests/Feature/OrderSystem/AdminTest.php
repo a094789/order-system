@@ -154,6 +154,6 @@ class AdminTest extends TestCase
         // 訂單保留並標為已取消，排程軟刪除，使用者仍看得到這筆紀錄
         $this->assertSame(Order::STATUS_CANCELLED, Order::sole()->status);
         $this->assertSame(0, DailySchedule::count());
-        $this->actingAs($user)->get(route('orders.index'))->assertOk()->assertSee('排程取消・已退款');
+        $this->actingAs($user)->get(route('orders.index'))->assertOk()->assertSee('整筆訂單取消・已退款');
     }
 }

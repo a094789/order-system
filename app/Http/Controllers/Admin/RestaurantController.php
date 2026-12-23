@@ -128,7 +128,7 @@ class RestaurantController extends Controller
 
         $message = '餐廳已更新。';
         if ($wasActive && ! $restaurant->is_active) {
-            $message = '餐廳已停用，尚未截止的排程不能再下單。'.$this->openOrdersHint($restaurant);
+            $message = '餐廳已停用，尚未截止的訂單不能再點餐。'.$this->openOrdersHint($restaurant);
         }
 
         return redirect()->route('admin.restaurants.index')->with('success', $message);
@@ -142,7 +142,7 @@ class RestaurantController extends Controller
 
         return back()->with('success', $restaurant->is_active
             ? "「{$restaurant->name}」已啟用。"
-            : "「{$restaurant->name}」已停用，尚未截止的排程不能再下單。".$this->openOrdersHint($restaurant));
+            : "「{$restaurant->name}」已停用，尚未截止的訂單不能再點餐。".$this->openOrdersHint($restaurant));
     }
 
     /** 刪除（可還原）：要先停用，而且沒有未截止的訂單，避免訂單沒人處理 */
@@ -178,7 +178,7 @@ class RestaurantController extends Controller
         $open = DailySchedule::openOrderCounts([$restaurant->id])->get($restaurant->id);
 
         return $open
-            ? "目前還有 {$open['schedules']} 個排程、共 {$open['orders']} 筆已下單的訂單保留中，如果不會出餐，請到「訂單管理」取消並退款。"
+            ? "目前還有 {$open['schedules']} 張訂單、共 {$open['orders']} 筆點餐保留中，如果不會出餐，請到「訂單管理」取消並退款。"
             : '';
     }
 

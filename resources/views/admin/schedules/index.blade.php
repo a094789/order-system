@@ -117,7 +117,7 @@
                 </x-ui.filter>
 
                 @if($schedules->isEmpty())
-                    <x-ui.empty>{{ $hasFilters ? '沒有符合篩選條件的排程。' : '還沒有排程，用左邊的表單新增。' }}</x-ui.empty>
+                    <x-ui.empty>{{ $hasFilters ? '沒有符合篩選條件的訂單。' : '還沒有訂單，請用「新增訂單」表單建立。' }}</x-ui.empty>
                 @else
                     <div class="ui-card">
                         @foreach($schedules as $schedule)
@@ -142,9 +142,9 @@
                                 </a>
                                 <span @class(['ui-badge num', 'is-tint' => $count > 0])>{{ $count }} 筆</span>
                                 @if(! $passed)
-                                    <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}" onsubmit="return confirm(@js($count > 0 ? '此排程有 ' . $count . ' 筆訂單，刪除後將自動' . ($schedule->pay_separately ? '取消' : '退款') . '。確定刪除？' : '確定刪除此排程？'))" class="contents">
+                                    <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}" onsubmit="return confirm(@js($count > 0 ? '這張訂單有 ' . $count . ' 筆點餐，刪除後將自動' . ($schedule->pay_separately ? '取消' : '退款') . '。確定刪除？' : '確定刪除這張訂單？'))" class="contents">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="ui-icon-btn is-danger" title="刪除排程" aria-label="刪除 {{ $schedule->restaurant->name }} {{ $schedule->date->format('n/j') }} 的排程">
+                                        <button type="submit" class="ui-icon-btn is-danger" title="刪除訂單" aria-label="刪除 {{ $schedule->restaurant->name }} {{ $schedule->date->format('n/j') }} 的訂單">
                                             <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                                         </button>
                                     </form>

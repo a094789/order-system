@@ -34,7 +34,6 @@ class StatsController extends Controller
             'byRestaurant' => $stats->restaurants($orders),
             'topItems' => $stats->topItems($orders),
             'drinks' => $stats->drinkPreferences($orders),
-            'wallet' => $stats->wallet(),
         ]);
     }
 
