@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\CyutSsoController;
+use App\Http\Controllers\Auth\SsoRequestController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\WalletController;
@@ -27,6 +28,10 @@ Route::get('/', function () {
 // 學校單一登入（callback 網址要和學校登記的一致）
 Route::get('/auth/cyut', [CyutSsoController::class, 'redirect'])->name('sso.redirect');
 Route::get('/auth/callback', [CyutSsoController::class, 'callback'])->middleware('throttle:30,1')->name('sso.callback');
+// 單位沒有開放的教職員：申請使用（還沒登入，身分存在 session）
+Route::get('/access-request', [SsoRequestController::class, 'create'])->name('sso.request.create');
+Route::post('/access-request', [SsoRequestController::class, 'store'])->middleware('throttle:10,1')->name('sso.request.store');
+Route::post('/access-request/leave', [SsoRequestController::class, 'leave'])->name('sso.request.leave');
 
 // 一般用戶路由
 Route::middleware(['auth', 'role:user'])->group(function () {
@@ -85,6 +90,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/sso-exceptions', [SsoExceptionController::class, 'index'])->name('sso-exceptions.index');
     Route::post('/sso-exceptions', [SsoExceptionController::class, 'store'])->name('sso-exceptions.store');
     Route::delete('/sso-exceptions/{exception}', [SsoExceptionController::class, 'destroy'])->name('sso-exceptions.destroy');
+    Route::post('/sso-requests/{ssoRequest}/approve', [SsoExceptionController::class, 'approve'])->name('sso-exceptions.approve');
+    Route::post('/sso-requests/{ssoRequest}/reject', [SsoExceptionController::class, 'reject'])->name('sso-exceptions.reject');
+    Route::delete('/sso-requests/{ssoRequest}', [SsoExceptionController::class, 'reopen'])->name('sso-exceptions.reopen');
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 });
 

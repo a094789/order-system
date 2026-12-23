@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Exceptions\SsoLoginException;
+use App\Exceptions\SsoUnitNotAllowedException;
 use App\Models\SsoException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -85,7 +86,8 @@ class CyutSso
                 'student' => $isStudent,
                 'units' => $employees->map(fn (array $e) => ($e['ColNo'] ?? '?').'/'.($e['DepNo'] ?? '?'))->values()->all(),
             ]);
-            throw new SsoLoginException('你的單位沒有開放使用訂餐系統，需要使用請聯絡管理員。');
+            // 只有教職員能自行申請；學生由管理員手動加入名單
+            throw new SsoUnitNotAllowedException(! $isStudent && $employees->isNotEmpty(), $unit);
         }
 
         return $unit;

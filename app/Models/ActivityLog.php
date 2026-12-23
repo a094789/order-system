@@ -20,7 +20,7 @@ class ActivityLog extends Model
         return $this->belongsTo(User::class);
     }
 
-    public static function record(string $action, $model, array $dirty = [], array $original = []): void
+    public static function record(string $action, $model, array $dirty = [], array $original = [], ?string $label = null): void
     {
         $user = auth()->user();
         if (!$user) return;
@@ -34,11 +34,12 @@ class ActivityLog extends Model
             'Order'            => '點餐',
             'WalletTransaction'=> '錢包交易',
             'SsoException'     => '登入例外',
+            'SsoRequest'       => '使用申請',
         ];
         $actionNames = ['create' => '新增', 'update' => '修改', 'delete' => '刪除'];
 
         $typeName   = $typeNames[$type] ?? $type;
-        $actionName = $actionNames[$action] ?? $action;
+        $actionName = $label ?? $actionNames[$action] ?? $action;
 
         if ($type === 'WalletTransaction') {
             $sign = $model->amount >= 0 ? '+' : '';
@@ -68,6 +69,8 @@ class ActivityLog extends Model
             $identifier = '：'.($model->number ?? '#'.$model->id).' '.$rName.' '.$dateStr;
         } elseif ($type === 'SsoException') {
             $identifier = '：'.$model->account.($model->note ? '（'.$model->note.'）' : '');
+        } elseif ($type === 'SsoRequest') {
+            $identifier = '：'.$model->account.' '.$model->name;
         } elseif (isset($model->name)) {
             $identifier = '：'.$model->name;
         } else {

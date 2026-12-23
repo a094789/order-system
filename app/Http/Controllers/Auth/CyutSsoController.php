@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Actions\Auth\EnsureUserCanLogIn;
 use App\Exceptions\SsoLoginException;
+use App\Exceptions\SsoUnitNotAllowedException;
 use App\Http\Controllers\Controller;
 use App\Models\SsoException;
 use App\Models\User;
@@ -41,6 +42,14 @@ class CyutSsoController extends Controller
 
             $unit = CyutSso::authorize($data);
             $user = $this->saveUser($user, $data, $unit);
+        } catch (SsoUnitNotAllowedException $e) {
+            if ($e->canApply) {
+                SsoRequestController::remember($request, $data, $e->unit);
+
+                return redirect()->route('sso.request.create');
+            }
+
+            return redirect()->route('login')->withErrors(['sso' => $e->getMessage()]);
         } catch (SsoLoginException $e) {
             return redirect()->route('login')->withErrors(['sso' => $e->getMessage()]);
         } catch (ValidationException) {

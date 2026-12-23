@@ -43,6 +43,12 @@ class SsoException extends Model
         return $this->belongsTo(User::class, 'account', 'sso_account');
     }
 
+    /** 申請人送出的資料；還沒登入過時用來顯示姓名 */
+    public function request()
+    {
+        return $this->belongsTo(SsoRequest::class, 'account', 'account');
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');

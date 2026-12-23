@@ -7,7 +7,9 @@
             ['我的錢包', 'wallet', 'wallet.index', ['wallet.*']],
         ],
     ];
+    $badges = [];
     if (auth()->user()->isAdmin()) {
+        $badges['admin.sso-exceptions.index'] = App\Models\SsoRequest::pendingCount();
         $nav['餐廳'] = [
             ['後台首頁', 'home', 'admin.dashboard', ['admin.dashboard']],
             ['數據統計', 'bars', 'admin.stats.index', ['admin.stats.*']],
@@ -43,6 +45,7 @@
                         @foreach ($items as [$label, $icon, $to, $active])
                             <a href="{{ route($to) }}" data-label="{{ $label }}" @class(['ui-nav', 'is-active' => request()->routeIs(...$active)]) @if (request()->routeIs($to)) aria-current="page" @endif>
                                 <x-ui.icon :name="$icon" /><span class="ui-text">{{ $label }}</span>
+                                @if ($count = $badges[$to] ?? 0)<span class="ui-badge is-warn ui-text ml-auto num" aria-label="{{ $count }} 件待審核">{{ $count }}</span>@endif
                             </a>
                         @endforeach
                     @endforeach

@@ -11,7 +11,7 @@
                 ['用戶管理', '帳號、權限、代訂', 'admin.users.index', 'user'],
                 ['儲值管理', '儲值、扣款、調整餘額', 'admin.wallet.index', 'money'],
                 ['餘額明細', '每個人儲值、消費與餘額，可列印', 'admin.balances.index', 'wallet'],
-                ['登入例外', '允許其他單位的人用學校帳號登入', 'admin.sso-exceptions.index', 'shield'],
+                ['登入例外', '審核使用申請，管理其他單位的人', 'admin.sso-exceptions.index', 'shield'],
                 ['操作紀錄', '誰在什麼時候改了什麼', 'admin.activity-logs.index', 'log'],
             ],
         ];
@@ -25,6 +25,13 @@
                 </div>
             @endforeach
         </section>
+
+        @if($pendingRequests)
+            <a href="{{ route('admin.sso-exceptions.index') }}" class="ui-card ui-row !flex items-center justify-between gap-3 mb-8 text-[14px]">
+                <span class="text-ink">有 <b class="num">{{ $pendingRequests }}</b> 件使用申請待審核</span>
+                <span class="font-medium text-tint shrink-0">前往審核</span>
+            </a>
+        @endif
 
         {{-- 今天用餐或正在開放訂餐的訂單 --}}
         <div class="flex items-center justify-between gap-3">

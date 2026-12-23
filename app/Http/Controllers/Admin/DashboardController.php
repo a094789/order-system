@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DailySchedule;
 use App\Models\Order;
 use App\Models\Restaurant;
+use App\Models\SsoRequest;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 
@@ -20,6 +21,8 @@ class DashboardController extends Controller
 
         $schedules = DailySchedule::forToday();
 
-        return view('admin.dashboard', compact('schedules', 'userCount', 'restaurantCount', 'todayOrders', 'todayRevenue'));
+        $pendingRequests = SsoRequest::pendingCount();
+
+        return view('admin.dashboard', compact('pendingRequests', 'schedules', 'userCount', 'restaurantCount', 'todayOrders', 'todayRevenue'));
     }
 }
