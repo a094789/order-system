@@ -3,6 +3,7 @@
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\WalletController;
+use App\Http\Controllers\Admin\BalanceController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\Admin\RestaurantController;
@@ -74,6 +75,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/wallet', [AdminWalletController::class, 'index'])->name('wallet.index');
     Route::post('/wallet', [AdminWalletController::class, 'store'])->name('wallet.store');
+    Route::get('/balances', [BalanceController::class, 'index'])->name('balances.index');
+    Route::get('/balances/print', [BalanceController::class, 'print'])->name('balances.print');
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 });
 
