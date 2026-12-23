@@ -115,7 +115,7 @@
             <div class="flex items-baseline justify-between mb-4"><h2 class="{{ $h2 }}">錢包</h2><span class="{{ $hint }}">依交易時間・不分餐廳</span></div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                 <dl class="divide-y divide-hairline text-[14px]">
-                    @foreach([['儲值', $wallet['topup']], ['訂餐扣款', $wallet['deduction']], ['取消退款', $wallet['refund']], ['手動調整（淨額）', $wallet['adjustment']]] as [$label, $value])
+                    @foreach([['儲值', $wallet['topup']], ['訂餐扣款', $wallet['deduction']], ['退款', $wallet['refund']], ['手動調整（淨額）', $wallet['adjustment']]] as [$label, $value])
                         <div class="flex justify-between py-2.5">
                             <dt class="text-ink-2">{{ $label }}</dt>
                             <dd class="num text-ink">{{ $value < 0 ? '−' : '' }}{{ $money(abs($value)) }}</dd>

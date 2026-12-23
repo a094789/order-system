@@ -1,6 +1,6 @@
 <x-app-layout title="餘額明細">
     @php($money = fn ($v) => ((float) $v < 0 ? '−' : '').'$'.number_format(abs((float) $v), 0))
-    <x-ui.page :back="route('admin.dashboard')" back-label="後台" subtitle="儲值合計 − 消費合計 = 餘額。儲值包含手動調整，消費已扣掉取消退款，不含「另外支付」的訂單。">
+    <x-ui.page :back="route('admin.dashboard')" back-label="後台" subtitle="儲值合計 − 消費合計 = 餘額。儲值包含手動調整，消費已扣掉退款，不含「另外支付」的訂單。">
         <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
             <form method="GET" action="{{ route('admin.balances.index') }}">
                 <label for="b-date" class="ui-label">截至日期</label>

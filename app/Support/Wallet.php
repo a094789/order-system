@@ -18,7 +18,7 @@ class Wallet
 {
     /**
      * @param  string  $delta  正數為加值，負數為扣款
-     * @param  string  $type  topup | deduction | adjustment | refund
+     * @param  string  $type  topup 儲值 | deduction 訂餐扣款（含改單補扣）| refund 退款（取消、改單退回）| adjustment 管理員手動調整
      *
      * @throws InsufficientBalanceException 扣款後餘額會小於 0
      */

@@ -126,7 +126,7 @@ order_items
   id, order_id, menu_item_id, quantity, unit_price, timestamps
 
 wallet_transactions
-  id, user_id, amount(decimal, 可為負值), type(topup|deduction|adjustment), note, created_by(admin user_id), timestamps
+  id, user_id, amount(decimal, 可為負值), type(topup|deduction|refund|adjustment), note, created_by(admin user_id), timestamps
 ```
 
 ---
@@ -444,7 +444,7 @@ daily_schedules
 | 方法 | 路由 | 說明 |
 |------|------|------|
 | `edit()` | `GET /orders/{order}/edit` | 檢查訂單屬於目前用戶、排程為今日且 `isOrderable()`；帶出菜單與現有數量 |
-| `update()` | `PATCH /orders/{order}` | 重算差額（`新金額 - 舊金額`）；正差補扣餘額，負差退回餘額；寫入 `type=adjustment` 的 `wallet_transactions` |
+| `update()` | `PATCH /orders/{order}` | 重算差額（`新金額 - 舊金額`）；正差補扣餘額，負差退回餘額；補扣寫入 `type=deduction`、退回寫入 `type=refund` 的 `wallet_transactions`（`adjustment` 只用於管理員手動調整） |
 
 **限制規則**
 - 代訂餐訂單（`proxy_admin_id != null`）不允許用戶自行修改

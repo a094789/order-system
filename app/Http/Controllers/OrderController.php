@@ -165,7 +165,8 @@ class OrderController extends Controller
                 $order->note = $request->note;
                 $order->save();
 
-                $schedule->adjustWallet($user->id, bcmul($diff, '-1', 2), 'adjustment',
+                // 補扣算扣款、退回算退款；adjustment 只留給管理員手動調整
+                $schedule->adjustWallet($user->id, bcmul($diff, '-1', 2), bccomp($diff, '0', 2) > 0 ? 'deduction' : 'refund',
                     '修改訂單調整：'.$schedule->restaurant->name.'（'.$schedule->date->format('m/d').'）', $user->id);
             });
         } catch (InsufficientBalanceException) {
