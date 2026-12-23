@@ -189,15 +189,16 @@ class DailySchedule extends Model
             ->toBase();
     }
 
+    /** 開放／截止時間一律帶年月日，避免被誤會成當天 */
     public function orderStartDisplay(): string
     {
         $startDate = $this->order_start_date ?? $this->date;
-        return $startDate->format('m/d') . ' ' . Carbon::parse($this->order_start)->format('H:i');
+        return $startDate->format('Y/n/j') . ' ' . Carbon::parse($this->order_start)->format('H:i');
     }
 
     public function orderDeadlineDisplay(): string
     {
         $deadlineDate = $this->order_deadline_date ?? $this->date;
-        return $deadlineDate->format('m/d') . ' ' . Carbon::parse($this->order_deadline)->format('H:i');
+        return $deadlineDate->format('Y/n/j') . ' ' . Carbon::parse($this->order_deadline)->format('H:i');
     }
 }

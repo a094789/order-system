@@ -51,7 +51,7 @@
                                 <span class="ui-badge {{ $statusTone }}">{{ $statusText }}</span>
                                 @if($schedule->pay_separately)<span class="ui-badge is-warn">另外支付</span>@endif
                             </span>
-                            <span class="mt-0.5 block text-[13px] text-ink-2 num">{{ $schedule->orderDeadlineDisplay() }} 截止{{ $schedule->date->isToday() ? '' : '・'.$schedule->date->format('n/j').' 用餐' }}</span>
+                            <span class="mt-0.5 block text-[13px] text-ink-2 num">{{ $schedule->orderDeadlineDisplay() }} 截止@unless($schedule->date->isToday())・<span class="inline-block">{{ $schedule->date->format('n/j') }} 用餐</span>@endunless</span>
                         </a>
                         <span class="text-[14px] text-ink num"><b>{{ $schedule->orders->pluck('user_id')->unique()->count() }}</b> 人・<b>${{ number_format($schedule->orders->sum('total_amount'), 0) }}</b></span>
                         <span class="flex gap-2">

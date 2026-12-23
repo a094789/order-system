@@ -21,7 +21,7 @@
             @endif
             <p class="mt-1 text-[14px] num">
                 @if($isOrderable)
-                    <span x-data="countdown('{{ $schedule->orderDeadlineAt()->toIso8601String() }}', { time: '{{ $schedule->orderDeadlineAt()->format('H:i') }}' })" :class="urgent ? 'text-warn' : 'text-go'" class="font-medium">
+                    <span x-data="countdown('{{ $schedule->orderDeadlineAt()->toIso8601String() }}', { time: '{{ $schedule->orderDeadlineDisplay() }}' })" :class="urgent ? 'text-warn' : 'text-go'" class="font-medium">
                         <span aria-hidden="true">●</span> <span x-text="text">訂餐中</span>
                     </span>
                 @elseif($isPassed)

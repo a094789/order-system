@@ -41,16 +41,14 @@
                             <p class="flex items-center gap-2 text-[15px] leading-snug font-semibold text-ink"><span class="truncate">{{ $schedule->restaurant->name }}</span>@if($schedule->pay_separately)<span class="ui-badge is-warn shrink-0">另外支付</span>@endif</p>
                             <p class="text-[13px] leading-snug mt-0.5 text-ink-2 num">
                                 @if($status === 'orderable')
-                                    <span x-data="countdown('{{ $schedule->orderDeadlineAt()->toIso8601String() }}', { time: '{{ $schedule->orderDeadlineAt()->format('H:i') }}', reload: true })"
+                                    <span x-data="countdown('{{ $schedule->orderDeadlineAt()->toIso8601String() }}', { time: '{{ $schedule->orderDeadlineDisplay() }}', reload: true })"
                                           :class="urgent ? 'text-warn font-medium' : 'text-go font-medium'">
-                                        <span aria-hidden="true">●</span> <span x-text="text">訂餐中・{{ $schedule->orderDeadlineAt()->format('H:i') }} 截止</span>
+                                        <span aria-hidden="true">●</span> <span x-text="text">訂餐中・{{ $schedule->orderDeadlineDisplay() }} 截止</span>
                                     </span>
                                 @elseif($status === 'passed')
                                     已截止・{{ $schedule->orderDeadlineDisplay() }}
-                                @elseif($schedule->orderStartAt()->isToday())
-                                    {{ $schedule->orderStartAt()->format('H:i') }} 開放訂餐・{{ $schedule->orderDeadlineAt()->format('H:i') }} 截止
                                 @else
-                                    預告・{{ $schedule->orderStartDisplay() }} 開放
+                                    預告・{{ $schedule->orderStartDisplay() }} 開放・{{ $schedule->orderDeadlineDisplay() }} 截止
                                 @endif
                             </p>
                             @if($mine)

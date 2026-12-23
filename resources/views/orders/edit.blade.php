@@ -6,7 +6,7 @@
         </a>
 
         <header class="mt-3 mb-4">
-            <p class="mt-1 text-[14px] text-ink-2 num">{{ $schedule->restaurant->name }}・{{ $schedule->date->format('n/j') }}・{{ $schedule->orderDeadlineDisplay() }} 截止</p>
+            <p class="mt-1 text-[14px] text-ink-2 num">{{ $schedule->restaurant->name }}・{{ $schedule->date->format('n/j') }} 用餐・{{ $schedule->orderDeadlineDisplay() }} 截止</p>
         </header>
 
         @if($notices)

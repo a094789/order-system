@@ -73,4 +73,16 @@ class PaymentAndTodayTest extends TestCase
             ->assertDontSee('明天才開放')->assertDontSee('昨天的')
             ->assertSee(route('admin.schedules.print', $today));
     }
+
+    public function test_deadlines_show_the_full_date(): void
+    {
+        $this->travelTo('2026-12-23 09:00:00');
+        [$schedule] = $this->openSchedule(['date' => '2026-12-28', 'order_start_date' => '2026-12-23', 'order_deadline_date' => '2026-12-25', 'order_deadline' => '11:00:00']);
+
+        $this->actingAs($this->member())->get(route('menu.index'))->assertOk()->assertSee('訂餐中・2026/12/25 11:00 截止');
+        $this->get(route('menu.show', $schedule))->assertOk()->assertSee("time: '2026/12/25 11:00'", false);
+
+        $schedule->update(['order_start_date' => '2026-12-24']);
+        $this->get(route('menu.index'))->assertSee('預告・2026/12/24 00:00 開放・2026/12/25 11:00 截止');
+    }
 }
