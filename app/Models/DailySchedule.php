@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 
 class DailySchedule extends Model
 {
@@ -102,17 +103,21 @@ class DailySchedule extends Model
         $query->whereHas('restaurant', fn ($q) => $q->where('is_active', true)->whereNull('restaurants.deleted_at'));
     }
 
-    /** 尚未截止、但有訂單的排程數與訂單數（餐廳停用或刪除時提醒管理員用） */
-    public static function openOrdersSummary(int $restaurantId): array
+    /**
+     * 各餐廳尚未截止、且有訂單的排程數與訂單數（停用餐廳時提醒管理員用）；沒有這種訂單的餐廳不列入。
+     *
+     * @return Collection<int, array{schedules: int, orders: int}> 餐廳 id => 數量
+     */
+    public static function openOrderCounts(array $restaurantIds): Collection
     {
-        $schedules = self::where('restaurant_id', $restaurantId)
+        return self::whereIn('restaurant_id', $restaurantIds)
             ->whereRaw('COALESCE(order_deadline_date, date) >= ?', [today()->toDateString()])
             ->withCount('orders')
             ->get()
-            ->reject->isDeadlinePassed()
-            ->filter(fn ($s) => $s->orders_count > 0);
-
-        return ['schedules' => $schedules->count(), 'orders' => $schedules->sum('orders_count')];
+            ->filter(fn ($s) => $s->orders_count > 0 && ! $s->isDeadlinePassed())
+            ->groupBy('restaurant_id')
+            ->map(fn ($group) => ['schedules' => $group->count(), 'orders' => (int) $group->sum('orders_count')])
+            ->toBase();
     }
 
     public function orderStartDisplay(): string

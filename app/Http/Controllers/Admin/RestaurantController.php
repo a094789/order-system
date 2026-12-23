@@ -16,7 +16,7 @@ class RestaurantController extends Controller
         $search = $request->input('search');
         $status = $request->input('status', '');
 
-        $query = Restaurant::query();
+        $query = Restaurant::orderByDesc('is_active')->latest()->orderByDesc('id'); // 停用的排最後
 
         if ($search) {
             $query->where('name', 'like', '%' . $search . '%');
@@ -31,10 +31,13 @@ class RestaurantController extends Controller
         $perPageAll = $request->input('per_page') === 'all';
 
         $restaurants = $perPageAll
-            ? $query->latest()->get()
-            : $query->latest()->paginate($perPage)->withQueryString();
+            ? $query->get()
+            : $query->paginate($perPage)->withQueryString();
 
-        return view('admin.restaurants.index', compact('restaurants', 'search', 'status', 'perPage', 'perPageAll'));
+        // 停用前的確認視窗要先告知還有幾筆未截止的訂單
+        $openOrders = DailySchedule::openOrderCounts($restaurants->pluck('id')->all());
+
+        return view('admin.restaurants.index', compact('restaurants', 'openOrders', 'search', 'status', 'perPage', 'perPageAll'));
     }
 
     public function create()
@@ -124,21 +127,24 @@ class RestaurantController extends Controller
         return redirect()->route('admin.restaurants.index')->with('success', $message);
     }
 
-    public function destroy(Restaurant $restaurant)
+    /** 列表上的停用／啟用按鈕 */
+    public function setActive(Request $request, Restaurant $restaurant)
     {
-        $hint = $this->openOrdersHint($restaurant);
-        $restaurant->delete();
+        $request->validate(['is_active' => 'required|boolean']);
+        $restaurant->update(['is_active' => $request->boolean('is_active')]);
 
-        return redirect()->route('admin.restaurants.index')->with('success', '餐廳已刪除（歷史排程資料保留），尚未截止的排程不能再下單。'.$hint);
+        return back()->with('success', $restaurant->is_active
+            ? "「{$restaurant->name}」已啟用。"
+            : "「{$restaurant->name}」已停用，尚未截止的排程不能再下單。".$this->openOrdersHint($restaurant));
     }
 
-    /** 停用或刪除時，提醒管理員還有哪些已下單的進行中排程要處理 */
+    /** 停用時，提醒管理員還有哪些已下單的進行中排程要處理 */
     private function openOrdersHint(Restaurant $restaurant): string
     {
-        ['schedules' => $schedules, 'orders' => $orders] = DailySchedule::openOrdersSummary($restaurant->id);
+        $open = DailySchedule::openOrderCounts([$restaurant->id])->get($restaurant->id);
 
-        return $orders > 0
-            ? "目前還有 {$schedules} 個排程、共 {$orders} 筆已下單的訂單保留中，如果不會出餐，請到「新增訂單」取消並退款。"
+        return $open
+            ? "目前還有 {$open['schedules']} 個排程、共 {$open['orders']} 筆已下單的訂單保留中，如果不會出餐，請到「新增訂單」取消並退款。"
             : '';
     }
 

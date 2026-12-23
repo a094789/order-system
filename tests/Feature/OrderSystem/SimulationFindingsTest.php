@@ -39,6 +39,38 @@ class SimulationFindingsTest extends TestCase
             ->assertSessionHas('success', fn ($m) => str_contains($m, '1 筆已下單'));
     }
 
+    public function test_restaurant_can_be_disabled_and_enabled_from_the_list_but_not_deleted(): void
+    {
+        [$schedule, $rice] = $this->openSchedule();
+        $restaurant = $schedule->restaurant;
+        $other = \App\Models\Restaurant::create(['name' => '後來新增的店', 'is_active' => true]);
+        $this->actingAs($this->member())->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$rice->id => 1])]);
+
+        $admin = $this->admin();
+        // 停用前的確認訊息先告知未截止的訂單
+        $counts = $this->actingAs($admin)->get(route('admin.restaurants.index'))->assertOk()->viewData('openOrders');
+        $this->assertSame([$restaurant->id => ['schedules' => 1, 'orders' => 1]], $counts->all());
+
+        $this->actingAs($admin)->patch(route('admin.restaurants.set-active', $other), ['is_active' => 0])
+            ->assertSessionHas('success', fn ($m) => ! str_contains($m, '已下單'));
+        $this->assertFalse($other->fresh()->is_active);
+        // 停用的排在最後，即使比較新
+        $this->actingAs($admin)->get(route('admin.restaurants.index'))->assertSeeInOrder(['測試餐廳', '後來新增的店']);
+
+        // 重複送出同一個動作不會變回來
+        $this->actingAs($admin)->patch(route('admin.restaurants.set-active', $other), ['is_active' => 0]);
+        $this->assertFalse($other->fresh()->is_active);
+        $this->actingAs($admin)->patch(route('admin.restaurants.set-active', $other), ['is_active' => 1]);
+        $this->assertTrue($other->fresh()->is_active);
+
+        $this->actingAs($admin)->patch(route('admin.restaurants.set-active', $restaurant), ['is_active' => 0])
+            ->assertSessionHas('success', fn ($m) => str_contains($m, '1 筆已下單'));
+        $this->assertSame(Order::STATUS_CONFIRMED, Order::sole()->status);
+
+        $this->actingAs($admin)->delete('/admin/restaurants/'.$restaurant->id)->assertStatus(405);
+        $this->actingAs($this->member())->patch(route('admin.restaurants.set-active', $restaurant), ['is_active' => 1])->assertForbidden();
+    }
+
     public function test_editing_order_keeps_original_price_for_unchanged_lines(): void
     {
         $user = $this->member();
