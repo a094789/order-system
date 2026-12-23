@@ -182,7 +182,7 @@ body { background-color: var(--color-canvas); font-size: 14px; line-height: 1.55
     .ui-logo { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; background-color: var(--color-tint-fill); color: #fff; }
     .ui-logo svg { width: 18px; height: 18px; }
     .ui-nav { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 22px; color: var(--color-ink-2); font-weight: 500; white-space: nowrap; }
-    .ui-nav > svg { width: 17px; height: 17px; flex: none; }
+    .ui-icon { width: 16px; height: 16px; flex: none; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .ui-nav:hover, .ui-nav.is-active { color: var(--color-ink); }
     .ui-nav.is-active > svg { color: var(--color-tint); }
     .ui-nav.is-active::before { content: ''; position: absolute; left: 0; top: 5px; bottom: 5px; width: 3px; background-color: var(--color-gold); }
@@ -220,7 +220,7 @@ body { background-color: var(--color-canvas); font-size: 14px; line-height: 1.55
     .ui-menu { position: absolute; z-index: 40; width: 200px; padding: 5px; background-color: var(--color-cell); border: 1px solid var(--color-hairline); border-radius: 10px; box-shadow: 0 12px 32px #0003; }
     .ui-menu-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 9px; border-radius: 6px; text-align: left; color: var(--color-ink); }
     .ui-menu-item:hover { background-color: var(--color-fill); }
-    .ui-menu-item > svg { width: 17px; height: 17px; flex: none; color: var(--color-ink-2); }
+    .ui-menu-item > svg { color: var(--color-ink-2); }
     .ui-menu-item.is-danger, .ui-menu-item.is-danger > svg { color: var(--color-stop); }
     .ui-menu hr { margin: 5px 0; border-color: var(--color-hairline); }
     .ui-menu .ui-segmented { display: flex; margin: 4px; }
@@ -311,7 +311,7 @@ body { background-color: var(--color-canvas); font-size: 14px; line-height: 1.55
     .ui-icon-btn { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 7px; color: var(--color-ink-2); }
     .ui-icon-btn:hover { background-color: var(--color-fill); color: var(--color-ink); }
     .ui-icon-btn.is-danger { color: var(--color-stop); }
-    .ui-icon-btn svg { width: 18px; height: 18px; }
+    .ui-icon-btn svg { width: 16px; height: 16px; }
     @media (pointer: coarse) { .ui-icon-btn { width: 40px; height: 40px; } }
 
     /* 狀態標籤 */

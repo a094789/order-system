@@ -59,19 +59,19 @@
                             <div x-show="open" x-cloak x-transition.opacity.scale.95.origin.top.right @click.outside="open = false"
                                  class="ui-menu right-0 top-9">
                                 @if(! $user->isAdmin() && $user->is_active)
-                                    <a href="{{ route('admin.users.proxy-order', $user) }}" class="ui-menu-item"><flux:icon.shopping-bag variant="outline" />代訂餐</a>
+                                    <a href="{{ route('admin.users.proxy-order', $user) }}" class="ui-menu-item"><x-ui.icon name="bag" />代訂餐</a>
                                 @endif
-                                <a href="{{ route('admin.users.edit', $user) }}" class="ui-menu-item"><flux:icon.pencil-square variant="outline" />編輯資料</a>
+                                <a href="{{ route('admin.users.edit', $user) }}" class="ui-menu-item"><x-ui.icon name="edit" />編輯資料</a>
                                 @unless($isSelf)
                                     <form method="POST" action="{{ route('admin.users.toggle-role', $user) }}" onsubmit="return confirm('確定{{ $user->isAdmin() ? '降為一般用戶' : '設為管理員' }}？')">
                                         @csrf @method('PATCH')
-                                        <button type="submit" class="ui-menu-item"><flux:icon.shield-check variant="outline" />{{ $user->isAdmin() ? '降為一般用戶' : '設為管理員' }}
+                                        <button type="submit" class="ui-menu-item"><x-ui.icon name="shield" />{{ $user->isAdmin() ? '降為一般用戶' : '設為管理員' }}
                                         </button>
                                     </form>
                                     <form method="POST" action="{{ route('admin.users.toggle-active', $user) }}" onsubmit="return confirm('確定{{ $user->is_active ? '停用' : '啟用' }}此帳號？')">
                                         @csrf @method('PATCH')
                                         <button type="submit" @class(['ui-menu-item', 'is-danger' => $user->is_active])>
-                                            @if($user->is_active)<flux:icon.no-symbol variant="outline" />@else<flux:icon.check-circle variant="outline" />@endif{{ $user->is_active ? '停用帳號' : '啟用帳號' }}
+                                            @if($user->is_active)<x-ui.icon name="ban" />@else<x-ui.icon name="check" />@endif{{ $user->is_active ? '停用帳號' : '啟用帳號' }}
                                         </button>
                                     </form>
                                 @endunless

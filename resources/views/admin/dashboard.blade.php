@@ -3,14 +3,14 @@
         // 後台各功能入口：名稱、說明、路由、圖示
         $sections = [
             '餐廳' => [
-                ['數據統計', '訂單量、營業額、熱門品項', 'admin.stats.index', 'chart-bar'],
-                ['餐廳管理', '餐廳資料、菜單、品項', 'admin.restaurants.index', 'building-storefront'],
-                ['每日排程', '安排每天開放訂餐的餐廳', 'admin.schedules.index', 'calendar-days'],
+                ['數據統計', '訂單量、營業額、熱門品項', 'admin.stats.index', 'bars'],
+                ['餐廳管理', '餐廳資料、菜單、品項', 'admin.restaurants.index', 'store'],
+                ['每日排程', '安排每天開放訂餐的餐廳', 'admin.schedules.index', 'calendar'],
             ],
             '用戶' => [
-                ['用戶管理', '帳號、權限、代訂', 'admin.users.index', 'users'],
-                ['儲值管理', '儲值、扣款、調整餘額', 'admin.wallet.index', 'banknotes'],
-                ['操作紀錄', '誰在什麼時候改了什麼', 'admin.activity-logs.index', 'document-text'],
+                ['用戶管理', '帳號、權限、代訂', 'admin.users.index', 'user'],
+                ['儲值管理', '儲值、扣款、調整餘額', 'admin.wallet.index', 'money'],
+                ['操作紀錄', '誰在什麼時候改了什麼', 'admin.activity-logs.index', 'log'],
             ],
         ];
     @endphp
@@ -30,7 +30,7 @@
                 @foreach($items as [$label, $hint, $route, $icon])
                     <a href="{{ route($route) }}" class="ui-row !flex items-center gap-3">
                         <span class="flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-tint-soft text-tint">
-                            <flux:icon :name="$icon" variant="outline" class="size-[18px]" />
+                            <x-ui.icon :name="$icon" />
                         </span>
                         <span class="flex-1 min-w-0">
                             <span class="block text-[14px] font-medium text-ink">{{ $label }}</span>
