@@ -209,8 +209,8 @@ new #[Title('Security settings')] class extends Component {
 
         @if ($canManageTwoFactor)
             <section class="mt-10">
-                <h2 class="px-1 text-[20px] font-semibold text-ink">{{ __('Two-factor authentication') }}</h2>
-                <p class="px-1 mt-0.5 mb-3 text-[15px] text-ink-2">{{ __('Manage your two-factor authentication settings') }}</p>
+                <h2 class="px-1 text-[16px] font-semibold text-ink">{{ __('Two-factor authentication') }}</h2>
+                <p class="px-1 mt-0.5 mb-3 text-[14px] text-ink-2">{{ __('Manage your two-factor authentication settings') }}</p>
 
                 <div class="ui-card-pad flex flex-col w-full space-y-6 text-sm" wire:cloak>
                     @if ($twoFactorEnabled)
@@ -254,8 +254,8 @@ new #[Title('Security settings')] class extends Component {
 
         @if ($canManagePasskeys)
             <section class="mt-10">
-                <h2 class="px-1 text-[20px] font-semibold text-ink">{{ __('Passkeys') }}</h2>
-                <p class="px-1 mt-0.5 mb-3 text-[15px] text-ink-2">{{ __('Manage your passkeys for passwordless sign-in') }}</p>
+                <h2 class="px-1 text-[16px] font-semibold text-ink">{{ __('Passkeys') }}</h2>
+                <p class="px-1 mt-0.5 mb-3 text-[14px] text-ink-2">{{ __('Manage your passkeys for passwordless sign-in') }}</p>
 
                 <div class="flex flex-col w-full space-y-4 text-sm" wire:cloak>
                     <div class="ui-card overflow-hidden">

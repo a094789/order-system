@@ -9,7 +9,7 @@
         $noteOrders = $schedule->orders->filter(fn($o) => !blank($o->note));
         [$statusText, $statusTone] = $schedule->isOrderable() ? ['訂餐中', 'is-go'] : ($schedule->isDeadlinePassed() ? ['已截止', ''] : (! $schedule->isRestaurantAvailable() ? ['餐廳已停用，暫停訂餐', 'is-stop'] : ['尚未開放', 'is-tint']));
     @endphp
-    <x-ui.page :title="$schedule->restaurant->name" :back="route('admin.schedules.index')" back-label="每日排程" width="wide">
+    <x-ui.page :back="route('admin.schedules.index')" back-label="每日排程">
         <x-slot:actions>
             @if($schedule->restaurant->phone)
                 <a href="tel:{{ $schedule->restaurant->phone }}" class="ui-btn ui-btn-gray">
@@ -19,7 +19,7 @@
             @endif
         </x-slot:actions>
 
-        <p class="-mt-3 mb-5 px-1 flex items-center gap-2 text-[15px] text-ink-2">
+        <p class="-mt-3 mb-5 flex items-center gap-2 text-[14px] text-ink-2">
             <span class="num">{{ $schedule->date->format('n月j日') }}（{{ $weekDays[$schedule->date->dayOfWeek] }}）</span>
             <span class="ui-badge {{ $statusTone }}">{{ $statusText }}</span>
         </p>
@@ -29,7 +29,7 @@
             <div class="ui-row flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <p class="text-[13px] text-ink-2">訂餐時間</p>
-                    <p class="text-[17px] text-ink num">{{ $schedule->orderStartDisplay() }} – {{ $schedule->orderDeadlineDisplay() }}</p>
+                    <p class="text-[15px] text-ink num">{{ $schedule->orderStartDisplay() }} – {{ $schedule->orderDeadlineDisplay() }}</p>
                 </div>
                 <div class="flex gap-2">
                     <button type="button" @click="editing = !editing" :aria-expanded="editing.toString()" class="ui-btn ui-btn-sm ui-btn-gray">調整時間</button>
@@ -73,7 +73,7 @@
             @foreach([['訂單', number_format($orderCount).' 筆'], ['人數', number_format($userCount).' 人'], ['總金額', '$'.number_format($totalAmount, 0)]] as [$label, $value])
                 <div class="ui-card-pad">
                     <p class="text-[13px] font-medium text-ink-2">{{ $label }}</p>
-                    <p class="mt-0.5 text-[22px] sm:text-[28px] leading-tight font-bold tracking-tight text-ink num">{{ $value }}</p>
+                    <p class="mt-0.5 text-[18px] sm:text-[24px] leading-tight font-semibold tracking-tight text-ink num">{{ $value }}</p>
                 </div>
             @endforeach
         </section>
@@ -83,16 +83,16 @@
             <section class="mb-8">
                 <h2 class="ui-section">品項統計</h2>
                 @if($itemStats->isEmpty())
-                    <div class="ui-card ui-row text-[15px] text-ink-2">還沒有人點餐。</div>
+                    <div class="ui-card ui-row text-[14px] text-ink-2">還沒有人點餐。</div>
                 @else
                     <div class="ui-card">
                         @foreach($itemStats as $name => $qty)
-                            <div class="ui-row flex justify-between gap-3 text-[15px]">
+                            <div class="ui-row flex justify-between gap-3 text-[14px]">
                                 <span class="text-ink">{{ $name }}</span>
                                 <span class="text-ink font-semibold num">{{ $qty }}</span>
                             </div>
                         @endforeach
-                        <div class="ui-row flex justify-between gap-3 text-[15px]">
+                        <div class="ui-row flex justify-between gap-3 text-[14px]">
                             <span class="text-ink-2">合計</span>
                             <span class="text-ink font-bold num">{{ $itemStats->sum() }}</span>
                         </div>
@@ -103,7 +103,7 @@
                     <h3 class="ui-section mt-5">有備註的訂單・{{ $noteOrders->count() }}</h3>
                     <div class="ui-card">
                         @foreach($noteOrders as $o)
-                            <div class="ui-row text-[15px]">
+                            <div class="ui-row text-[14px]">
                                 <p class="text-ink"><span class="font-semibold">{{ $o->user->name }}</span>：{{ $o->note }}</p>
                                 <p class="text-[13px] text-ink-2">{{ $o->items->map(fn($i) => $i->quantity.'× '.$i->fullName())->implode('、') }}</p>
                             </div>
@@ -116,7 +116,7 @@
             <section class="mb-8">
                 <h2 class="ui-section">訂單明細</h2>
                 @if($schedule->orders->isEmpty())
-                    <div class="ui-card ui-row text-[15px] text-ink-2">目前沒有訂單。</div>
+                    <div class="ui-card ui-row text-[14px] text-ink-2">目前沒有訂單。</div>
                 @else
                     <div class="ui-card">
                         @foreach($schedule->orders as $order)
@@ -124,12 +124,12 @@
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="min-w-0">
                                         <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                            <span class="text-[17px] text-ink font-semibold">{{ $order->user->name }}</span>
+                                            <span class="text-[15px] text-ink font-semibold">{{ $order->user->name }}</span>
                                             @if($order->proxy_admin_id)
                                                 <span class="ui-badge is-warn">{{ $order->proxyAdmin->name }} 代訂</span>
                                             @endif
                                         </p>
-                                        <ul class="mt-0.5 text-[15px] text-ink-2">
+                                        <ul class="mt-0.5 text-[14px] text-ink-2">
                                             @foreach($order->items as $item)
                                                 <li><span class="num">{{ $item->quantity }}×</span> {{ $item->fullName() }}</li>
                                             @endforeach
@@ -139,7 +139,7 @@
                                         @endif
                                     </div>
                                     <div class="text-right shrink-0">
-                                        <p class="text-[17px] text-ink font-semibold num">${{ number_format($order->total_amount, 0) }}</p>
+                                        <p class="text-[15px] text-ink font-semibold num">${{ number_format($order->total_amount, 0) }}</p>
                                         <p class="text-[13px] text-ink-3 num">{{ $order->created_at->format('H:i') }}</p>
                                     </div>
                                 </div>

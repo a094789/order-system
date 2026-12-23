@@ -12,56 +12,56 @@
 <div x-show="count() > 0 && !formSeen" x-cloak x-transition.opacity
      x-effect="$dispatch('cart-bar', count() > 0 && !formSeen)"
      class="sticky z-20 mt-4" style="bottom: calc(var(--tabbar-h) + 0.75rem)">
-    <div class="glass rounded-[18px] ring-1 ring-hairline shadow-[0_8px_30px_rgb(0_0_0/0.12)] flex items-center gap-3 pl-4 pr-2 py-2">
+    <div class="glass rounded-[12px] border border-hairline shadow-[0_12px_32px_rgb(0_0_0/0.2)] flex items-center gap-3 pl-4 pr-2 py-2">
         <div class="flex-1 min-w-0">
             <p class="text-[13px] text-ink-2 num" x-text="`已選 ${count()} 份`"></p>
-            <p class="text-[17px] font-semibold text-ink num" x-text="`$${total().toLocaleString()}`"></p>
+            <p class="text-[15px] font-semibold text-ink num" x-text="`$${total().toLocaleString()}`"></p>
         </div>
         <button type="button" @click="$refs.checkout.scrollIntoView({ behavior: 'smooth', block: 'start' })"
-                class="h-11 px-5 rounded-[12px] bg-tint-fill text-white text-[16px] font-semibold hover:opacity-90">檢視訂單</button>
+                class="ui-btn ui-btn-primary !h-10">檢視訂單</button>
     </div>
 </div>
 
 <form method="POST" action="{{ $action }}" @submit="submitting = true" x-ref="checkout"
       x-intersect:enter="formSeen = true" x-intersect:leave="formSeen = false"
-      class="mt-8 scroll-mt-4">
+      class="mt-8 scroll-mt-[74px]">
     @csrf
     @if($method) @method($method) @endif
     {{ $hidden ?? '' }}
     <x-order.hidden-lines />
 
-    <h2 class="px-4 mb-1.5 text-[13px] text-ink-2">{{ $heading }}</h2>
-    <div class="bg-cell rounded-[14px] overflow-hidden">
-        <p x-show="count() === 0" class="px-4 py-6 text-center text-[15px] text-ink-2">還沒有選任何品項</p>
+    <h2 class="ui-section">{{ $heading }}</h2>
+    <div class="ui-card overflow-hidden">
+        <p x-show="count() === 0" class="px-4 py-6 text-center text-[14px] text-ink-2">還沒有選任何品項</p>
         <ul x-show="count() > 0" x-cloak class="divide-y divide-hairline">
             <template x-for="line in activeLines()" :key="line.key">
                 <li class="flex items-start gap-3 px-4 py-3">
-                    <span class="text-[15px] text-ink-2 num w-7 shrink-0" x-text="line.qty + '×'"></span>
+                    <span class="text-[14px] text-ink-2 num w-7 shrink-0" x-text="line.qty + '×'"></span>
                     <div class="flex-1 min-w-0">
-                        <p class="text-[16px] text-ink" x-text="itemName(line.id)"></p>
+                        <p class="text-[14px] text-ink" x-text="itemName(line.id)"></p>
                         <p x-show="line.sugar || line.ice || line.toppings.length" class="text-[13px] text-ink-2" x-text="lineLabel(line)"></p>
                     </div>
-                    <span class="text-[15px] text-ink num" x-text="'$' + Math.round(line.qty * linePrice(line)).toLocaleString()"></span>
+                    <span class="text-[14px] text-ink num" x-text="'$' + Math.round(line.qty * linePrice(line)).toLocaleString()"></span>
                 </li>
             </template>
         </ul>
         <div x-data="{ noteLeft: 20 - @js($note).length }" class="border-t border-hairline px-4 py-2.5 flex items-center gap-3">
-            <label for="order-note" class="text-[16px] text-ink shrink-0">備註</label>
+            <label for="order-note" class="text-[14px] text-ink shrink-0">備註</label>
             <input id="order-note" type="text" name="note" value="{{ $note }}" placeholder="特殊需求（選填）" maxlength="20"
                    x-on:input="noteLeft = 20 - $el.value.length"
-                   class="flex-1 min-w-0 border-0 bg-transparent p-0 text-[16px] text-ink placeholder:text-ink-3 text-right focus:ring-0">
+                   class="flex-1 min-w-0 border-0 bg-transparent p-0 text-[16px] lg:text-[14px] text-ink placeholder:text-ink-3 text-right focus:ring-0">
             <span class="text-[13px] num shrink-0 w-6 text-right" :class="noteLeft <= 5 ? 'text-stop' : 'text-ink-3'" x-text="noteLeft"></span>
         </div>
     </div>
 
-    <div class="mt-3 px-4 space-y-1 text-[15px]">
+    <div class="mt-3 px-4 space-y-1 text-[14px]">
         {{ $info ?? '' }}
         <div class="flex justify-between text-ink-2"><span>{{ $balanceLabel }}</span><span class="num">${{ number_format($balance ?? auth()->user()->balance, 0) }}</span></div>
-        <div class="flex justify-between items-baseline pt-1"><span class="text-[17px] font-semibold text-ink">合計</span><span class="text-[22px] font-semibold text-ink num" x-text="'$' + total().toLocaleString()"></span></div>
+        <div class="flex justify-between items-baseline pt-1"><span class="text-[15px] font-semibold text-ink">合計</span><span class="text-[18px] font-semibold text-ink num" x-text="'$' + total().toLocaleString()"></span></div>
     </div>
 
     <button type="submit" :disabled="total() === 0 || submitting"
-            class="mt-4 w-full h-[50px] rounded-[14px] bg-tint-fill text-white text-[17px] font-semibold hover:opacity-90 disabled:bg-fill disabled:text-ink-3 transition">
+            class="ui-btn ui-btn-primary ui-btn-lg mt-4 w-full">
         <span x-show="!submitting">{{ $submit }}</span><span x-show="submitting" x-cloak>送出中…</span>
     </button>
 </form>

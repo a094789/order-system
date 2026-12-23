@@ -3,10 +3,10 @@
         $hasWalletFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo);
         $types = ['topup' => ['儲值', 'is-go'], 'deduction' => ['扣款', ''], 'refund' => ['退款', 'is-tint'], 'adjustment' => ['調整', 'is-warn']];
     @endphp
-    <x-ui.page title="儲值管理" :back="route('admin.dashboard')" back-label="後台" width="full">
+    <x-ui.page :back="route('admin.dashboard')" back-label="後台">
         <div class="grid lg:grid-cols-[22rem_1fr] gap-6 items-start">
             {{-- 儲值／沖帳 --}}
-            <section class="lg:sticky lg:top-6">
+            <section class="lg:sticky lg:top-[82px]">
                 <h2 class="ui-section">儲值／沖帳</h2>
                 <form method="POST" action="{{ route('admin.wallet.store') }}" onsubmit="this.querySelectorAll('[type=submit]').forEach(b => b.disabled = true)" class="ui-card-pad space-y-4" x-data="walletPicker()">
                     @csrf
@@ -20,7 +20,7 @@
                             </button>
                             <input type="hidden" name="user_id" :value="selectedId">
                             <div x-show="open" x-cloak x-transition.opacity @click.outside="open = false" @keydown.escape="open = false"
-                                 class="absolute z-20 w-full mt-1.5 bg-cell rounded-[12px] ring-1 ring-hairline shadow-[0_10px_40px_rgb(0_0_0/0.18)] overflow-hidden">
+                                 class="absolute z-20 w-full mt-1.5 bg-cell rounded-[10px] ring-1 ring-hairline shadow-[0_12px_32px_rgb(0_0_0/0.2)] overflow-hidden">
                                 <div class="p-2 border-b border-hairline">
                                     <input type="search" x-ref="q" x-model="query" placeholder="姓名或 Email" class="ui-input !py-1.5">
                                 </div>
@@ -29,14 +29,14 @@
                                         <li>
                                             <button type="button" @click="select(u)" class="w-full flex items-center justify-between gap-3 px-3 py-2 text-left hover:bg-fill">
                                                 <span class="min-w-0">
-                                                    <span class="block text-[15px] text-ink truncate"><span x-text="u.name"></span><span x-show="u.role === 'admin'" class="ml-1.5 ui-badge is-tint">管理員</span></span>
+                                                    <span class="block text-[14px] text-ink truncate"><span x-text="u.name"></span><span x-show="u.role === 'admin'" class="ml-1.5 ui-badge is-tint">管理員</span></span>
                                                     <span class="block text-[13px] text-ink-2 truncate" x-text="u.email"></span>
                                                 </span>
                                                 <span class="text-[13px] text-ink-2 num shrink-0" x-text="'$' + Math.round(u.balance).toLocaleString()"></span>
                                             </button>
                                         </li>
                                     </template>
-                                    <li x-show="filtered().length === 0" class="px-3 py-2 text-[15px] text-ink-3">沒有符合的用戶</li>
+                                    <li x-show="filtered().length === 0" class="px-3 py-2 text-[14px] text-ink-3">沒有符合的用戶</li>
                                 </ul>
                             </div>
                         </div>
@@ -47,7 +47,7 @@
                         <p class="ui-hint">輸入負數可多退少補。</p>
                     </div>
                     {{-- 餘額預覽 --}}
-                    <div x-show="selected" x-cloak class="rounded-[10px] bg-canvas px-3 py-2 text-[15px] flex items-center justify-between">
+                    <div x-show="selected" x-cloak class="rounded-[8px] bg-canvas px-3 py-2 text-[14px] flex items-center justify-between">
                         <span class="text-ink-2">餘額</span>
                         <span class="num">
                             <span class="text-ink-2" x-text="selected ? '$' + Math.round(selected.balance).toLocaleString() : ''"></span>
@@ -94,12 +94,12 @@
                                 <div class="flex-1 min-w-0">
                                     <p class="flex items-center gap-2">
                                         <span class="ui-badge {{ $tone }}">{{ $label }}</span>
-                                        <span class="text-[17px] text-ink truncate">{{ $tx->user->name }}</span>
+                                        <span class="text-[15px] text-ink truncate">{{ $tx->user->name }}</span>
                                     </p>
                                     <p class="mt-0.5 text-[13px] text-ink-2 truncate">{{ $tx->note ?: '—' }}</p>
                                     <p class="text-[13px] text-ink-3 num">{{ $tx->created_at->format('Y/n/j H:i') }}@if($tx->creator)・{{ $tx->creator->name }}@endif</p>
                                 </div>
-                                <p @class(['text-[17px] font-semibold num shrink-0', 'text-go' => $tx->amount >= 0, 'text-ink' => $tx->amount < 0])>
+                                <p @class(['text-[15px] font-semibold num shrink-0', 'text-go' => $tx->amount >= 0, 'text-ink' => $tx->amount < 0])>
                                     {{ $tx->amount >= 0 ? '+' : '−' }}${{ number_format(abs($tx->amount), 0) }}
                                 </p>
                             </div>

@@ -5,14 +5,12 @@
     </head>
     <body class="min-h-screen bg-canvas text-ink antialiased">
         <div class="flex min-h-svh flex-col items-center justify-center gap-6 px-4 py-10">
-            <div class="flex w-full max-w-sm flex-col gap-5">
-                <a href="{{ route('home') }}" class="flex flex-col items-center gap-2 font-medium" wire:navigate>
-                    <span class="flex size-14 items-center justify-center rounded-[14px] bg-tint-fill">
-                        <x-app-logo-icon class="size-8 fill-current text-white" />
-                    </span>
-                    <span class="sr-only">{{ config('app.name', 'Laravel') }}</span>
+            <div class="flex w-full max-w-[400px] flex-col gap-5">
+                <a href="{{ route('home') }}" class="ui-brand justify-center !p-0 !text-[17px]" wire:navigate>
+                    <span class="ui-logo"><x-app-logo-icon class="fill-current" /></span>
+                    <span>{{ config('app.name', '訂餐系統') }}</span>
                 </a>
-                <div class="ui-card flex flex-col gap-6 p-6 sm:p-7">
+                <div class="ui-card ui-guest-card flex flex-col gap-5">
                     {{ $slot }}
                 </div>
             </div>

@@ -1,4 +1,4 @@
-{{-- 手機底部分頁列（iOS Tab Bar）：寬螢幕改用左側側邊欄，這裡不顯示 --}}
+{{-- 手機底部分頁列：寬螢幕改用左側側邊欄，這裡不顯示 --}}
 @php
     $tabs = [
         ['訂餐', 'shopping-bag', route('menu.index'), request()->routeIs('menu.*')],
@@ -12,7 +12,7 @@
 @endphp
 
 <nav aria-label="主要分頁"
-     class="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-cell/90 backdrop-blur-xl"
+     class="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-cell"
      style="padding-bottom: env(safe-area-inset-bottom)">
     <ul class="flex">
         @foreach($tabs as [$label, $icon, $url, $on])

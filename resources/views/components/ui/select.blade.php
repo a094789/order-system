@@ -26,22 +26,22 @@
     <template x-teleport="body">
         <div x-show="_open" x-cloak x-transition.opacity.duration.120ms @click.outside="if (! $refs.btn.contains($event.target)) _close()"
              @keydown.escape.stop="_close(true)" @keydown.down.prevent="_move(1)" @keydown.up.prevent="_move(-1)" @keydown.enter.prevent="_pickHi()"
-             :style="_pos" class="fixed z-50 bg-cell rounded-[12px] ring-1 ring-hairline shadow-[0_10px_40px_rgb(0_0_0/0.18)] overflow-hidden">
+             :style="_pos" class="fixed z-50 bg-cell rounded-[10px] ring-1 ring-hairline shadow-[0_12px_32px_rgb(0_0_0/0.2)] overflow-hidden">
             <div x-show="_search" class="p-2 border-b border-hairline">
                 <input type="search" x-ref="q" x-model="_q" @input="_hi = 0" placeholder="搜尋" class="ui-input !py-1.5" aria-label="搜尋選項">
             </div>
-            <ul x-ref="list" role="listbox" class="max-h-64 overflow-y-auto overscroll-contain py-1" tabindex="-1">
+            <ul x-ref="list" role="listbox" class="max-h-64 overflow-y-auto overscroll-contain p-[5px]" tabindex="-1">
                 <template x-for="(o, i) in _list()" :key="o.v">
                     <li role="option" :aria-selected="(o.v === _val).toString()">
                         <button type="button" @click="_pick(o.v)" @mouseenter="_hi = i" :disabled="o.d"
-                                :class="i === _hi ? 'bg-fill' : ''"
-                                class="w-full flex items-center justify-between gap-3 px-3 py-2 text-[15px] text-ink text-left disabled:text-ink-3">
+                                :class="[i === _hi && 'bg-fill', o.v === _val && 'text-tint font-medium']"
+                                class="w-full flex items-center justify-between gap-3 px-[9px] py-[7px] rounded-[6px] text-[14px] text-ink text-left disabled:text-ink-3">
                             <span x-text="o.t"></span>
                             <svg x-show="o.v === _val" class="w-4 h-4 text-tint shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                         </button>
                     </li>
                 </template>
-                <li x-show="_list().length === 0" class="px-3 py-2 text-[15px] text-ink-3">沒有符合的選項</li>
+                <li x-show="_list().length === 0" class="px-3 py-2 text-[14px] text-ink-3">沒有符合的選項</li>
             </ul>
         </div>
     </template>

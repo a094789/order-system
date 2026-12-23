@@ -1,5 +1,5 @@
 <x-app-layout title="編輯品項">
-    <x-ui.page title="編輯品項" :back="route('admin.restaurants.menu.index', $restaurant)" :back-label="$restaurant->name" width="narrow">
+    <x-ui.page :back="route('admin.restaurants.menu.index', $restaurant)" :back-label="$restaurant->name" width="narrow">
 <form method="POST" action="{{ route('admin.menu.update', $menu) }}" x-data="{ type: @js(old('type', $menu->type->value)) }" class="ui-card-pad space-y-5">
             @csrf @method('PUT')
             <div>
@@ -35,8 +35,8 @@
                     <input type="text" name="category" value="{{ old('category', $menu->category) }}" maxlength="20" class="ui-input">
                 </div>
             </div>
-            <div class="flex items-center justify-between gap-3 rounded-[12px] bg-canvas px-4 py-2.5">
-                <label for="is_active" class="text-[17px] text-ink">啟用</label>
+            <div class="flex items-center justify-between gap-3 rounded-[10px] bg-canvas px-4 py-2.5">
+                <label for="is_active" class="text-[15px] text-ink">啟用</label>
                 <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', $menu->is_active) ? 'checked' : '' }} class="ui-switch">
             </div>
             <div class="flex justify-end gap-2 pt-1">

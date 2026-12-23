@@ -4,12 +4,12 @@
 --}}
 @php($max = max(collect($rows)->max('value') ?: 0, 1))
 @if(collect($rows)->isEmpty())
-    <p class="text-[15px] text-ink-3 py-6 text-center">這段期間沒有資料</p>
+    <p class="text-[14px] text-ink-3 py-6 text-center">這段期間沒有資料</p>
 @else
     <ul class="space-y-2.5">
         @foreach($rows as $row)
             <li>
-                <div class="flex items-baseline justify-between gap-3 text-[15px]">
+                <div class="flex items-baseline justify-between gap-3 text-[14px]">
                     <span class="text-ink truncate">{{ $row['label'] }}</span>
                     <span class="shrink-0 num text-ink font-medium">
                         {{ $row['text'] }}

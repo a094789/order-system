@@ -11,35 +11,36 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    /* 系統字體：Apple 裝置為 SF + 蘋方，Windows 為 Segoe UI + 微軟正黑體，Android 為 Roboto + Noto Sans TC */
-    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+    /* 與短網址系統（cyut-shorturl）相同的字體 */
+    --font-sans: Inter, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
 
     /*
-     * 介面色彩（參考 Apple 人機介面指南的分組清單配色）
-     * canvas：頁面底色；cell：區塊底色；fill：輸入框、次要按鈕的灰色填色；hairline：分隔線
-     * ink-2 / ink-3：次要、第三層文字；tint：唯一的主色，只用在可以按的東西上
+     * 介面色彩：與短網址系統（cyut-shorturl 的 resources/css/ui.css）相同，藍 #004098、金 #bf944e，金色只做少量點綴
+     * canvas：頁面底色；side：側欄；cell：區塊底色；fill：滑過與次要填色；hairline：框線與分隔線；field：輸入框框線
+     * ink-2 / ink-3：次要、第三層文字；tint：主色文字與圖示；tint-fill：實心主按鈕
      * go / warn / stop：狀態色，一律搭配文字，不單獨用顏色表達
      */
-    --color-canvas: #f2f2f7;
+    --color-canvas: #f5f5f6;
+    --color-side: #fdfdfc;
     --color-cell: #ffffff;
-    --color-cell-2: #f2f2f7;
-    --color-fill: rgb(120 120 128 / 0.12);
-    --color-fill-strong: rgb(120 120 128 / 0.2);
-    --color-hairline: rgb(60 60 67 / 0.16);
-    --color-ink: #000000;
-    --color-ink-2: rgb(60 60 67 / 0.62);
-    --color-ink-3: rgb(60 60 67 / 0.36);
-    --color-tint: #007aff;
-    /* 實心主按鈕底色：系統藍 #007aff 配白字只有約 4:1，略加深到 4.5:1 以上 */
-    --color-tint-fill: #0071e3;
-    --color-tint-soft: rgb(0 122 255 / 0.1);
-    --color-stop-soft: rgb(255 59 48 / 0.1);
-    --color-go-switch: #34c759;
-    --color-go-soft: rgb(52 199 89 / 0.14);
-    --color-warn-soft: rgb(255 149 0 / 0.14);
-    --color-go: #248a3d;
-    --color-warn: #c93400;
-    --color-stop: #d70015;
+    --color-cell-2: #f4f4f5;
+    --color-fill: #f0f0f2;
+    --color-fill-strong: #e6e6e9;
+    --color-hairline: #e6e6e9;
+    --color-field: #d9d9de;
+    --color-ink: #18181b;
+    --color-ink-2: #6b6d76;
+    --color-ink-3: #8e9099;
+    --color-tint: #004098;
+    --color-tint-fill: #004098;
+    --color-tint-soft: #e8eef8;
+    --color-gold: #bf944e;
+    --color-go: #1f7347;
+    --color-go-soft: #e6f3eb;
+    --color-warn: #9a4a00;
+    --color-warn-soft: #fff3e2;
+    --color-stop: #c4262e;
+    --color-stop-soft: #fdecec;
 
     --color-zinc-50: #fafafa;
     --color-zinc-100: #f5f5f5;
@@ -61,25 +62,27 @@
 
 @layer theme {
     .dark {
-        --color-canvas: #000000;
-        --color-cell: #1c1c1e;
-        --color-cell-2: #2c2c2e;
-        --color-fill: rgb(118 118 128 / 0.24);
-        --color-fill-strong: rgb(118 118 128 / 0.36);
-        --color-hairline: rgb(84 84 88 / 0.65);
-        --color-ink: #ffffff;
-        --color-ink-2: rgb(235 235 245 / 0.6);
-        --color-ink-3: rgb(235 235 245 / 0.3);
-        --color-tint: #0a84ff;
-        --color-tint-fill: #0a74df;
-        --color-tint-soft: rgb(10 132 255 / 0.18);
-        --color-stop-soft: rgb(255 69 58 / 0.18);
-        --color-go-switch: #30d158;
-        --color-go-soft: rgb(48 209 88 / 0.18);
-        --color-warn-soft: rgb(255 159 10 / 0.18);
-        --color-go: #30d158;
-        --color-warn: #ff9f0a;
-        --color-stop: #ff453a;
+        --color-canvas: #0c0d0f;
+        --color-side: #121214;
+        --color-cell: #17181b;
+        --color-cell-2: #212327;
+        --color-fill: #212327;
+        --color-fill-strong: #2a2c31;
+        --color-hairline: #2a2c31;
+        --color-field: #3a3d44;
+        --color-ink: #f1f1f3;
+        --color-ink-2: #9c9fa9;
+        --color-ink-3: #7d808a;
+        --color-tint: #6aa5ff;
+        --color-tint-fill: #2b65c0;
+        --color-tint-soft: #1a2a45;
+        --color-gold: #cfa562;
+        --color-go: #6fcf97;
+        --color-go-soft: #16301f;
+        --color-warn: #ffb868;
+        --color-warn-soft: #38260f;
+        --color-stop: #ff7d82;
+        --color-stop-soft: #3b191b;
 
         --color-accent: var(--color-tint-fill);
         --color-accent-content: var(--color-tint);
@@ -94,7 +97,7 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--color-hairline, currentColor);
     }
 }
 
@@ -133,20 +136,7 @@ select:focus[data-flux-control] {
     color-scheme: dark;
 }
 
-/* 深色模式：以中性灰取代 Tailwind 帶藍色調的 gray（底色純黑、區塊 #1c1c1e，與新版配色一致） */
-.dark,
-.dark body { background-color: #000000; }
-.dark .dark\:bg-gray-900 { background-color: #000000; }
-.dark .dark\:bg-gray-800 { background-color: #1c1c1e; }
-.dark .dark\:bg-gray-700 { background-color: #2d2d2d; }
-.dark .dark\:bg-gray-600 { background-color: #404040; }
-.dark .dark\:hover\:bg-gray-700:hover,
-.dark .dark\:hover\:bg-gray-700\/50:hover,
-.dark .dark\:hover\:bg-gray-700\/80:hover { background-color: rgba(54, 54, 54, 0.7); }
-.dark .dark\:hover\:bg-gray-600:hover { background-color: #3d3d3d; }
-.dark .dark\:border-gray-700 { border-color: #3a3a3a; }
-.dark .dark\:border-gray-600 { border-color: #4e4e4e; }
-.dark .dark\:divide-gray-700 > * + * { border-color: #3a3a3a; }
+body { background-color: var(--color-canvas); font-size: 14px; line-height: 1.55; }
 
 [x-cloak] {
     display: none !important;
@@ -155,20 +145,13 @@ select:focus[data-flux-control] {
 /* 數字等寬，價格與時間對齊 */
 .num { font-variant-numeric: tabular-nums; }
 
-/* iOS 風格的下拉選單：灰色填色、無外框、右側小箭頭 */
+/* 較小的下拉選單按鈕（每頁筆數、甜度冰塊），搭配 <x-ui.select button="select-ios"> */
 .select-ios {
-    appearance: none;
-    border: 0;
-    border-radius: 10px;
-    background-color: var(--color-fill);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%238e8e93'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%238e8e93' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-position: right 0.5rem center;
-    background-repeat: no-repeat;
-    background-size: 1.1rem;
-    padding: 0.5rem 2rem 0.5rem 0.75rem;
-    color: var(--color-ink);
+    border: 1px solid var(--color-field); border-radius: 8px;
+    background-color: var(--color-cell); color: var(--color-ink);
+    padding: 0.4375rem 0.6875rem;
 }
-.select-ios:focus { outline: 2px solid var(--color-tint); outline-offset: 1px; box-shadow: none; }
+.select-ios:focus-visible { border-color: var(--color-tint); box-shadow: 0 0 0 1px var(--color-tint); outline: none; }
 
 /* 浮在內容上的列（底部合計列、回到頂端）：實色底，不用半透明模糊，避免後面的文字透出來干擾閱讀 */
 .glass {
@@ -179,115 +162,162 @@ select:focus[data-flux-control] {
 }
 
 /* ---------------------------------------------------------------
- * 共用介面元件（全站一致）
- * 區塊 ui-card：白底圓角 14px、不加陰影；列與列之間用 ui-row 的細線分隔
- * 按鈕：ui-btn-primary 實心藍（每個畫面最多一個）、ui-btn-gray 灰底藍字、ui-btn-danger 淡紅底紅字
+ * 共用介面元件（全站一致，外觀與短網址系統相同）
+ * 區塊 ui-card：白底、細框、圓角 12px；列與列之間用 ui-row 的細線分隔
+ * 按鈕：ui-btn-primary 實心藍（每個畫面最多一個）、ui-btn-gray 白底細框、ui-btn-danger 白底紅字
  * ------------------------------------------------------------- */
 @layer components {
-    .ui-card { background-color: var(--color-cell); border-radius: 14px; }
-    .ui-card-pad { background-color: var(--color-cell); border-radius: 14px; padding: 1rem; }
+    /* 版面：左側選單 + 頂列 + 內容 */
+    .ui-app { min-height: 100vh; }
+    .ui-main { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; }
+    .ui-head {
+        position: sticky; top: 0; z-index: 30; flex: none;
+        display: flex; align-items: center; gap: 12px; height: var(--head-h); padding: 0 1rem;
+        background-color: var(--color-cell); border-bottom: 1px solid var(--color-hairline);
+    }
+    .ui-head h1 { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ui-side { display: none; }
+
+    .ui-brand { display: flex; align-items: center; gap: 10px; padding: 6px 20px 22px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+    .ui-logo { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; background-color: var(--color-tint-fill); color: #fff; }
+    .ui-logo svg { width: 18px; height: 18px; }
+    .ui-nav { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 22px; color: var(--color-ink-2); font-weight: 500; white-space: nowrap; }
+    .ui-nav > svg { width: 17px; height: 17px; flex: none; }
+    .ui-nav:hover, .ui-nav.is-active { color: var(--color-ink); }
+    .ui-nav.is-active > svg { color: var(--color-tint); }
+    .ui-nav.is-active::before { content: ''; position: absolute; left: 0; top: 5px; bottom: 5px; width: 3px; background-color: var(--color-gold); }
+    .ui-group { margin-top: 18px; padding: 6px 22px; font-size: 12px; color: var(--color-ink-2); white-space: nowrap; }
+    .ui-me { position: relative; margin-top: auto; padding: 12px 10px 0; }
+    .ui-me-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 9px; border-radius: 8px; text-align: left; }
+    .ui-me-btn:hover { background-color: var(--color-fill); }
+    .ui-avatar { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background-color: var(--color-tint-soft); color: var(--color-tint); font-weight: 600; }
+    .ui-avatar.is-off { background-color: var(--color-fill); color: var(--color-ink-3); }
+
+    @media (min-width: 1024px) {
+        .ui-app { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+        .ui-head { padding: 0 24px; }
+        .ui-side {
+            position: sticky; top: 0; z-index: 35; height: 100vh;
+            display: flex; flex-direction: column; gap: 1px; padding: 14px 0; overflow: hidden auto;
+            background-color: var(--color-side); border-right: 1px solid var(--color-hairline);
+        }
+        /* 收合：只剩圖示，分組標題變成細線，滑過顯示名稱 */
+        .nav-collapsed .ui-app { grid-template-columns: 62px minmax(0, 1fr); }
+        .nav-collapsed .ui-side { overflow: visible; }
+        .nav-collapsed .ui-side .ui-text { display: none; }
+        .nav-collapsed .ui-brand { justify-content: center; padding: 6px 0 22px; }
+        .nav-collapsed .ui-group { height: 1px; margin: 14px; padding: 0; overflow: hidden; background-color: var(--color-hairline); color: transparent; }
+        .nav-collapsed .ui-nav { justify-content: center; padding: 9px 0; }
+        .nav-collapsed .ui-nav::after {
+            content: attr(data-label); position: absolute; left: 54px; top: 50%; z-index: 40; transform: translateY(-50%);
+            padding: 5px 9px; border-radius: 6px; background-color: var(--color-tint-fill); color: #fff; font-size: 12px; opacity: 0; pointer-events: none;
+        }
+        .nav-collapsed .ui-nav:hover::after, .nav-collapsed .ui-nav:focus-visible::after { opacity: 1; }
+        .nav-collapsed .ui-me-btn { justify-content: center; padding: 6px 0; }
+    }
+
+    /* 彈出選單 */
+    .ui-menu { position: absolute; z-index: 40; width: 200px; padding: 5px; background-color: var(--color-cell); border: 1px solid var(--color-hairline); border-radius: 10px; box-shadow: 0 12px 32px #0003; }
+    .ui-menu-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 9px; border-radius: 6px; text-align: left; color: var(--color-ink); }
+    .ui-menu-item:hover { background-color: var(--color-fill); }
+    .ui-menu-item > svg { width: 17px; height: 17px; flex: none; color: var(--color-ink-2); }
+    .ui-menu-item.is-danger, .ui-menu-item.is-danger > svg { color: var(--color-stop); }
+    .ui-menu hr { margin: 5px 0; border-color: var(--color-hairline); }
+    .ui-menu .ui-segmented { display: flex; margin: 4px; }
+    .ui-menu .ui-segmented > * { flex: 1; display: grid; place-items: center; padding: 5px 0; }
+
+    .ui-card { background-color: var(--color-cell); border: 1px solid var(--color-hairline); border-radius: 12px; box-shadow: var(--ui-shadow); }
+    .ui-card-pad { background-color: var(--color-cell); border: 1px solid var(--color-hairline); border-radius: 12px; box-shadow: var(--ui-shadow); padding: 1rem; }
     @media (min-width: 640px) { .ui-card-pad { padding: 1.25rem; } }
 
-    /* 分組清單的一列：內距 16px，上方細線從文字開頭開始（同 iOS） */
+    /* 清單的一列：上方細線 */
     .ui-row { position: relative; padding: 0.75rem 1rem; }
-    .ui-row + .ui-row::before,
-    .ui-row-sep::before {
-        content: ''; position: absolute; top: 0; right: 0; left: 1rem;
-        border-top: 0.5px solid var(--color-hairline);
-    }
-    a.ui-row, button.ui-row { display: block; width: 100%; text-align: left; transition: background-color .15s; }
-    a.ui-row:hover, button.ui-row:hover { background-color: var(--color-fill); }
-    .ui-card > .ui-row:first-child { border-top-left-radius: 14px; border-top-right-radius: 14px; }
-    .ui-card > .ui-row:last-child { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; }
+    .ui-row + .ui-row, .ui-row-sep { border-top: 1px solid var(--color-hairline); }
+    a.ui-row, button.ui-row { display: block; width: 100%; text-align: left; }
+    a.ui-row:hover, button.ui-row:hover { background-color: color-mix(in srgb, var(--color-fill) 55%, transparent); }
+    .ui-card > .ui-row:first-child { border-top-left-radius: 11px; border-top-right-radius: 11px; }
+    .ui-card > .ui-row:last-child { border-bottom-left-radius: 11px; border-bottom-right-radius: 11px; }
 
     /* 區塊上方的小標題、下方的說明 */
-    .ui-section { padding: 0 1rem; margin-bottom: 0.375rem; font-size: 13px; color: var(--color-ink-2); }
-    .ui-footnote { padding: 0 1rem; margin-top: 0.375rem; font-size: 13px; color: var(--color-ink-2); }
+    .ui-section { margin-bottom: 0.625rem; font-size: 15px; font-weight: 600; color: var(--color-ink); }
+    .ui-footnote { margin-top: 0.5rem; font-size: 13px; color: var(--color-ink-2); }
 
-    .ui-label { display: block; margin-bottom: 0.375rem; font-size: 13px; font-weight: 500; color: var(--color-ink-2); }
-    .ui-hint { margin-top: 0.375rem; font-size: 13px; color: var(--color-ink-2); }
-    .ui-error { margin-top: 0.375rem; font-size: 13px; color: var(--color-stop); }
+    .ui-label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 500; color: var(--color-ink); }
+    .ui-hint { margin-top: 5px; font-size: 12px; color: var(--color-ink-2); }
+    .ui-error { margin-top: 5px; font-size: 13px; color: var(--color-stop); }
 
-    /* 輸入框：灰色填色、無外框，聚焦時藍色外圈 */
+    /* 輸入框：細框，聚焦時藍框 */
     .ui-input {
-        display: block; width: 100%; min-width: 0;
-        border: 0; border-radius: 10px;
-        background-color: var(--color-fill);
-        color: var(--color-ink);
-        padding: 0.5625rem 0.75rem; font-size: 16px; line-height: 1.375;
+        display: block; width: 100%; min-width: 0; min-height: 36px;
+        border: 1px solid var(--color-field); border-radius: 8px;
+        background-color: var(--color-cell); color: var(--color-ink);
+        padding: 0.375rem 0.6875rem; font-size: 14px; line-height: 1.4;
     }
-    @media (min-width: 640px) { .ui-input { font-size: 15px; } }
-    .ui-input::placeholder { color: var(--color-ink-3); }
-    .ui-input:focus { outline: 2px solid var(--color-tint); outline-offset: 0; box-shadow: none; }
-    select.ui-input {
-        appearance: none; padding-right: 2rem;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%238e8e93' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-        background-position: right 0.5rem center; background-repeat: no-repeat; background-size: 1.1rem;
-    }
+    button.ui-input { display: flex; }
+    /* iOS 在字級小於 16px 的欄位會自動放大畫面 */
+    @media (max-width: 1023.98px) { input.ui-input, textarea.ui-input { font-size: 16px; } }
+    .ui-input::placeholder { color: var(--color-ink-2); opacity: .85; }
+    .ui-input:focus { border-color: var(--color-tint); box-shadow: 0 0 0 1px var(--color-tint); outline: none; }
     textarea.ui-input { resize: vertical; }
     input[type='file'].ui-file { font-size: 14px; color: var(--color-ink-2); }
     input[type='file'].ui-file::file-selector-button {
-        margin-right: 0.75rem; border: 0; border-radius: 9999px;
-        background-color: var(--color-fill); color: var(--color-tint);
+        margin-right: 0.75rem; border: 1px solid var(--color-hairline); border-radius: 8px;
+        background-color: var(--color-cell); color: var(--color-ink);
         padding: 0.375rem 0.875rem; font-weight: 500; cursor: pointer;
     }
 
-    /* 核取方塊與單選：使用系統控制項，顏色換成主色 */
-    .ui-check { width: 1.125rem; height: 1.125rem; border-radius: 5px; border-color: var(--color-ink-3); color: var(--color-tint); background-color: transparent; }
+    .ui-check { width: 1rem; height: 1rem; border-radius: 4px; border-color: var(--color-field); color: var(--color-tint-fill); background-color: var(--color-cell); }
+    .ui-check:checked { background-color: var(--color-tint-fill); }
     .ui-check:focus { box-shadow: none; outline: 2px solid var(--color-tint); outline-offset: 2px; }
     input[type='radio'].ui-check { border-radius: 9999px; }
 
-    /* iOS 開關（checkbox） */
+    /* 開關（checkbox） */
     .ui-switch {
         appearance: none; position: relative; flex-shrink: 0; cursor: pointer;
-        width: 51px; height: 31px; border: 0; border-radius: 9999px;
-        background-color: var(--color-fill-strong); background-image: none !important;
-        transition: background-color .25s;
+        width: 40px; height: 24px; border: 0; border-radius: 9999px;
+        background-color: var(--color-field); background-image: none !important;
+        transition: background-color .15s;
     }
     .ui-switch::after {
-        content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 9999px;
-        background: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / .15), 0 1px 1px rgb(0 0 0 / .16);
-        transition: transform .3s cubic-bezier(0.32, 0.72, 0, 1);
+        content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 9999px;
+        background: #fff; box-shadow: 0 1px 2px #0003; transition: transform .15s;
     }
-    .ui-switch:checked { background-color: var(--color-go-switch); }
-    .ui-switch:checked::after { transform: translateX(20px); }
+    .ui-switch:checked { background-color: var(--color-tint-fill); }
+    .ui-switch:checked::after { transform: translateX(16px); }
     .ui-switch:focus { box-shadow: none; outline: none; }
     .ui-switch:focus-visible { outline: 2px solid var(--color-tint); outline-offset: 2px; }
 
     /* 按鈕 */
     .ui-btn {
-        display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
-        height: 2.25rem; padding: 0 1rem; border-radius: 9999px;
-        font-size: 15px; font-weight: 600; white-space: nowrap;
-        transition: opacity .15s, background-color .15s;
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        height: 36px; padding: 0 14px; border: 1px solid var(--color-hairline); border-radius: 8px;
+        background-color: var(--color-cell); color: var(--color-ink); box-shadow: var(--ui-shadow);
+        font-size: 14px; font-weight: 500; white-space: nowrap;
     }
-    .ui-btn:disabled { opacity: .4; cursor: not-allowed; }
-    .ui-btn-lg { height: 3.125rem; border-radius: 14px; font-size: 17px; padding: 0 1.25rem; }
-    .ui-btn-sm { height: 1.875rem; padding: 0 0.75rem; font-size: 14px; }
-    .ui-btn-primary { background-color: var(--color-tint-fill); color: #fff; }
-    .ui-btn-primary:hover:not(:disabled) { opacity: .88; }
-    .ui-btn-gray { background-color: var(--color-fill); color: var(--color-tint); }
-    .ui-btn-gray:hover:not(:disabled) { background-color: var(--color-fill-strong); }
-    .ui-btn-danger { background-color: var(--color-stop-soft); color: var(--color-stop); }
-    .ui-btn-danger:hover:not(:disabled) { opacity: .8; }
-    .ui-btn-plain { color: var(--color-tint); font-weight: 400; padding: 0 0.25rem; height: auto; }
-    .ui-btn-plain:hover:not(:disabled) { opacity: .7; }
+    .ui-btn:hover:not(:disabled) { background-color: var(--color-fill); }
+    .ui-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .ui-btn-lg { height: 44px; font-size: 15px; padding: 0 1.25rem; }
+    .ui-btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
+    .ui-btn-primary { background-color: var(--color-tint-fill); border-color: var(--color-tint-fill); color: #fff; }
+    .ui-btn-primary:hover:not(:disabled) { background-color: var(--color-tint-fill); opacity: .86; }
+    .ui-btn-danger { color: var(--color-stop); }
+    .ui-btn-danger:hover:not(:disabled) { background-color: var(--color-stop-soft); }
+    .ui-btn-plain { height: auto; padding: 0 0.25rem; border-color: transparent; background: none; box-shadow: none; color: var(--color-tint); }
+    .ui-btn-plain:hover:not(:disabled) { background: none; text-decoration: underline; }
+    /* 可以按下／放開的按鈕（訂餐首頁的狀態篩選、加料） */
+    .ui-btn.is-on { border-color: var(--color-tint); background-color: var(--color-tint-soft); color: var(--color-tint); }
 
-    /* 只有圖示的按鈕（編輯、刪除等），點擊範圍 36px */
-    .ui-icon-btn {
-        display: inline-flex; align-items: center; justify-content: center;
-        width: 2.25rem; height: 2.25rem; border-radius: 9999px;
-        color: var(--color-tint); transition: background-color .15s;
-    }
-    .ui-icon-btn:hover { background-color: var(--color-fill); }
+    /* 只有圖示的按鈕（編輯、刪除等） */
+    .ui-icon-btn { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 7px; color: var(--color-ink-2); }
+    .ui-icon-btn:hover { background-color: var(--color-fill); color: var(--color-ink); }
     .ui-icon-btn.is-danger { color: var(--color-stop); }
-    .ui-icon-btn svg { width: 1.25rem; height: 1.25rem; }
+    .ui-icon-btn svg { width: 18px; height: 18px; }
+    @media (pointer: coarse) { .ui-icon-btn { width: 40px; height: 40px; } }
 
-    /* 狀態標籤：淡底色 + 同色文字 */
+    /* 狀態標籤 */
     .ui-badge {
         display: inline-flex; align-items: center; gap: 0.25rem;
-        padding: 0.0625rem 0.5rem; border-radius: 9999px;
-        font-size: 12px; font-weight: 600; line-height: 1.25rem; white-space: nowrap;
+        padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; line-height: 1.5; white-space: nowrap;
         background-color: var(--color-fill); color: var(--color-ink-2);
     }
     .ui-badge.is-go { background-color: var(--color-go-soft); color: var(--color-go); }
@@ -295,18 +325,33 @@ select:focus[data-flux-control] {
     .ui-badge.is-warn { background-color: var(--color-warn-soft); color: var(--color-warn); }
     .ui-badge.is-tint { background-color: var(--color-tint-soft); color: var(--color-tint); }
 
-    /* 表格（後台寬螢幕用）：表頭小字灰色、列與列細線分隔、不加斑馬紋 */
-    .ui-table { width: 100%; font-size: 15px; }
-    .ui-table th { padding: 0.625rem 1rem; font-size: 13px; font-weight: 500; color: var(--color-ink-2); text-align: left; white-space: nowrap; }
-    .ui-table td { padding: 0.75rem 1rem; border-top: 0.5px solid var(--color-hairline); vertical-align: middle; }
-    .ui-table tbody tr { transition: background-color .15s; }
-    .ui-table tbody tr:hover { background-color: color-mix(in srgb, var(--color-fill) 50%, transparent); }
+    /* 表格 */
+    .ui-table { width: 100%; font-size: 14px; }
+    .ui-table th { padding: 11px 16px; font-size: 12px; font-weight: 500; color: var(--color-ink-2); text-align: left; white-space: nowrap; }
+    .ui-table td { padding: 12px 16px; border-top: 1px solid var(--color-hairline); vertical-align: middle; }
+    .ui-table tbody tr:hover { background-color: color-mix(in srgb, var(--color-fill) 55%, transparent); }
 
-    /* 分段控制（iOS segmented control） */
-    .ui-segmented { display: inline-flex; padding: 2px; border-radius: 9px; background-color: var(--color-fill); }
-    .ui-segmented > * { padding: 0.25rem 0.875rem; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--color-ink); white-space: nowrap; }
-    .ui-segmented > .is-on { background-color: var(--color-cell); box-shadow: 0 1px 3px rgb(0 0 0 / .12), 0 0 0 .5px rgb(0 0 0 / .04); font-weight: 600; }
-    .dark .ui-segmented > .is-on { background-color: #636366; }
+    /* 分段切換 */
+    .ui-segmented { display: inline-flex; gap: 1px; padding: 3px; border-radius: 8px; background-color: var(--color-fill-strong); }
+    .ui-card .ui-segmented, .ui-card-pad .ui-segmented, .ui-menu .ui-segmented { background-color: var(--color-fill); }
+    .ui-segmented > * { padding: 4px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--color-ink-2); white-space: nowrap; }
+    .ui-segmented > :hover { color: var(--color-ink); }
+    .ui-segmented > .is-on { background-color: var(--color-cell); color: var(--color-ink); box-shadow: 0 1px 3px #0002; }
+
+    /* 右下角通知 */
+    .ui-toast {
+        position: fixed; right: 20px; bottom: calc(var(--tabbar-h) + 20px); z-index: 60;
+        display: flex; align-items: center; gap: 10px; max-width: min(380px, calc(100vw - 40px));
+        padding: 11px 16px; border: 1px solid #3a3d44; border-radius: 10px; background-color: #18181b; color: #fff; box-shadow: 0 8px 24px #0004;
+    }
+
+    /* 登入等獨立頁 */
+    .ui-guest-card { width: 100%; max-width: 400px; padding: 28px; border-top: 3px solid var(--color-gold); }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .ui-btn, .ui-icon-btn, .ui-nav, .ui-me-btn, .ui-row { transition: background-color .12s, color .12s, border-color .12s; }
+        .ui-app { transition: grid-template-columns .18s ease; }
+    }
 }
 
 /* 動畫遵循使用者「減少動態效果」設定 */
@@ -314,12 +359,11 @@ select:focus[data-flux-control] {
     *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-/* 主內容區不加 Flux 預設內距，由各頁面的容器自己決定（手機左右 16px） */
-[data-flux-main] { padding: 0; }
+:root { --head-h: 58px; --tabbar-h: 0px; --ui-shadow: 0 1px 2px #0000000d; }
+.dark { --ui-shadow: none; color-scheme: dark; }
 
 /* 手機底部分頁列：頁面底部預留空間，浮動的合計列也往上讓位 */
-:root { --tabbar-h: 0px; }
 @media (max-width: 1023.98px) {
     body.has-tabbar { --tabbar-h: calc(3.25rem + env(safe-area-inset-bottom)); }
-    body.has-tabbar [data-flux-main] { padding-bottom: calc(var(--tabbar-h) + 1.5rem); }
+    body.has-tabbar .ui-main { padding-bottom: calc(var(--tabbar-h) + 1.5rem); }
 }

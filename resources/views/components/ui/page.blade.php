@@ -1,42 +1,35 @@
 {{--
-    頁面外框：返回連結、大標題、副標題、右上角動作按鈕
-    $back：上一層網址；$backLabel：上一層名稱；$width：內容寬度（narrow／default／wide／full）
-    slot actions：標題右側的按鈕
+    頁面內容外框。標題由 <x-app-layout title> 顯示在頂列，這裡只放返回連結、補充說明與動作按鈕
+    $back：上一層網址；$backLabel：上一層名稱；$width：narrow 給單欄表單用；其餘頁面一律 1160px，與短網址系統相同
+    slot actions：右側的按鈕
 --}}
-@props(['title', 'subtitle' => null, 'back' => null, 'backLabel' => '返回', 'width' => 'default'])
+@props(['subtitle' => null, 'back' => null, 'backLabel' => '返回', 'width' => 'default'])
 
 @php
-    $max = [
-        'narrow' => 'max-w-2xl',
-        'default' => 'max-w-3xl',
-        'wide' => 'max-w-5xl',
-        'full' => 'max-w-7xl',
-    ][$width] ?? 'max-w-3xl';
+    $max = $width === 'narrow' ? 'max-w-2xl' : 'max-w-[1160px]';
+    // 後台各功能在左側選單都點得到，寬螢幕不需要「返回後台」；手機沒有側欄才顯示
+    $mobileOnly = $back === route('admin.dashboard');
 @endphp
 
-<div {{ $attributes->class([$max, 'mx-auto px-4 sm:px-6 py-4 sm:py-6']) }}>
-    @if($back)
-        <a href="{{ $back }}" class="inline-flex items-center gap-0.5 -ml-1 text-[17px] text-tint hover:opacity-70">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            {{ $backLabel }}
-        </a>
-    @endif
-
-    <header @class(['flex flex-wrap items-end justify-between gap-x-4 gap-y-3 mb-5', 'mt-3' => $back])>
-        <div class="min-w-0 px-1">
-            <h1 @class([
-                'font-bold tracking-tight text-ink leading-tight',
-                'text-[28px] sm:text-[34px]' => $back,
-                'text-[34px]' => ! $back,
-            ])>{{ $title }}</h1>
-            @if($subtitle)
-                <p class="mt-1 text-[15px] text-ink-2">{{ $subtitle }}</p>
-            @endif
+<div {{ $attributes->class([$max, 'mx-auto px-4 lg:px-6 py-4 lg:py-6']) }}>
+    @if($back || $subtitle || isset($actions))
+        <div @class(['flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mb-4', 'lg:hidden' => $mobileOnly && ! $subtitle && ! isset($actions)])>
+            <div class="min-w-0">
+                @if($back)
+                    <a href="{{ $back }}" @class(['inline-flex items-center gap-1 -ml-1 text-[13px] font-medium text-ink-2 hover:text-ink', 'lg:hidden' => $mobileOnly])>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        {{ $backLabel }}
+                    </a>
+                @endif
+                @if($subtitle)
+                    <p class="text-[14px] text-ink-2">{{ $subtitle }}</p>
+                @endif
+            </div>
+            @isset($actions)
+                <div class="flex items-center gap-2 shrink-0 ml-auto">{{ $actions }}</div>
+            @endisset
         </div>
-        @isset($actions)
-            <div class="flex items-center gap-2 shrink-0">{{ $actions }}</div>
-        @endisset
-    </header>
+    @endif
 
     {{ $slot }}
 </div>

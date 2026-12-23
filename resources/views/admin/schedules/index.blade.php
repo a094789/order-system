@@ -4,10 +4,10 @@
         $hasFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo) || ($status ?? '') !== '' || !empty($filterById);
         $sortLink = fn ($key) => request()->fullUrlWithQuery(['sort' => $key, 'dir' => ($sort === $key && $dir === 'asc') ? 'desc' : 'asc', 'page' => 1]);
     @endphp
-    <x-ui.page title="每日排程" :back="route('admin.dashboard')" back-label="後台" width="full">
+    <x-ui.page :back="route('admin.dashboard')" back-label="後台">
         <div class="grid lg:grid-cols-[22rem_1fr] gap-6 items-start">
             {{-- 新增排程 --}}
-            <section class="lg:sticky lg:top-6">
+            <section class="lg:sticky lg:top-[82px]">
                 <h2 class="ui-section">新增排程</h2>
                 <form method="POST" action="{{ route('admin.schedules.store') }}" class="ui-card-pad space-y-4" x-data="restaurantPicker()">
                     @csrf
@@ -21,20 +21,20 @@
                             </button>
                             <input type="hidden" name="restaurant_id" :value="selectedId">
                             <div x-show="open" x-cloak x-transition.opacity @click.outside="open = false" @keydown.escape="open = false"
-                                 class="absolute z-20 w-full mt-1.5 bg-cell rounded-[12px] ring-1 ring-hairline shadow-[0_10px_40px_rgb(0_0_0/0.18)] overflow-hidden">
+                                 class="absolute z-20 w-full mt-1.5 bg-cell rounded-[10px] ring-1 ring-hairline shadow-[0_12px_32px_rgb(0_0_0/0.2)] overflow-hidden">
                                 <div class="p-2 border-b border-hairline">
                                     <input type="search" x-ref="q" x-model="query" placeholder="搜尋餐廳" class="ui-input !py-1.5">
                                 </div>
                                 <ul class="max-h-60 overflow-y-auto py-1">
                                     <template x-for="r in filtered()" :key="r.id">
                                         <li>
-                                            <button type="button" @click="select(r)" class="w-full flex items-center justify-between px-3 py-2 text-[15px] text-ink text-left hover:bg-fill">
+                                            <button type="button" @click="select(r)" class="w-full flex items-center justify-between px-3 py-2 text-[14px] text-ink text-left hover:bg-fill">
                                                 <span x-text="r.name"></span>
                                                 <svg x-show="r.id === selectedId" class="w-4 h-4 text-tint" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                                             </button>
                                         </li>
                                     </template>
-                                    <li x-show="filtered().length === 0" class="px-3 py-2 text-[15px] text-ink-3">沒有符合的餐廳</li>
+                                    <li x-show="filtered().length === 0" class="px-3 py-2 text-[14px] text-ink-3">沒有符合的餐廳</li>
                                 </ul>
                             </div>
                         </div>
@@ -120,13 +120,13 @@
                             @endphp
                             <div class="ui-row flex items-center gap-3 !pr-2">
                                 <a href="{{ route('admin.schedules.show', $schedule) }}" class="flex-1 min-w-0 flex items-center gap-3 group">
-                                    <span @class(['w-12 shrink-0 text-center rounded-[10px] py-1', 'bg-fill' => $passed, 'bg-tint-soft' => ! $passed])>
+                                    <span @class(['w-12 shrink-0 text-center rounded-[8px] py-1', 'bg-fill' => $passed, 'bg-tint-soft' => ! $passed])>
                                         <span @class(['block text-[11px] font-semibold', 'text-ink-2' => $passed, 'text-tint' => ! $passed])>{{ $schedule->date->month }}月・{{ $weekDays[$schedule->date->dayOfWeek] }}</span>
-                                        <span @class(['block text-[20px] leading-tight font-semibold num', 'text-ink-2' => $passed, 'text-ink' => ! $passed])>{{ $schedule->date->day }}</span>
+                                        <span @class(['block text-[16px] leading-tight font-semibold num', 'text-ink-2' => $passed, 'text-ink' => ! $passed])>{{ $schedule->date->day }}</span>
                                     </span>
                                     <span class="min-w-0">
                                         <span class="flex items-center gap-2 min-w-0">
-                                            <span @class(['text-[17px] truncate group-hover:text-tint', 'text-ink' => ! $passed, 'text-ink-2' => $passed])>{{ $schedule->restaurant->name }}</span>
+                                            <span @class(['text-[15px] truncate group-hover:text-tint', 'text-ink' => ! $passed, 'text-ink-2' => $passed])>{{ $schedule->restaurant->name }}</span>
                                             @if(! $passed && ! $schedule->isRestaurantAvailable())<span class="ui-badge is-stop shrink-0">餐廳已停用</span>@endif
                                         </span>
                                         <span class="block text-[13px] text-ink-2 num truncate">{{ $schedule->orderStartDisplay() }} – {{ $schedule->orderDeadlineDisplay() }}<span class="text-ink-3">・#{{ $schedule->id }}</span></span>
@@ -159,10 +159,10 @@
 <div x-data="{ show: true }" x-show="show" role="alertdialog" aria-modal="true" aria-labelledby="closed-title"
      class="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-6"
      style="display:none">
-    {{-- iOS 警告框樣式：置中標題、說明、兩個按鈕 --}}
-    <div class="bg-cell rounded-[14px] shadow-2xl max-w-[18rem] w-full text-center overflow-hidden">
+    {{-- 對話框：標題、說明、兩個按鈕 --}}
+    <div class="bg-cell rounded-[12px] shadow-2xl max-w-[18rem] w-full text-center overflow-hidden">
         <div class="px-5 pt-5 pb-4">
-            <h3 id="closed-title" class="text-[17px] font-semibold text-ink">店家公休提醒</h3>
+            <h3 id="closed-title" class="text-[15px] font-semibold text-ink">店家公休提醒</h3>
             <p class="text-[13px] text-ink mt-1">
                 {{ $warn['restaurant_name'] }} 在 {{ $warn['date'] }}（{{ $warn['day_name'] }}）公休。<br>
                 仍要安排這天的訂餐嗎？

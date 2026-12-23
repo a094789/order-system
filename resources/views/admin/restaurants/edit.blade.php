@@ -1,5 +1,5 @@
 <x-app-layout title="編輯餐廳">
-    <x-ui.page title="編輯餐廳" :subtitle="$restaurant->name" :back="route('admin.restaurants.index')" :back-label="'餐廳管理'" width="narrow">
+    <x-ui.page :subtitle="$restaurant->name" :back="route('admin.restaurants.index')" :back-label="'餐廳管理'" width="narrow">
 {{-- 主表單：基本資料 + 封面圖片 --}}
         <form method="POST" action="{{ route('admin.restaurants.update', $restaurant) }}" enctype="multipart/form-data" class="ui-card-pad space-y-5 mb-4">
             @csrf @method('PUT')
@@ -42,7 +42,7 @@
                 <label class="ui-label">公休日</label>
                 <div class="flex gap-2 flex-wrap">
                     @foreach(['日','一','二','三','四','五','六'] as $i => $day)
-                        <label class="inline-flex items-center h-8 px-3 rounded-full text-[14px] cursor-pointer select-none bg-fill text-ink has-checked:bg-stop-soft has-checked:text-stop has-focus-visible:outline-2 has-focus-visible:outline-tint">
+                        <label class="inline-flex items-center h-8 px-3 rounded-[8px] text-[14px] cursor-pointer select-none bg-fill text-ink has-checked:bg-stop-soft has-checked:text-stop has-focus-visible:outline-2 has-focus-visible:outline-tint">
                             <input type="checkbox" name="closed_days[]" value="{{ $i }}"
                                    {{ in_array($i, old('closed_days', $restaurant->closed_days ?? [])) ? 'checked' : '' }} class="sr-only">
                             週{{ $day }}
@@ -51,8 +51,8 @@
                 </div>
                 <p class="ui-hint">排程至公休日時將提示確認</p>
             </div>
-            <div class="flex items-center justify-between gap-3 rounded-[12px] bg-canvas px-4 py-2.5">
-                <label for="is_active" class="text-[17px] text-ink">啟用</label>
+            <div class="flex items-center justify-between gap-3 rounded-[10px] bg-canvas px-4 py-2.5">
+                <label for="is_active" class="text-[15px] text-ink">啟用</label>
                 <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', $restaurant->is_active) ? 'checked' : '' }} class="ui-switch">
             </div>
             <div class="flex justify-end gap-2 pt-1">

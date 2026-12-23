@@ -5,9 +5,9 @@
         ['ice', '冰塊', config('ordering.ice_levels'), $menu?->ice_options, \App\Models\MenuItem::FIXED_ICE],
     ];
 @endphp
-<div x-show="type === 'drink'" x-cloak class="rounded-[12px] bg-canvas p-4 space-y-5">
+<div x-show="type === 'drink'" x-cloak class="rounded-[10px] bg-canvas p-4 space-y-5">
     <div>
-        <p class="text-[15px] font-semibold text-ink">飲料選項限制</p>
+        <p class="text-[14px] font-semibold text-ink">飲料選項限制</p>
         <p class="text-[13px] text-ink-2">例如：僅限冰飲、最低微糖、固定糖冰</p>
     </div>
     @foreach($groups as [$field, $label, $levels, $current, $fixedLabel])
@@ -29,7 +29,7 @@
             <p x-show="mode === 'fixed'" x-cloak class="ui-hint">點餐者不能選，訂單記為「{{ $fixedLabel }}」。</p>
             <div x-show="mode === 'custom'" x-cloak class="mt-2 flex flex-wrap gap-2">
                 @foreach($levels as $level)
-                    <label class="inline-flex items-center h-8 px-3 rounded-full text-[14px] cursor-pointer bg-cell text-ink ring-1 ring-hairline has-checked:bg-tint-soft has-checked:text-tint has-checked:ring-tint has-focus-visible:outline-2 has-focus-visible:outline-tint">
+                    <label class="inline-flex items-center h-8 px-3 rounded-[8px] text-[14px] cursor-pointer bg-cell text-ink ring-1 ring-hairline has-checked:bg-tint-soft has-checked:text-tint has-checked:ring-tint has-focus-visible:outline-2 has-focus-visible:outline-tint">
                         <input type="checkbox" name="{{ $field }}_options[]" value="{{ $level }}" @checked(in_array($level, $checked, true)) class="sr-only"> {{ $level }}
                     </label>
                 @endforeach

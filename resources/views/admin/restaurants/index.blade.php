@@ -1,6 +1,6 @@
 <x-app-layout title="餐廳管理">
     @php $hasFilters = !empty($search) || ($status ?? '') !== ''; @endphp
-    <x-ui.page title="餐廳管理" :back="route('admin.dashboard')" back-label="後台">
+    <x-ui.page :back="route('admin.dashboard')" back-label="後台">
         <x-slot:actions>
             <a href="{{ route('admin.restaurants.create') }}" class="ui-btn ui-btn-primary">新增餐廳</a>
         </x-slot:actions>
@@ -34,15 +34,15 @@
                     <div class="ui-row flex items-center gap-3">
                         @if($restaurant->image_path)
                             <button type="button" class="shrink-0" onclick="openLightbox('{{ Storage::url($restaurant->image_path) }}', '{{ addslashes($restaurant->name) }}')" aria-label="放大 {{ $restaurant->name }} 的圖片">
-                                <img src="{{ Storage::url($restaurant->image_path) }}" alt="" class="size-11 rounded-[10px] object-cover">
+                                <img src="{{ Storage::url($restaurant->image_path) }}" alt="" class="size-11 rounded-[8px] object-cover">
                             </button>
                         @else
-                            <span class="size-11 shrink-0 rounded-[10px] bg-fill flex items-center justify-center text-[17px] font-semibold text-ink-2">{{ mb_substr($restaurant->name, 0, 1) }}</span>
+                            <span class="size-11 shrink-0 rounded-[8px] bg-fill flex items-center justify-center text-[15px] font-semibold text-ink-2">{{ mb_substr($restaurant->name, 0, 1) }}</span>
                         @endif
 
                         <a href="{{ route('admin.restaurants.menu.index', $restaurant) }}" class="flex-1 min-w-0 group">
                             <span class="flex items-center gap-2">
-                                <span class="text-[17px] text-ink truncate group-hover:text-tint">{{ $restaurant->name }}</span>
+                                <span class="text-[15px] text-ink truncate group-hover:text-tint">{{ $restaurant->name }}</span>
                                 @unless($restaurant->is_active)
                                     <span class="ui-badge">停用</span>
                                 @endunless

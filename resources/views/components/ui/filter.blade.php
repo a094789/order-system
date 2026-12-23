@@ -9,16 +9,15 @@
 @endphp
 
 <div x-data="{ open: {{ $active ? 'true' : 'false' }} }" {{ $attributes->class(['mb-4']) }}>
-    <div class="flex items-center gap-3 px-1">
+    <div class="flex items-center gap-3">
         <button type="button" @click="open = !open" :aria-expanded="open.toString()"
-                @class(['inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[15px] font-medium transition-colors',
-                        'bg-tint-soft text-tint' => $active, 'bg-fill text-ink' => ! $active])>
+                @class(['ui-btn', 'is-on' => $active])>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M7 12h10M10 18h4"/></svg>
             篩選
             <svg class="w-3.5 h-3.5 transition-transform" :class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
         </button>
         @if($active)
-            <a href="{{ $reset }}" class="text-[15px] text-tint hover:opacity-70">清除</a>
+            <a href="{{ $reset }}" class="text-[14px] text-tint font-medium hover:underline">清除</a>
         @endif
         @isset($trailing)
             <div class="ml-auto">{{ $trailing }}</div>

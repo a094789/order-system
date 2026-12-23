@@ -3,7 +3,7 @@
         $hasFilters = !empty($restaurantId) || !empty($dateFrom) || !empty($dateTo);
         $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
     @endphp
-    <x-ui.page title="我的訂單">
+    <x-ui.page>
         <x-ui.filter :reset="route('orders.index')" :active="$hasFilters">
             <div>
                 <label for="f-restaurant" class="ui-label">餐廳</label>
@@ -48,12 +48,12 @@
                         <div class="ui-row">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
-                                    <h2 @class(['text-[17px] font-semibold truncate', 'text-ink' => ! $cancelled, 'text-ink-2' => $cancelled])>{{ $schedule->restaurant->name }}</h2>
+                                    <h2 @class(['text-[15px] font-semibold truncate', 'text-ink' => ! $cancelled, 'text-ink-2' => $cancelled])>{{ $schedule->restaurant->name }}</h2>
                                     <p class="text-[13px] text-ink-2 num">
                                         {{ $schedule->date->format('n月j日') }}（{{ $weekDays[$schedule->date->dayOfWeek] }}）
                                     </p>
                                 </div>
-                                <p @class(['text-[17px] font-semibold num shrink-0', 'text-ink' => ! $cancelled, 'text-ink-3 line-through' => $cancelled])>${{ number_format($order->total_amount, 0) }}</p>
+                                <p @class(['text-[15px] font-semibold num shrink-0', 'text-ink' => ! $cancelled, 'text-ink-3 line-through' => $cancelled])>${{ number_format($order->total_amount, 0) }}</p>
                             </div>
                             @if($order->proxy_admin_id || $cancelled || $canEdit)
                                 <div class="flex flex-wrap gap-1.5 mt-2">
@@ -69,7 +69,7 @@
                             @endif
                         </div>
 
-                        <ul class="ui-row text-[15px] space-y-1">
+                        <ul class="ui-row text-[14px] space-y-1">
                             @foreach($order->items as $item)
                                 <li class="flex justify-between gap-3">
                                     <span @class(['min-w-0', 'text-ink' => ! $cancelled, 'text-ink-2' => $cancelled])><span class="num text-ink-2">{{ $item->quantity }}×</span> {{ $item->fullName() }}</span>

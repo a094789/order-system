@@ -1,5 +1,5 @@
 <x-app-layout :title="'編輯用戶：' . $user->name">
-    <x-ui.page title="編輯用戶" :subtitle="$user->name" :back="route('admin.users.index')" back-label="用戶管理" width="narrow">
+    <x-ui.page :back="route('admin.users.index')" back-label="用戶管理" width="narrow">
         <form method="POST" action="{{ route('admin.users.update', $user) }}" class="space-y-6">
             @csrf
             @method('PATCH')

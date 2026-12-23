@@ -1,7 +1,7 @@
 <x-app-layout title="數據統計">
     @php
         $section = 'ui-card-pad';
-        $h2 = 'text-[17px] font-semibold text-ink';
+        $h2 = 'text-[15px] font-semibold text-ink';
         $hint = 'text-[13px] text-ink-2';
         $money = fn ($v) => '$'.number_format($v, 0);
         $tiles = [
@@ -13,7 +13,7 @@
         $dailyData = $daily->map(fn ($d) => ['label' => $d['label'], 'orders' => $d['orders'], 'revenue' => $d['revenue']])->values();
     @endphp
 
-    <x-ui.page title="數據統計" :back="route('admin.dashboard')" back-label="後台" width="full"
+    <x-ui.page :back="route('admin.dashboard')" back-label="後台"
                :subtitle="\Illuminate\Support\Carbon::parse($filters['from'])->format('Y/n/j') . ' – ' . \Illuminate\Support\Carbon::parse($filters['to'])->format('Y/n/j') . '・依用餐日計算，不含已取消的訂單'">
       <div class="space-y-6">
 
@@ -59,7 +59,7 @@
                 @php($change = $summary['change'][$tile['key']])
                 <div class="{{ $section }}">
                     <p class="text-[13px] font-medium text-ink-2">{{ $tile['label'] }}</p>
-                    <p class="text-[28px] leading-tight font-bold tracking-tight text-ink mt-0.5 num">{{ ($tile['fmt'])($summary['now'][$tile['key']]) }}</p>
+                    <p class="text-[24px] leading-tight font-semibold tracking-tight text-ink mt-0.5 num">{{ ($tile['fmt'])($summary['now'][$tile['key']]) }}</p>
                     <p class="text-[13px] mt-1 {{ $change === null ? 'text-ink-3' : ($change >= 0 ? 'text-go' : 'text-stop') }}"
                        title="與前一段期間 {{ $summary['previousLabel'] }} 比較">
                         @if($change === null)
@@ -73,7 +73,7 @@
             @endforeach
         </div>
         @if($summary['cancelled'])
-            <p class="{{ $hint }} -mt-3 px-1">另有 {{ $summary['cancelled'] }} 筆已取消（已退款）的訂單未列入統計。</p>
+            <p class="{{ $hint }} -mt-3 ">另有 {{ $summary['cancelled'] }} 筆已取消（已退款）的訂單未列入統計。</p>
         @endif
 
         {{-- 每日趨勢：一次只看一個指標，避免雙 Y 軸 --}}
@@ -105,7 +105,7 @@
                     <span x-text="data[data.length - 1]?.label"></span>
                 </div>
                 <div x-show="hover !== null" x-cloak :style="hover !== null && { left: Math.min(90, Math.max(10, (hover + 0.5) / data.length * 100)) + '%' }"
-                     class="absolute -top-2 -translate-x-1/2 bg-cell ring-1 ring-hairline text-ink text-[13px] rounded-[10px] px-3 py-2 shadow-[0_8px_30px_rgb(0_0_0/0.15)] pointer-events-none whitespace-nowrap num">
+                     class="absolute -top-2 -translate-x-1/2 bg-cell ring-1 ring-hairline text-ink text-[13px] rounded-[8px] px-3 py-2 shadow-[0_8px_30px_rgb(0_0_0/0.15)] pointer-events-none whitespace-nowrap num">
                     <template x-if="hover !== null">
                         <div>
                             <div class="font-medium" x-text="data[hover].label"></div>
@@ -209,7 +209,7 @@
                         </div>
                     @endforeach
                 </dl>
-                <div class="mt-4 rounded-[12px] bg-canvas p-4">
+                <div class="mt-4 rounded-[10px] bg-canvas p-4">
                     <p class="text-sm text-ink-2">目前所有用戶錢包餘額合計</p>
                     <p class="text-2xl font-bold text-ink tabular-nums mt-1">{{ $money($wallet['balance']) }}</p>
                     <p class="{{ $hint }} mt-1">代表目前替大家保管、尚未用掉的金額</p>

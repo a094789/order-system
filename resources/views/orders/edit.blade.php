@@ -1,19 +1,18 @@
 <x-app-layout title="修改訂單">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
-        <a href="{{ route('orders.index') }}" class="inline-flex items-center gap-0.5 -ml-1 text-[17px] text-tint hover:opacity-80">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    <div class="max-w-[1160px] mx-auto px-4 lg:px-6 py-4 lg:py-6">
+        <a href="{{ route('orders.index') }}" class="inline-flex items-center gap-1 -ml-1 text-[13px] font-medium text-ink-2 hover:text-ink">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             我的訂單
         </a>
 
-        <header class="mt-3 mb-5">
-            <h1 class="text-[28px] sm:text-[34px] leading-tight font-bold tracking-tight text-ink">修改訂單</h1>
-            <p class="mt-1 text-[15px] text-ink-2 num">{{ $schedule->restaurant->name }}・{{ $schedule->date->format('n/j') }}・{{ $schedule->orderDeadlineDisplay() }} 截止</p>
+        <header class="mt-3 mb-4">
+            <p class="mt-1 text-[14px] text-ink-2 num">{{ $schedule->restaurant->name }}・{{ $schedule->date->format('n/j') }}・{{ $schedule->orderDeadlineDisplay() }} 截止</p>
         </header>
 
         @if($notices)
             <section class="ui-card ui-card-pad mb-5 border-s-4 border-warn" role="note">
-                <h2 class="text-[15px] font-semibold text-ink">菜單有變動</h2>
-                <ul class="mt-1.5 space-y-1 text-[15px] text-ink-2 list-disc ps-5">
+                <h2 class="text-[14px] font-semibold text-ink">菜單有變動</h2>
+                <ul class="mt-1.5 space-y-1 text-[14px] text-ink-2 list-disc ps-5">
                     @foreach($notices as $notice)<li>{{ $notice }}</li>@endforeach
                 </ul>
             </section>

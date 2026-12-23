@@ -5,7 +5,7 @@
         // 同時賣餐點和飲料的店才標「飲料」，純飲料店不必每項都標
         $mixed = $menuItems->contains(fn ($i) => $i->isDrink()) && $menuItems->contains(fn ($i) => ! $i->isDrink() && ! $i->isTopping());
     @endphp
-    <x-ui.page :title="$restaurant->name" subtitle="菜單品項" :back="route('admin.restaurants.index')" back-label="餐廳管理">
+    <x-ui.page :back="route('admin.restaurants.index')" back-label="餐廳管理">
         <x-slot:actions>
             <a href="{{ route('admin.restaurants.edit', $restaurant) }}" class="ui-btn ui-btn-gray">編輯餐廳</a>
             <a href="{{ route('admin.restaurants.menu.create', $restaurant) }}" class="ui-btn ui-btn-primary">新增品項</a>
@@ -35,7 +35,7 @@
                                     @endif
                                     <div class="flex-1 min-w-0">
                                         <p class="flex items-center gap-2">
-                                            <span @class(['text-[17px] truncate', 'text-ink' => $item->is_active, 'text-ink-3' => ! $item->is_active])>{{ $item->name }}</span>
+                                            <span @class(['text-[15px] truncate', 'text-ink' => $item->is_active, 'text-ink-3' => ! $item->is_active])>{{ $item->name }}</span>
                                             @if($mixed && $item->isDrink() && $group !== $item->type->label())
                                                 <span class="ui-badge is-tint">飲料</span>
                                             @elseif($item->isTopping() && $group !== $item->type->label())
@@ -49,7 +49,7 @@
                                             <p class="text-[13px] text-ink-2 truncate">{{ $item->description }}</p>
                                         @endif
                                     </div>
-                                    <p class="text-[17px] text-ink num shrink-0">${{ number_format($item->price, 0) }}</p>
+                                    <p class="text-[15px] text-ink num shrink-0">${{ number_format($item->price, 0) }}</p>
                                     <div class="flex items-center shrink-0 -mr-2">
                                         <a href="{{ route('admin.menu.edit', $item) }}" class="ui-icon-btn" title="編輯" aria-label="編輯 {{ $item->name }}">
                                             <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>

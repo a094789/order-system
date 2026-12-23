@@ -4,7 +4,7 @@
         $actions = ['create' => ['新增', 'is-go'], 'update' => ['修改', 'is-tint'], 'delete' => ['刪除', 'is-stop']];
         $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
     @endphp
-    <x-ui.page title="操作紀錄" :back="route('admin.dashboard')" back-label="後台" width="wide">
+    <x-ui.page :back="route('admin.dashboard')" back-label="後台">
         <x-ui.filter :reset="route('admin.activity-logs.index')" :active="$hasFilters" :cols="4">
             <div>
                 <label for="f-search" class="ui-label">關鍵字</label>
@@ -47,7 +47,7 @@
                         <div class="ui-row flex items-start gap-3">
                             <span class="ui-badge {{ $tone }} mt-0.5">{{ $label }}</span>
                             <div class="flex-1 min-w-0">
-                                <p class="text-[15px] text-ink break-words">{{ $log->description }}</p>
+                                <p class="text-[14px] text-ink break-words">{{ $log->description }}</p>
                                 <p class="mt-0.5 text-[13px] text-ink-2 truncate">
                                     {{ $log->user_name ?? '（已刪除）' }}@if($log->user_email)<span class="text-ink-3">・{{ $log->user_email }}</span>@endif
                                 </p>

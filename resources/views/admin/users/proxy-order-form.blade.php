@@ -1,6 +1,6 @@
 <x-app-layout :title="'代訂：' . $user->name">
-    <x-ui.page :title="$schedule->restaurant->name" :back="route('admin.users.proxy-order', $user)" back-label="選擇餐廳" width="wide">
-        <p class="-mt-3 mb-5 px-1 text-[15px] text-ink-2">
+    <x-ui.page :subtitle="$schedule->restaurant->name" :back="route('admin.users.proxy-order', $user)" back-label="選擇餐廳">
+        <p class="-mt-3 mb-5 text-[14px] text-ink-2">
             幫 <span class="text-ink font-semibold">{{ $user->name }}</span> 代訂・{{ $schedule->date->format('n/j') }}・{{ $schedule->orderDeadlineDisplay() }} 截止
         </p>
 

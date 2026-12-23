@@ -1,37 +1,29 @@
 <x-app-layout title="訂餐">
-    @php($weekDays = ['日', '一', '二', '三', '四', '五', '六'])
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6">
-        <header class="px-1 mb-4">
-            <p class="text-[13px] font-medium text-ink-2 num">{{ today()->month }}月{{ today()->day }}日 星期{{ $weekDays[today()->dayOfWeek] }}</p>
-            <h1 class="text-[34px] leading-tight font-bold tracking-tight text-ink">訂餐</h1>
-        </header>
-
+    <div class="max-w-[1160px] mx-auto px-4 lg:px-6 py-4 lg:py-6">
         <div x-data="{ ...menuFilter(), hasMore: {{ $hasMore ? 'true' : 'false' }}, lastDate: '{{ $lastDate }}' }">
             {{-- 篩選：狀態可複選；日期範圍收在按鈕裡 --}}
             <div class="mb-5 space-y-3">
                 <div class="flex flex-wrap items-center gap-2" role="group" aria-label="篩選排程">
                     @foreach(['orderable' => '訂餐中', 'preview' => '預告', 'passed' => '已截止'] as $key => $label)
                         <button type="button" @click="toggleStatus('{{ $key }}')" :aria-pressed="filters.{{ $key }}.toString()"
-                                :class="filters.{{ $key }} ? 'bg-ink text-cell' : 'bg-fill text-ink'"
-                                class="h-8 px-3.5 rounded-full text-[15px] font-medium transition-colors">{{ $label }}</button>
+                                :class="filters.{{ $key }} && 'is-on'" class="ui-btn ui-btn-sm">{{ $label }}</button>
                     @endforeach
                     <button type="button" @click="dateOpen = !dateOpen" :aria-expanded="dateOpen.toString()"
-                            :class="(dateFrom || dateTo) ? 'text-tint' : 'text-ink-2'"
-                            class="ml-auto h-8 px-2 inline-flex items-center gap-1 text-[15px] font-medium">
+                            :class="(dateFrom || dateTo) && 'is-on'" class="ui-btn ui-btn-sm ml-auto">
                         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         <span x-text="(dateFrom || dateTo) ? ((dateFrom || '…').slice(5).replace('-', '/') + '–' + (dateTo || '…').slice(5).replace('-', '/')) : '日期'"></span>
                     </button>
                 </div>
-                <div x-show="dateOpen" x-cloak x-transition.opacity class="bg-cell rounded-[14px] px-4 py-3 grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto_1fr_auto] items-center gap-x-3 gap-y-2 text-[15px]">
+                <div x-show="dateOpen" x-cloak x-transition.opacity class="bg-cell rounded-[12px] px-4 py-3 grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto_1fr_auto] items-center gap-x-3 gap-y-2 text-[14px]">
                     <label for="date-from" class="text-ink-2">從</label>
-                    <input id="date-from" type="date" x-model="dateFrom" class="min-w-0 w-full border-0 rounded-[10px] bg-fill text-ink px-3 py-1.5 text-[15px] focus:ring-2 focus:ring-tint">
+                    <input id="date-from" type="date" x-model="dateFrom" class="ui-input">
                     <label for="date-to" class="text-ink-2">到</label>
-                    <input id="date-to" type="date" x-model="dateTo" class="min-w-0 w-full border-0 rounded-[10px] bg-fill text-ink px-3 py-1.5 text-[15px] focus:ring-2 focus:ring-tint">
+                    <input id="date-to" type="date" x-model="dateTo" class="ui-input">
                     <button type="button" x-show="dateFrom || dateTo" @click="dateFrom = ''; dateTo = ''" class="col-span-2 sm:col-span-1 justify-self-end text-tint">清除</button>
                 </div>
             </div>
 
-            <div x-show="!anyVisible() && !past.loading" x-cloak class="text-ink-2 text-center text-[15px] py-16">
+            <div x-show="!anyVisible() && !past.loading" x-cloak class="text-ink-2 text-center text-[14px] py-16">
                 <template x-if="!filters.passed && {{ $schedules->isEmpty() ? 'true' : 'false' }}">
                     <p>目前沒有訂餐中或預告的排程。<button type="button" @click="toggleStatus('passed')" class="block mx-auto mt-2 text-tint font-medium">查看已截止的排程</button></p>
                 </template>
@@ -48,9 +40,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
                     <button type="button" x-show="past.loaded && past.hasMore && !past.loading" @click="loadPast()"
-                            class="text-[15px] text-tint font-medium">載入更早的排程</button>
+                            class="text-[14px] text-tint font-medium">載入更早的排程</button>
                 </div>
-                <p x-show="past.error" class="text-[15px] text-stop text-center">已截止的排程載入失敗，請重新整理再試一次。</p>
+                <p x-show="past.error" class="text-[14px] text-stop text-center">已截止的排程載入失敗，請重新整理再試一次。</p>
                 <div x-show="past.loaded && {{ $schedules->isEmpty() ? 'false' : 'true' }}" class="h-4"></div>
             </div>
 
