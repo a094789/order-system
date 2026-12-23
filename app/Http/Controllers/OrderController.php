@@ -6,7 +6,6 @@ use App\Models\DailySchedule;
 use App\Models\Order;
 use App\Exceptions\InsufficientBalanceException;
 use App\Support\OrderLineBuilder;
-use App\Support\Wallet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -80,14 +79,14 @@ class OrderController extends Controller
                     $order->items()->create($line);
                 }
 
-                Wallet::adjust($user->id, bcmul($total, '-1', 2), 'deduction',
+                $schedule->adjustWallet($user->id, bcmul($total, '-1', 2), 'deduction',
                     '訂餐扣款：'.$schedule->restaurant->name.'（'.$schedule->date->format('m/d').'）', $user->id);
             });
         } catch (InsufficientBalanceException) {
             return back()->withErrors(['message' => '錢包餘額不足，請聯絡管理員儲值。']);
         }
 
-        return redirect()->route('orders.index')->with('success', '訂餐成功！');
+        return redirect()->route('orders.index')->with('success', $schedule->pay_separately ? '訂餐成功！這筆不會從錢包扣款，請另外付款。' : '訂餐成功！');
     }
 
     public function edit(Order $order)
@@ -166,7 +165,7 @@ class OrderController extends Controller
                 $order->note = $request->note;
                 $order->save();
 
-                Wallet::adjust($user->id, bcmul($diff, '-1', 2), 'adjustment',
+                $schedule->adjustWallet($user->id, bcmul($diff, '-1', 2), 'adjustment',
                     '修改訂單調整：'.$schedule->restaurant->name.'（'.$schedule->date->format('m/d').'）', $user->id);
             });
         } catch (InsufficientBalanceException) {
@@ -181,7 +180,7 @@ class OrderController extends Controller
         return redirect()->route('orders.index')->with('success', '訂單已更新！');
     }
 
-    /** 使用者在截止前取消自己的訂單，全額退回錢包 */
+    /** 使用者在截止前取消自己的訂單，全額退回錢包（另外支付的不退款） */
     public function cancel(Order $order)
     {
         if ($order->user_id !== auth()->id()) {
@@ -198,9 +197,11 @@ class OrderController extends Controller
 
         if (! $order->cancelAndRefund(auth()->id())) {
             // 例如開兩個分頁各按一次取消，或管理員已先取消：不重複退款，也不要說「已退回」
-            return redirect()->route('orders.index')->with('success', '這筆訂單先前已取消，款項已退回過，不會重複退款。');
+            return redirect()->route('orders.index')->with('success', $order->isPaidSeparately()
+                ? '這筆訂單先前已取消。'
+                : '這筆訂單先前已取消，款項已退回過，不會重複退款。');
         }
 
-        return redirect()->route('orders.index')->with('success', '訂單已取消，款項已退回錢包。');
+        return redirect()->route('orders.index')->with('success', $order->isPaidSeparately() ? '訂單已取消。' : '訂單已取消，款項已退回錢包。');
     }
 }

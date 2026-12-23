@@ -38,7 +38,7 @@
 
                     <div class="flex-1 min-w-0 flex items-center gap-2 py-3 pr-3 border-t border-hairline group-first:border-t-0">
                         <div class="flex-1 min-w-0">
-                            <p class="text-[15px] leading-snug font-semibold text-ink truncate">{{ $schedule->restaurant->name }}</p>
+                            <p class="flex items-center gap-2 text-[15px] leading-snug font-semibold text-ink"><span class="truncate">{{ $schedule->restaurant->name }}</span>@if($schedule->pay_separately)<span class="ui-badge is-warn shrink-0">另外支付</span>@endif</p>
                             <p class="text-[13px] leading-snug mt-0.5 text-ink-2 num">
                                 @if($status === 'orderable')
                                     <span x-data="countdown('{{ $schedule->orderDeadlineAt()->toIso8601String() }}', { time: '{{ $schedule->orderDeadlineAt()->format('H:i') }}', reload: true })"

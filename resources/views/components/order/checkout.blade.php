@@ -5,8 +5,9 @@
     $action：表單網址；$method：PATCH 等（可省略）；$submit：按鈕文字；$note：備註預設值
     $info（slot，可省略）：合計上方的補充資訊
     $heading／$balance／$balanceLabel：代訂時改顯示對象的名稱與餘額（預設為登入者）
+    $paySeparately：排程為「另外支付」時不顯示餘額，改提醒要另外付款
 --}}
-@props(['action', 'method' => null, 'submit' => '確認訂餐', 'note' => '', 'heading' => '你的訂單', 'balance' => null, 'balanceLabel' => '錢包餘額'])
+@props(['action', 'method' => null, 'submit' => '確認訂餐', 'note' => '', 'heading' => '你的訂單', 'balance' => null, 'balanceLabel' => '錢包餘額', 'paySeparately' => false])
 
 {{-- 底部合計列；顯示時通知「回到頂端」按鈕讓位 --}}
 <div x-show="count() > 0 && !formSeen" x-cloak x-transition.opacity
@@ -56,7 +57,11 @@
 
     <div class="mt-3 px-4 space-y-1 text-[14px]">
         {{ $info ?? '' }}
+        @if($paySeparately)
+            <div class="flex justify-between text-ink-2"><span>付款方式</span><span class="font-medium text-warn">另外支付，不從錢包扣款</span></div>
+        @else
         <div class="flex justify-between text-ink-2"><span>{{ $balanceLabel }}</span><span class="num">${{ number_format($balance ?? auth()->user()->balance, 0) }}</span></div>
+        @endif
         <div class="flex justify-between items-baseline pt-1"><span class="text-[15px] font-semibold text-ink">合計</span><span class="text-[18px] font-semibold text-ink num" x-text="'$' + total().toLocaleString()"></span></div>
     </div>
 

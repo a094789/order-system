@@ -73,7 +73,7 @@
             @endforeach
         </div>
         @if($summary['cancelled'])
-            <p class="{{ $hint }} -mt-3 ">另有 {{ $summary['cancelled'] }} 筆已取消（已退款）的訂單未列入統計。</p>
+            <p class="{{ $hint }} -mt-3 ">另有 {{ $summary['cancelled'] }} 筆已取消的訂單未列入統計。</p>
         @endif
 
         {{-- 每日趨勢：一次只看一個指標，避免雙 Y 軸 --}}

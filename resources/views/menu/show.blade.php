@@ -32,6 +32,9 @@
                     <span class="text-ink-2">{{ $schedule->orderStartDisplay() }} 開放訂餐，{{ $schedule->orderDeadlineDisplay() }} 截止。現在可以先看菜單。</span>
                 @endif
             </p>
+            @if($schedule->pay_separately)
+                <p class="mt-2 text-[14px] text-ink-2"><span class="ui-badge is-warn mr-1">另外支付</span>這間不會從錢包扣款，請另外付款。</p>
+            @endif
         </header>
 
         {{-- 菜單照片：橫向捲動的縮圖 --}}
@@ -55,7 +58,7 @@
             <x-order.menu-picker :menu-items="$menuItems" :orderable="$isOrderable" />
 
             @if($isOrderable)
-                <x-order.checkout :action="route('orders.store')">
+                <x-order.checkout :action="route('orders.store')" :pay-separately="$schedule->pay_separately">
                     <x-slot:hidden><input type="hidden" name="schedule_id" value="{{ $schedule->id }}"></x-slot:hidden>
                 </x-order.checkout>
             @endif

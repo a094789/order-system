@@ -64,6 +64,13 @@
                         </div>
                     </div>
                     <p class="ui-hint !mt-0">開放、截止日期留空時，預設為用餐當天。</p>
+                    <div class="flex items-center justify-between gap-3 rounded-[10px] bg-canvas px-4 py-2.5">
+                        <label for="pay_separately" class="text-[14px] text-ink">
+                            另外支付
+                            <span class="block text-[12px] text-ink-2">不從用戶錢包扣款，建立後不能更改</span>
+                        </label>
+                        <input type="checkbox" name="pay_separately" id="pay_separately" value="1" @checked(old('pay_separately')) class="ui-switch">
+                    </div>
                     <button type="submit" class="ui-btn ui-btn-primary w-full">建立排程</button>
                 </form>
             </section>
@@ -127,6 +134,7 @@
                                     <span class="min-w-0">
                                         <span class="flex items-center gap-2 min-w-0">
                                             <span @class(['text-[15px] truncate group-hover:text-tint', 'text-ink' => ! $passed, 'text-ink-2' => $passed])>{{ $schedule->restaurant->name }}</span>
+                                            @if($schedule->pay_separately)<span class="ui-badge is-warn shrink-0">另外支付</span>@endif
                                             @if(! $passed && ! $schedule->isRestaurantAvailable())<span class="ui-badge is-stop shrink-0">餐廳已停用</span>@endif
                                         </span>
                                         <span class="block text-[13px] text-ink-2 num truncate">{{ $schedule->orderStartDisplay() }} – {{ $schedule->orderDeadlineDisplay() }}<span class="text-ink-3">・#{{ $schedule->id }}</span></span>
@@ -134,7 +142,7 @@
                                 </a>
                                 <span @class(['ui-badge num', 'is-tint' => $count > 0])>{{ $count }} 筆</span>
                                 @if(! $passed)
-                                    <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}" onsubmit="return confirm(@js($count > 0 ? '此排程有 ' . $count . ' 筆訂單，刪除後將自動退款。確定刪除？' : '確定刪除此排程？'))" class="contents">
+                                    <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}" onsubmit="return confirm(@js($count > 0 ? '此排程有 ' . $count . ' 筆訂單，刪除後將自動' . ($schedule->pay_separately ? '取消' : '退款') . '。確定刪除？' : '確定刪除此排程？'))" class="contents">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="ui-icon-btn is-danger" title="刪除排程" aria-label="刪除 {{ $schedule->restaurant->name }} {{ $schedule->date->format('n/j') }} 的排程">
                                             <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
@@ -177,6 +185,7 @@
                 <input type="hidden" name="order_start_date"    value="{{ old('order_start_date') }}">
                 <input type="hidden" name="order_deadline"      value="{{ old('order_deadline') }}">
                 <input type="hidden" name="order_deadline_date" value="{{ old('order_deadline_date') }}">
+                <input type="hidden" name="pay_separately"      value="{{ old('pay_separately') ? 1 : 0 }}">
                 <input type="hidden" name="force" value="1">
                 <button type="submit" class="ui-btn ui-btn-primary w-full">繼續安排</button>
             </form>

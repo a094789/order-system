@@ -22,6 +22,7 @@
         <p class="-mt-3 mb-5 flex items-center gap-2 text-[14px] text-ink-2">
             <span class="num">{{ $schedule->date->format('n月j日') }}（{{ $weekDays[$schedule->date->dayOfWeek] }}）</span>
             <span class="ui-badge {{ $statusTone }}">{{ $statusText }}</span>
+            @if($schedule->pay_separately)<span class="ui-badge is-warn">另外支付</span>@endif
         </p>
 
         {{-- 訂餐時間 --}}
@@ -67,6 +68,10 @@
                 </div>
             </form>
         </section>
+
+        @if($schedule->pay_separately)
+            <p class="mb-3 text-[14px] text-ink-2">這個排程不從用戶錢包扣款，下方金額請另外收款。</p>
+        @endif
 
         {{-- 數字摘要 --}}
         <section class="grid grid-cols-3 gap-3 mb-8">
@@ -144,10 +149,10 @@
                                     </div>
                                 </div>
                                 <form method="POST" action="{{ route('admin.orders.cancel', $order) }}" class="mt-2 flex justify-end"
-                                      onsubmit="return confirm('確定取消 {{ addslashes($order->user->name) }} 的訂單？${{ number_format($order->total_amount, 0) }} 會退回該用戶錢包。')">
+                                      onsubmit="return confirm('確定取消 {{ addslashes($order->user->name) }} 的訂單？{{ $schedule->pay_separately ? '這筆是另外支付，不會退款到錢包。' : '$'.number_format($order->total_amount, 0).' 會退回該用戶錢包。' }}')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="ui-btn ui-btn-sm ui-btn-danger">取消並退款</button>
+                                    <button type="submit" class="ui-btn ui-btn-sm ui-btn-danger">{{ $schedule->pay_separately ? '取消訂單' : '取消並退款' }}</button>
                                 </form>
                             </div>
                         @endforeach

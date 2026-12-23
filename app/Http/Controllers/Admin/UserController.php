@@ -9,7 +9,6 @@ use App\Models\Order;
 use App\Models\User;
 use App\Exceptions\InsufficientBalanceException;
 use App\Support\OrderLineBuilder;
-use App\Support\Wallet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -176,7 +175,7 @@ class UserController extends Controller
                     $order->items()->create($line);
                 }
 
-                Wallet::adjust($user->id, bcmul($total, '-1', 2), 'deduction',
+                $schedule->adjustWallet($user->id, bcmul($total, '-1', 2), 'deduction',
                     '代訂餐扣款：'.$schedule->restaurant->name.'（'.$schedule->date->format('m/d').'）', auth()->id());
             });
         } catch (InsufficientBalanceException) {

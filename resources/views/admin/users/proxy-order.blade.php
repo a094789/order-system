@@ -26,7 +26,7 @@
                             <span class="size-12 shrink-0 rounded-[8px] bg-fill flex items-center justify-center text-[15px] font-semibold text-ink-2">{{ mb_substr($schedule->restaurant->name, 0, 1) }}</span>
                         @endif
                         <span class="flex-1 min-w-0">
-                            <span class="block text-[15px] text-ink truncate">{{ $schedule->restaurant->name }}</span>
+                            <span class="flex items-center gap-2 text-[15px] text-ink"><span class="truncate">{{ $schedule->restaurant->name }}</span>@if($schedule->pay_separately)<span class="ui-badge is-warn shrink-0">另外支付</span>@endif</span>
                             <span class="block text-[13px] text-ink-2 num">{{ $schedule->date->format('n/j') }}（{{ $weekDays[$schedule->date->dayOfWeek] }}）・{{ $schedule->orderDeadlineDisplay() }} 截止</span>
                         </span>
                         <svg class="w-4 h-4 text-ink-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>

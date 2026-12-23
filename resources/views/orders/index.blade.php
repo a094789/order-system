@@ -55,12 +55,15 @@
                                 </div>
                                 <p @class(['text-[15px] font-semibold num shrink-0', 'text-ink' => ! $cancelled, 'text-ink-3 line-through' => $cancelled])>${{ number_format($order->total_amount, 0) }}</p>
                             </div>
-                            @if($order->proxy_admin_id || $cancelled || $canEdit)
+                            @if($order->proxy_admin_id || $cancelled || $canEdit || $schedule->pay_separately)
                                 <div class="flex flex-wrap gap-1.5 mt-2">
                                     @if($cancelled)
-                                        <span class="ui-badge">{{ $schedule->trashed() ? '排程取消・已退款' : '已取消・已退款' }}</span>
+                                        <span class="ui-badge">{{ $schedule->trashed() ? '排程取消' : '已取消' }}{{ $schedule->pay_separately ? '' : '・已退款' }}</span>
                                     @elseif($canEdit)
                                         <span class="ui-badge is-go">{{ $schedule->orderDeadlineDisplay() }} 前可修改</span>
+                                    @endif
+                                    @if($schedule->pay_separately)
+                                        <span class="ui-badge is-warn">另外支付</span>
                                     @endif
                                     @if($order->proxy_admin_id)
                                         <span class="ui-badge is-warn">管理員代訂</span>
@@ -85,7 +88,7 @@
                             <p class="text-[13px] text-ink-3 num">下單於 {{ $order->created_at->format('n/j H:i') }}</p>
                             @if($canEdit)
                                 <div class="flex items-center gap-2">
-                                    <form method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('確定要取消這筆訂單嗎？金額會全額退回錢包。')">
+                                    <form method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('確定要取消這筆訂單嗎？{{ $schedule->pay_separately ? '' : '金額會全額退回錢包。' }}')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="ui-btn ui-btn-sm ui-btn-danger">取消訂單</button>

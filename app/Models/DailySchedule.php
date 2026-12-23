@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Wallet;
 use Illuminate\Database\Eloquent\Builder;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -18,7 +19,10 @@ class DailySchedule extends Model
         'order_start_date',
         'order_deadline',
         'order_deadline_date',
+        'pay_separately',
     ];
+
+    protected $attributes = ['pay_separately' => false];
 
     protected function casts(): array
     {
@@ -26,6 +30,7 @@ class DailySchedule extends Model
             'date' => 'date',
             'order_start_date' => 'date',
             'order_deadline_date' => 'date',
+            'pay_separately' => 'boolean',
         ];
     }
 
@@ -43,6 +48,17 @@ class DailySchedule extends Model
     public function images()
     {
         return $this->hasMany(ScheduleImage::class)->orderBy('sort_order');
+    }
+
+    /**
+     * 這個排程的訂單要扣款、補差額或退款時都走這裡；「另外支付」的排程完全不動錢包。
+     * 必須在 DB::transaction() 裡呼叫，參數同 Wallet::adjust()。
+     */
+    public function adjustWallet(int $userId, string $delta, string $type, string $note, ?int $createdBy): void
+    {
+        if (! $this->pay_separately) {
+            Wallet::adjust($userId, $delta, $type, $note, $createdBy);
+        }
     }
 
     public function orderStartAt(): Carbon

@@ -7,7 +7,7 @@
         <div x-data="orderForm(@js($formConfig))">
             <x-order.menu-picker :menu-items="$menuItems" />
 
-            <x-order.checkout :action="route('admin.users.proxy-order.store', $user)" submit="確認代訂"
+            <x-order.checkout :action="route('admin.users.proxy-order.store', $user)" :pay-separately="$schedule->pay_separately" submit="確認代訂"
                               :heading="$user->name . ' 的訂單'" :balance="$user->balance" :balance-label="$user->name . ' 的餘額'">
                 <x-slot:hidden>
                     <input type="hidden" name="schedule_id" value="{{ $schedule->id }}">

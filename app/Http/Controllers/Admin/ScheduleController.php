@@ -71,6 +71,7 @@ class ScheduleController extends Controller
             'order_start_date'    => 'nullable|date',
             'order_deadline'      => 'required|date_format:H:i',
             'order_deadline_date' => 'nullable|date',
+            'pay_separately'      => 'sometimes|boolean',
         ], [
             'restaurant_id.required' => '請選擇餐廳。',
             'restaurant_id.exists'   => '所選餐廳不存在。',
@@ -177,7 +178,7 @@ class ScheduleController extends Controller
             $schedule->delete();
         });
 
-        return redirect()->route('admin.schedules.index')->with('success', '排程已刪除，訂單已全數退款。');
+        return redirect()->route('admin.schedules.index')->with('success', $schedule->pay_separately ? '排程已刪除，訂單已全數取消。' : '排程已刪除，訂單已全數退款。');
     }
 
     public function storeImage(Request $request, DailySchedule $schedule)
@@ -204,12 +205,16 @@ class ScheduleController extends Controller
         return back()->with('success', '圖片已刪除。');
     }
 
-    /** 管理員取消單筆訂單（不受截止時間限制），全額退款 */
+    /** 管理員取消單筆訂單（不受截止時間限制），全額退款（另外支付的只取消） */
     public function cancelOrder(\App\Models\Order $order)
     {
         $cancelled = $order->cancelAndRefund(auth()->id());
 
         return redirect()->route('admin.schedules.show', $order->daily_schedule_id)
-            ->with('success', $cancelled ? "已取消 {$order->user->name} 的訂單並退款 $".number_format($order->total_amount, 0).'。' : '這筆訂單先前已取消。');
+            ->with('success', match (true) {
+                ! $cancelled => '這筆訂單先前已取消。',
+                $order->isPaidSeparately() => "已取消 {$order->user->name} 的訂單。",
+                default => "已取消 {$order->user->name} 的訂單並退款 $".number_format($order->total_amount, 0).'。',
+            });
     }
 }

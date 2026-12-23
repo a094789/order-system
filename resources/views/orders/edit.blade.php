@@ -21,7 +21,7 @@
         <div x-data="orderForm(@js($formConfig))">
             <x-order.menu-picker :menu-items="$menuItems" />
 
-            <x-order.checkout :action="route('orders.update', $order)" method="PATCH" submit="確認修改" :note="old('note', (string) $order->note)">
+            <x-order.checkout :action="route('orders.update', $order)" :pay-separately="$schedule->pay_separately" method="PATCH" submit="確認修改" :note="old('note', (string) $order->note)">
                 <x-slot:info>
                     <p class="text-[13px] text-ink-2">原本點的品項維持下單時的價格；新加或改了選項的品項用目前價格。</p>
                     <div class="flex justify-between text-ink-2"><span>原本金額</span><span class="num">${{ number_format($order->total_amount, 0) }}</span></div>

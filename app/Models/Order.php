@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Support\Wallet;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -47,13 +46,19 @@ class Order extends Model
         $query->where('status', '!=', self::STATUS_CANCELLED);
     }
 
+    /** 訂單是否另外支付（沒有從錢包扣款） */
+    public function isPaidSeparately(): bool
+    {
+        return $this->dailySchedule->pay_separately;
+    }
+
     public function isCancelled(): bool
     {
         return $this->status === self::STATUS_CANCELLED;
     }
 
     /**
-     * 取消訂單並把金額全額退回錢包。重複呼叫不會重複退款。
+     * 取消訂單並把金額全額退回錢包（「另外支付」的排程沒扣過款，只取消不退款）。重複呼叫不會重複退款。
      *
      * @return bool 這次呼叫是否真的取消了訂單
      */
@@ -69,7 +74,7 @@ class Order extends Model
             $order->save();
 
             $schedule = $order->dailySchedule;
-            Wallet::adjust($order->user_id, (string) $order->total_amount, 'refund',
+            $schedule->adjustWallet($order->user_id, (string) $order->total_amount, 'refund',
                 $refundNote ?? '取消訂單退款：'.($schedule->restaurant->name ?? '餐廳').'（'.$schedule->date->format('m/d').'）', $byUserId);
 
             $this->setRawAttributes($order->getAttributes(), true);
