@@ -1,21 +1,20 @@
 <x-app-layout :title="$schedule->restaurant->name . ' ' . $schedule->date->format('n/j')">
     @php
         $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-        $itemStats = $schedule->orders
-            ->flatMap(fn($o) => $o->items)
-            ->groupBy(fn($i) => $i->fullName())
-            ->map(fn($items) => $items->sum('quantity'))
-            ->sortByDesc(fn($qty) => $qty);
+        $itemStats = $schedule->itemSummary()->map(fn ($row) => $row['quantity']);
         $noteOrders = $schedule->orders->filter(fn($o) => !blank($o->note));
         [$statusText, $statusTone] = $schedule->isOrderable() ? ['訂餐中', 'is-go'] : ($schedule->isDeadlinePassed() ? ['已截止', ''] : (! $schedule->isRestaurantAvailable() ? ['餐廳已停用，暫停訂餐', 'is-stop'] : ['尚未開放', 'is-tint']));
     @endphp
-    <x-ui.page :back="route('admin.schedules.index')" back-label="新增訂單">
+    <x-ui.page :back="route('admin.schedules.index')" back-label="訂單管理">
         <x-slot:actions>
             @if($schedule->restaurant->phone)
                 <a href="tel:{{ $schedule->restaurant->phone }}" class="ui-btn ui-btn-gray">
                     <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2 3.5A1.5 1.5 0 013.5 2h1.148a1.5 1.5 0 011.465 1.175l.513 2.31a1.5 1.5 0 01-1.002 1.738l-1.21.403a11.018 11.018 0 006.06 6.06l.403-1.21a1.5 1.5 0 011.738-1.002l2.31.513A1.5 1.5 0 0118 13.352V14.5a1.5 1.5 0 01-1.5 1.5H15C8.096 16 2.5 10.404 2.5 3.5V3.5z" clip-rule="evenodd"/></svg>
                     <span class="num">{{ $schedule->restaurant->phone }}</span>
                 </a>
+            @endif
+            @if($schedule->orders->isNotEmpty())
+                <a href="{{ route('admin.schedules.print', $schedule) }}" target="_blank" class="ui-btn"><x-ui.icon name="print" />列印統計</a>
             @endif
         </x-slot:actions>
 

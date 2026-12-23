@@ -1,4 +1,4 @@
-<x-app-layout title="新增訂單">
+<x-app-layout title="訂單管理">
     @php
         $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
         $hasFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo) || ($status ?? '') !== '' || $number !== '';

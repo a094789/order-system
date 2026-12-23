@@ -63,6 +63,23 @@ class DailySchedule extends Model
         return $this->hasMany(Order::class)->where('status', '!=', Order::STATUS_CANCELLED);
     }
 
+    /**
+     * 品項統計（同品項、同甜度冰塊加料合併），數量多的在前。用於訂單頁與列印單。
+     *
+     * @return Collection<string, array{quantity: int, amount: string}> 品項全名 => 數量與金額
+     */
+    public function itemSummary(): Collection
+    {
+        return $this->orders->toBase()
+            ->flatMap(fn (Order $order) => $order->items)
+            ->groupBy(fn (OrderItem $item) => $item->fullName())
+            ->map(fn (Collection $items) => [
+                'quantity' => (int) $items->sum('quantity'),
+                'amount' => $items->reduce(fn (string $sum, OrderItem $i) => bcadd($sum, bcmul((string) $i->unit_price, (string) $i->quantity, 2), 2), '0'),
+            ])
+            ->sortByDesc('quantity');
+    }
+
     public function images()
     {
         return $this->hasMany(ScheduleImage::class)->orderBy('sort_order');

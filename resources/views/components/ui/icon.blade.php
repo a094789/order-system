@@ -15,6 +15,7 @@ $paths = [
     'edit' => '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
     'logout' => '<path d="M10 4H5v16h5M14 8l4 4-4 4M9 12h9"/>',
     // 訂餐系統專用，依同樣畫法補上
+    'print' => '<path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/>',
     'bag' => '<path d="M5 8h14l1 12H4zM9 11V7a3 3 0 0 1 6 0v4"/>',
     'orders' => '<rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 3h6v4H9zM9 12h6M9 16h6"/>',
     'wallet' => '<path d="M18 8V5H6a2 2 0 0 0 0 4h14v11H6a2 2 0 0 1-2-2V7M16 14.500h.01"/>',

@@ -134,6 +134,14 @@ class ScheduleController extends Controller
         return view('admin.schedules.show', compact('schedule', 'orderCount', 'userCount', 'totalAmount'));
     }
 
+    /** 訂單統計列印單（A4），開啟後自動跳出列印視窗 */
+    public function print(DailySchedule $schedule)
+    {
+        $schedule->load(['restaurant', 'orders.user', 'orders.items.menuItem']);
+
+        return view('admin.schedules.print', ['schedule' => $schedule, 'items' => $schedule->itemSummary()]);
+    }
+
     public function update(Request $request, DailySchedule $schedule)
     {
         if ($request->boolean('close_now')) {

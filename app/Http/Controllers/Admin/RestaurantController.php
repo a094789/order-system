@@ -153,7 +153,7 @@ class RestaurantController extends Controller
         }
 
         if ($open = DailySchedule::openOrderCounts([$restaurant->id])->get($restaurant->id)) {
-            return back()->withErrors(['message' => "「{$restaurant->name}」還有 {$open['orders']} 筆未截止的訂單，請先到「新增訂單」取消這些訂單，或等訂餐截止後再刪除。"]);
+            return back()->withErrors(['message' => "「{$restaurant->name}」還有 {$open['orders']} 筆未截止的訂單，請先到「訂單管理」取消這些訂單，或等訂餐截止後再刪除。"]);
         }
 
         $restaurant->delete();
@@ -178,7 +178,7 @@ class RestaurantController extends Controller
         $open = DailySchedule::openOrderCounts([$restaurant->id])->get($restaurant->id);
 
         return $open
-            ? "目前還有 {$open['schedules']} 個排程、共 {$open['orders']} 筆已下單的訂單保留中，如果不會出餐，請到「新增訂單」取消並退款。"
+            ? "目前還有 {$open['schedules']} 個排程、共 {$open['orders']} 筆已下單的訂單保留中，如果不會出餐，請到「訂單管理」取消並退款。"
             : '';
     }
 

@@ -52,6 +52,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/orders', [ScheduleController::class, 'index'])->name('schedules.index');
     Route::post('/orders', [ScheduleController::class, 'store'])->name('schedules.store');
     Route::get('/orders/{schedule:number}', [ScheduleController::class, 'show'])->name('schedules.show');
+    Route::get('/orders/{schedule:number}/print', [ScheduleController::class, 'print'])->name('schedules.print');
     Route::patch('/orders/{schedule:number}', [ScheduleController::class, 'update'])->name('schedules.update');
     Route::delete('/orders/{schedule:number}', [ScheduleController::class, 'destroy'])->name('schedules.destroy');
     Route::post('/orders/{schedule:number}/images', [ScheduleController::class, 'storeImage'])->name('schedules.images.store');
