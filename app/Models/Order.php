@@ -16,7 +16,7 @@ class Order extends Model
 
     protected function casts(): array
     {
-        return ['total_amount' => 'decimal:2'];
+        return ['total_amount' => 'decimal:2', 'paid_amount' => 'decimal:2'];
     }
 
     public function user()
@@ -50,6 +50,18 @@ class Order extends Model
     public function isPaidSeparately(): bool
     {
         return $this->dailySchedule->pay_separately;
+    }
+
+    /** 另外支付：還要向對方收多少；負數表示要退還（收款後改便宜，或收款後取消） */
+    public function amountDue(): string
+    {
+        return bcsub($this->isCancelled() ? '0' : (string) $this->total_amount, (string) ($this->paid_amount ?? '0'), 2);
+    }
+
+    /** 另外支付：已收款而且金額剛好 */
+    public function isSettled(): bool
+    {
+        return $this->paid_amount !== null && bccomp($this->amountDue(), '0', 2) === 0;
     }
 
     public function isCancelled(): bool

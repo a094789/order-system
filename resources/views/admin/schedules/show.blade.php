@@ -3,7 +3,8 @@
         $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
         $itemStats = $schedule->itemSummary()->map(fn ($row) => $row['quantity']);
         $noteOrders = $schedule->orders->filter(fn($o) => !blank($o->note));
-        [$statusText, $statusTone] = $schedule->isOrderable() ? ['訂餐中', 'is-go'] : ($schedule->isDeadlinePassed() ? ['已截止', ''] : (! $schedule->isRestaurantAvailable() ? ['餐廳已停用，暫停訂餐', 'is-stop'] : ['尚未開放', 'is-tint']));
+        [$statusText, $statusTone] = $schedule->statusBadge();
+        $money = fn ($v) => '$'.number_format(abs((float) $v), 0);
     @endphp
     <x-ui.page :back="route('admin.schedules.index')" back-label="訂單管理">
         <x-slot:actions>
@@ -70,7 +71,9 @@
         </section>
 
         @if($schedule->pay_separately)
-            <p class="mb-3 text-[14px] text-ink-2">這張訂單不從用戶錢包扣款，下方金額請另外收款。</p>
+            @php($collected = $schedule->orders->sum('paid_amount'))
+            <p class="mb-3 text-[14px] text-ink-2">這張訂單不從用戶錢包扣款，收到錢後在訂單明細打開「已收款」。
+                <span class="num">已收 <b class="text-ink">{{ $money($collected) }}</b>・未收 <b class="text-ink">{{ $money($schedule->orders->sum(fn ($o) => max(0, (float) $o->amountDue()))) }}</b></span></p>
         @endif
 
         {{-- 數字摘要 --}}
@@ -148,11 +151,42 @@
                                         <p class="text-[13px] text-ink-3 num">{{ $order->created_at->format('H:i') }}</p>
                                     </div>
                                 </div>
-                                <form method="POST" action="{{ route('admin.orders.cancel', $order) }}" class="mt-2 flex justify-end"
+                                <div class="mt-2 flex flex-wrap items-center justify-end gap-3">
+                                @if($schedule->pay_separately)
+                                    <form method="POST" action="{{ route('admin.orders.set-paid', $order) }}" class="mr-auto">
+                                        @csrf @method('PATCH')
+                                        <input type="hidden" name="paid" value="{{ $order->isSettled() ? 0 : 1 }}">
+                                        <label class="flex items-center gap-2 text-[14px] text-ink cursor-pointer">
+                                            <input type="checkbox" role="switch" class="ui-switch" autocomplete="off" @checked($order->isSettled()) aria-label="{{ $order->user->name }} 已收款" onchange="this.form.submit()">
+                                            已收款
+                                            @if($order->paid_amount !== null && ! $order->isSettled())
+                                                <span class="text-[13px] text-warn num">已收 {{ $money($order->paid_amount) }}，改單後要{{ $order->amountDue() > 0 ? '補收' : '退還' }} {{ $money($order->amountDue()) }}</span>
+                                            @endif
+                                        </label>
+                                    </form>
+                                @endif
+                                <form method="POST" action="{{ route('admin.orders.cancel', $order) }}"
                                       onsubmit="return confirm('確定取消 {{ addslashes($order->user->name) }} 的訂單？{{ $schedule->pay_separately ? '這筆是另外支付，不會退款到錢包。' : '$'.number_format($order->total_amount, 0).' 會退回該用戶錢包。' }}')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="ui-btn ui-btn-sm ui-btn-danger">{{ $schedule->pay_separately ? '取消訂單' : '取消並退款' }}</button>
+                                </form>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                @if($schedule->refundsDue->isNotEmpty())
+                    <h3 class="ui-section mt-5">已取消，要退還現金・{{ $schedule->refundsDue->count() }}</h3>
+                    <div class="ui-card">
+                        @foreach($schedule->refundsDue as $order)
+                            <div class="ui-row flex items-center justify-between gap-3 text-[14px]">
+                                <span class="text-ink font-semibold">{{ $order->user->name }} <span class="num font-normal text-ink-2">已收 {{ $money($order->paid_amount) }}</span></span>
+                                <form method="POST" action="{{ route('admin.orders.set-paid', $order) }}">
+                                    @csrf @method('PATCH')
+                                    <input type="hidden" name="paid" value="0">
+                                    <button type="submit" class="ui-btn ui-btn-sm">已退還</button>
                                 </form>
                             </div>
                         @endforeach

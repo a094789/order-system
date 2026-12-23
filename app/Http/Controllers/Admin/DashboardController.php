@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DailySchedule;
 use App\Models\Order;
 use App\Models\Restaurant;
 use App\Models\User;
@@ -17,6 +18,8 @@ class DashboardController extends Controller
         $todayOrders = Order::active()->whereHas('dailySchedule', fn($q) => $q->whereDate('date', today()))->count();
         $todayRevenue = Order::active()->whereHas('dailySchedule', fn($q) => $q->whereDate('date', today()))->sum('total_amount');
 
-        return view('admin.dashboard', compact('userCount', 'restaurantCount', 'todayOrders', 'todayRevenue'));
+        $schedules = DailySchedule::forToday();
+
+        return view('admin.dashboard', compact('schedules', 'userCount', 'restaurantCount', 'todayOrders', 'todayRevenue'));
     }
 }

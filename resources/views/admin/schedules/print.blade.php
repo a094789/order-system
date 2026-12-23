@@ -63,7 +63,7 @@
                                 @if($order->note)<div class="memo">備註：{{ $order->note }}</div>@endif
                             </td>
                             <td class="n">{{ $money($order->total_amount) }}</td>
-                            <td class="c"><span class="box"></span></td>@if($schedule->pay_separately)<td class="c"><span class="box"></span></td>@endif
+                            <td class="c"><span class="box"></span></td>@if($schedule->pay_separately)<td class="c">@if($order->isSettled())✓@else<span class="box"></span>@endif</td>@endif
                         </tr>
                     @endforeach
                 </tbody>

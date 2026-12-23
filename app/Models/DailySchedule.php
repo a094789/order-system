@@ -63,6 +63,40 @@ class DailySchedule extends Model
         return $this->hasMany(Order::class)->where('status', '!=', Order::STATUS_CANCELLED);
     }
 
+    /** 另外支付：收過款後又取消、還沒退還的點餐 */
+    public function refundsDue()
+    {
+        return $this->hasMany(Order::class)->where('status', Order::STATUS_CANCELLED)->where('paid_amount', '>', 0);
+    }
+
+    /**
+     * 後台首頁用：今天用餐，或現在正開放訂餐的訂單，先截止的在前。
+     *
+     * @return Collection<int, self>
+     */
+    public static function forToday(): Collection
+    {
+        return self::with(['restaurant', 'orders'])
+            ->where(fn ($q) => $q->whereDate('date', today())
+                ->orWhereRaw('COALESCE(order_start_date, date) < ? AND COALESCE(order_deadline_date, date) >= ?', [today()->addDay()->toDateString(), today()->toDateString()]))
+            ->get()
+            ->filter(fn (self $s) => $s->date->isToday() || $s->isOrderable())
+            ->sortBy(fn (self $s) => $s->orderDeadlineAt())
+            ->values()
+            ->toBase();
+    }
+
+    /** 狀態文字與標籤樣式 */
+    public function statusBadge(): array
+    {
+        return match (true) {
+            $this->isOrderable() => ['訂餐中', 'is-go'],
+            $this->isDeadlinePassed() => ['已截止', ''],
+            ! $this->isRestaurantAvailable() => ['餐廳已停用，暫停訂餐', 'is-stop'],
+            default => ['尚未開放', 'is-tint'],
+        };
+    }
+
     /**
      * 品項統計（同品項、同甜度冰塊加料合併），數量多的在前。用於訂單頁與列印單。
      *

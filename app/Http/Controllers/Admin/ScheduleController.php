@@ -125,7 +125,7 @@ class ScheduleController extends Controller
 
     public function show(DailySchedule $schedule)
     {
-        $schedule->load(['restaurant', 'orders.user', 'orders.proxyAdmin', 'orders.items', 'images']);
+        $schedule->load(['restaurant', 'orders.user', 'orders.proxyAdmin', 'orders.items', 'images', 'refundsDue.user']);
 
         $orderCount  = $schedule->orders->count();
         $userCount   = $schedule->orders->pluck('user_id')->unique()->count();
@@ -218,6 +218,26 @@ class ScheduleController extends Controller
         $image->delete();
 
         return back()->with('success', '圖片已刪除。');
+    }
+
+    /** 另外支付：標記已收款（記下當時金額），或取消標記／確認已退還 */
+    public function setPaid(Request $request, \App\Models\Order $order)
+    {
+        abort_unless($order->isPaidSeparately(), 404);
+        $paid = $request->boolean('paid');
+
+        DB::transaction(function () use ($order, $paid) {
+            $order = \App\Models\Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $order->paid_amount = $paid && ! $order->isCancelled() ? $order->total_amount : null;
+            $order->save();
+        });
+
+        return redirect()->route('admin.schedules.show', $order->dailySchedule)
+            ->with('success', $order->user->name.match (true) {
+                $order->isCancelled() => ' 的款項已標記退還。',
+                $paid => ' 已標記收款。',
+                default => ' 已改為未收款。',
+            });
     }
 
     /** 管理員取消單筆訂單（不受截止時間限制），全額退款（另外支付的只取消） */

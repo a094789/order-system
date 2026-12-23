@@ -78,7 +78,7 @@ class PaySeparatelyTest extends TestCase
 
         $this->actingAs($admin)->post(route('admin.users.proxy-order.store', $user), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$rice->id => 1])])
             ->assertSessionHasNoErrors();
-        $this->actingAs($admin)->get(route('admin.schedules.show', $schedule))->assertOk()->assertSee('請另外收款')->assertDontSee('取消並退款');
+        $this->actingAs($admin)->get(route('admin.schedules.show', $schedule))->assertOk()->assertSee('打開「已收款」')->assertDontSee('取消並退款');
 
         $this->actingAs($admin)->delete(route('admin.orders.cancel', Order::sole()));
         $this->assertTrue(Order::sole()->isCancelled());

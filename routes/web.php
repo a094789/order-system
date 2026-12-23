@@ -65,6 +65,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/orders/{schedule:number}/images', [ScheduleController::class, 'storeImage'])->name('schedules.images.store');
     Route::delete('/orders/{schedule:number}/images/{image}', [ScheduleController::class, 'destroyImage'])->name('schedules.images.destroy');
     // 取消某位用戶點的餐
+    Route::patch('/member-orders/{order}/paid', [ScheduleController::class, 'setPaid'])->name('orders.set-paid');
     Route::delete('/member-orders/{order}', [ScheduleController::class, 'cancelOrder'])->name('orders.cancel');
     // 舊網址
     Route::get('/schedules', fn (Request $request) => redirect()->route('admin.schedules.index', $request->query()));

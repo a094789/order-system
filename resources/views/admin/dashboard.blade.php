@@ -18,7 +18,7 @@
     @endphp
     <x-ui.page>
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
-            @foreach([['今日訂單', number_format($todayOrders)], ['今日營業額', '$'.number_format($todayRevenue, 0)], ['啟用餐廳', number_format($restaurantCount)], ['用戶總數', number_format($userCount)]] as [$label, $value])
+            @foreach([['今日點餐', number_format($todayOrders)], ['今日營業額', '$'.number_format($todayRevenue, 0)], ['啟用餐廳', number_format($restaurantCount)], ['用戶總數', number_format($userCount)]] as [$label, $value])
                 <div class="ui-card-pad">
                     <p class="text-[13px] font-medium text-ink-2">{{ $label }}</p>
                     <p class="mt-1 text-[24px] leading-tight font-semibold tracking-tight text-ink num">{{ $value }}</p>
@@ -26,6 +26,38 @@
             @endforeach
         </section>
 
+        {{-- 今天用餐或正在開放訂餐的訂單 --}}
+        <div class="flex items-center justify-between gap-3">
+            <h2 class="ui-section">今天的訂單</h2>
+            <a href="{{ route('admin.schedules.index') }}" class="mb-2 text-[13px] font-medium text-tint">新增訂單</a>
+        </div>
+        @if($schedules->isEmpty())
+            <div class="ui-card ui-row mb-8 text-[14px] text-ink-2">今天沒有訂單。</div>
+        @else
+            <div class="ui-card mb-8">
+                @foreach($schedules as $schedule)
+                    @php([$statusText, $statusTone] = $schedule->statusBadge())
+                    <div class="ui-row flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <a href="{{ route('admin.schedules.show', $schedule) }}" class="group flex-1 min-w-48">
+                            <span class="flex flex-wrap items-center gap-2">
+                                <span class="text-[15px] font-medium text-ink group-hover:text-tint">{{ $schedule->restaurant->name }}</span>
+                                <span class="ui-badge {{ $statusTone }}">{{ $statusText }}</span>
+                                @if($schedule->pay_separately)<span class="ui-badge is-warn">另外支付</span>@endif
+                            </span>
+                            <span class="mt-0.5 block text-[13px] text-ink-2 num">{{ $schedule->orderDeadlineDisplay() }} 截止{{ $schedule->date->isToday() ? '' : '・'.$schedule->date->format('n/j').' 用餐' }}</span>
+                        </a>
+                        <span class="text-[14px] text-ink num"><b>{{ $schedule->orders->pluck('user_id')->unique()->count() }}</b> 人・<b>${{ number_format($schedule->orders->sum('total_amount'), 0) }}</b></span>
+                        <span class="flex gap-2">
+                            <a href="{{ route('admin.schedules.show', $schedule) }}" class="ui-btn ui-btn-sm">查看</a>
+                            @if($schedule->orders->isNotEmpty())<a href="{{ route('admin.schedules.print', $schedule) }}" target="_blank" class="ui-btn ui-btn-sm"><x-ui.icon name="print" />列印</a>@endif
+                        </span>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+        {{-- 功能清單：寬螢幕左側選單就有，只在手機顯示 --}}
+        <div class="lg:hidden">
         @foreach($sections as $heading => $items)
             <h2 class="ui-section">{{ $heading }}</h2>
             <nav class="ui-card mb-6">
@@ -43,5 +75,6 @@
                 @endforeach
             </nav>
         @endforeach
+        </div>
     </x-ui.page>
 </x-app-layout>

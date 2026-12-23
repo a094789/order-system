@@ -63,7 +63,7 @@
                                         <span class="ui-badge is-go">{{ $schedule->orderDeadlineDisplay() }} 前可修改</span>
                                     @endif
                                     @if($schedule->pay_separately)
-                                        <span class="ui-badge is-warn">另外支付</span>
+                                        <span class="ui-badge {{ $order->isSettled() && ! $cancelled ? 'is-go' : 'is-warn' }}">另外支付{{ $order->isSettled() && ! $cancelled ? '・已收款' : '' }}</span>
                                     @endif
                                     @if($order->proxy_admin_id)
                                         <span class="ui-badge is-warn">管理員代訂</span>
