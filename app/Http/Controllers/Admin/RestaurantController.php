@@ -18,6 +18,11 @@ class RestaurantController extends Controller
 
         $query = Restaurant::orderByDesc('is_active')->latest()->orderByDesc('id'); // 停用的排最後
 
+        $showDeleted = $status === 'deleted';
+        if ($showDeleted) {
+            $query->onlyTrashed()->reorder('deleted_at', 'desc')->orderByDesc('id');
+        }
+
         if ($search) {
             $query->where('name', 'like', '%' . $search . '%');
         }
@@ -34,10 +39,12 @@ class RestaurantController extends Controller
             ? $query->get()
             : $query->paginate($perPage)->withQueryString();
 
+        $deletedCount = Restaurant::onlyTrashed()->count();
+
         // 停用前的確認視窗要先告知還有幾筆未截止的訂單
         $openOrders = DailySchedule::openOrderCounts($restaurants->pluck('id')->all());
 
-        return view('admin.restaurants.index', compact('restaurants', 'openOrders', 'search', 'status', 'perPage', 'perPageAll'));
+        return view('admin.restaurants.index', compact('restaurants', 'openOrders', 'showDeleted', 'deletedCount', 'search', 'status', 'perPage', 'perPageAll'));
     }
 
     public function create()
@@ -136,6 +143,33 @@ class RestaurantController extends Controller
         return back()->with('success', $restaurant->is_active
             ? "「{$restaurant->name}」已啟用。"
             : "「{$restaurant->name}」已停用，尚未截止的排程不能再下單。".$this->openOrdersHint($restaurant));
+    }
+
+    /** 刪除（可還原）：要先停用，而且沒有未截止的訂單，避免訂單沒人處理 */
+    public function destroy(Restaurant $restaurant)
+    {
+        if ($restaurant->is_active) {
+            return back()->withErrors(['message' => "請先停用「{$restaurant->name}」，才能刪除。"]);
+        }
+
+        if ($open = DailySchedule::openOrderCounts([$restaurant->id])->get($restaurant->id)) {
+            return back()->withErrors(['message' => "「{$restaurant->name}」還有 {$open['orders']} 筆未截止的訂單，請先到「新增訂單」取消這些訂單，或等訂餐截止後再刪除。"]);
+        }
+
+        $restaurant->delete();
+
+        return redirect()->route('admin.restaurants.index')->with('success', "「{$restaurant->name}」已刪除，可以在「已刪除的餐廳」還原。");
+    }
+
+    /** 還原已刪除的餐廳；先保持停用，確認菜單沒問題再啟用 */
+    public function restore(Restaurant $restaurant)
+    {
+        if ($restaurant->trashed()) {
+            $restaurant->is_active = false;
+            $restaurant->restore();
+        }
+
+        return redirect()->route('admin.restaurants.index')->with('success', "「{$restaurant->name}」已還原，目前是停用狀態，確認後再按「啟用」。");
     }
 
     /** 停用時，提醒管理員還有哪些已下單的進行中排程要處理 */

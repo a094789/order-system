@@ -39,8 +39,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/stats', [StatsController::class, 'index'])->name('stats.index');
     Route::get('/stats/export', [StatsController::class, 'export'])->name('stats.export');
 
-    // 餐廳只停用、不刪除
-    Route::resource('restaurants', RestaurantController::class)->except('destroy');
+    Route::resource('restaurants', RestaurantController::class);
+    Route::patch('/restaurants/{restaurant}/restore', [RestaurantController::class, 'restore'])->withTrashed()->name('restaurants.restore');
     Route::patch('/restaurants/{restaurant}/active', [RestaurantController::class, 'setActive'])->name('restaurants.set-active');
     Route::post('/restaurants/{restaurant}/menu-images', [RestaurantController::class, 'storeMenuImage'])->name('restaurants.menu-images.store');
     Route::delete('/restaurants/{restaurant}/menu-images/{image}', [RestaurantController::class, 'destroyMenuImage'])->name('restaurants.menu-images.destroy');

@@ -1,9 +1,19 @@
 <x-app-layout title="餐廳管理">
-    @php $hasFilters = !empty($search) || ($status ?? '') !== ''; @endphp
+    @php $hasFilters = !empty($search) || ! in_array($status ?? '', ['', 'deleted'], true); @endphp
     <x-ui.page :back="route('admin.dashboard')" back-label="後台">
         <x-slot:actions>
-            <a href="{{ route('admin.restaurants.create') }}" class="ui-btn ui-btn-primary">新增餐廳</a>
+            @if($showDeleted)
+                <a href="{{ route('admin.restaurants.index') }}" class="ui-btn">回到餐廳列表</a>
+            @else
+                @if($deletedCount > 0)
+                    <a href="{{ route('admin.restaurants.index', ['status' => 'deleted']) }}" class="ui-btn">已刪除的餐廳<span class="text-ink-2 num">{{ $deletedCount }}</span></a>
+                @endif
+                <a href="{{ route('admin.restaurants.create') }}" class="ui-btn ui-btn-primary">新增餐廳</a>
+            @endif
         </x-slot:actions>
+        @if($showDeleted)
+            <p class="mb-4 text-[14px] text-ink-2">已刪除的餐廳不能訂餐，過去的訂單和統計仍會保留。還原後會先保持停用。</p>
+        @endif
 
         <x-ui.filter :reset="route('admin.restaurants.index')" :active="$hasFilters" :cols="2">
             <div>
@@ -16,6 +26,7 @@
                     <option value="" @selected(($status ?? '') === '')>全部狀態</option>
                     <option value="active" @selected(($status ?? '') === 'active')>啟用</option>
                     <option value="inactive" @selected(($status ?? '') === 'inactive')>停用</option>
+                    <option value="deleted" @selected($showDeleted)>已刪除</option>
                 </x-ui.select>
             </div>
             @unless($restaurants->isEmpty())
@@ -26,9 +37,9 @@
         </x-ui.filter>
 
         @if($restaurants->isEmpty())
-            <x-ui.empty>@if($search)找不到符合「{{ $search }}」的餐廳。@else還沒有餐廳。<a href="{{ route('admin.restaurants.create') }}" class="block mt-2 text-tint font-medium">新增餐廳</a>@endif</x-ui.empty>
+            <x-ui.empty>@if($search)找不到符合「{{ $search }}」的餐廳。@elseif($showDeleted)沒有已刪除的餐廳。@else還沒有餐廳。<a href="{{ route('admin.restaurants.create') }}" class="block mt-2 text-tint font-medium">新增餐廳</a>@endif</x-ui.empty>
         @else
-            {{-- 每列：點名稱進入菜單；右側編輯、停用／啟用。停用的排在最後並淡化 --}}
+            {{-- 每列：點名稱進入菜單；右側編輯、停用／啟用；停用的排在最後並淡化，才會出現刪除 --}}
             <div class="ui-card">
                 @foreach($restaurants as $restaurant)
                     @php
@@ -45,11 +56,21 @@
                             <span class="size-11 shrink-0 rounded-[8px] bg-fill flex items-center justify-center text-[15px] font-semibold text-ink-2">{{ mb_substr($restaurant->name, 0, 1) }}</span>
                         @endif
 
+                        @if($showDeleted)
+                            <div class="flex-1 min-w-0">
+                                <p class="text-[15px] text-ink-2 truncate">{{ $restaurant->name }}</p>
+                                <p class="text-[13px] text-ink-3 num">刪除於 {{ $restaurant->deleted_at->format('Y/n/j H:i') }}</p>
+                            </div>
+                            <form method="POST" action="{{ route('admin.restaurants.restore', $restaurant) }}" class="shrink-0">
+                                @csrf @method('PATCH')
+                                <button type="submit" class="ui-btn ui-btn-sm" aria-label="還原 {{ $restaurant->name }}">還原</button>
+                            </form>
+                        @else
                         <a href="{{ route('admin.restaurants.menu.index', $restaurant) }}" class="flex-1 min-w-0 group">
                             <span class="flex items-center gap-2">
                                 <span @class(['text-[15px] truncate group-hover:text-tint', 'text-ink' => $restaurant->is_active, 'text-ink-3' => ! $restaurant->is_active])>{{ $restaurant->name }}</span>
                                 @unless($restaurant->is_active)
-                                    <span class="ui-badge">停用</span>
+                                    <span class="ui-badge max-sm:hidden">停用</span>
                                 @endunless
                             </span>
                             <span class="block text-[13px] text-ink-2 truncate">{{ $restaurant->description ?: '查看菜單' }}</span>
@@ -66,7 +87,15 @@
                                 <input type="hidden" name="is_active" value="{{ $restaurant->is_active ? 0 : 1 }}">
                                 <button type="submit" @class(['ui-btn ui-btn-sm ml-1', 'ui-btn-danger' => $restaurant->is_active]) aria-label="{{ $restaurant->is_active ? '停用' : '啟用' }} {{ $restaurant->name }}">{{ $restaurant->is_active ? '停用' : '啟用' }}</button>
                             </form>
+                            @unless($restaurant->is_active)
+                                <form method="POST" action="{{ route('admin.restaurants.destroy', $restaurant) }}" class="contents"
+                                      onsubmit="return confirm(@js("確定刪除「{$restaurant->name}」？之後可以在「已刪除的餐廳」還原。"))">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="ui-btn ui-btn-sm ui-btn-danger ml-1" aria-label="刪除 {{ $restaurant->name }}">刪除</button>
+                                </form>
+                            @endunless
                         </div>
+                        @endif
                     </div>
                 @endforeach
             </div>

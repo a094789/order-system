@@ -39,7 +39,7 @@ class SimulationFindingsTest extends TestCase
             ->assertSessionHas('success', fn ($m) => str_contains($m, '1 筆已下單'));
     }
 
-    public function test_restaurant_can_be_disabled_and_enabled_from_the_list_but_not_deleted(): void
+    public function test_restaurant_can_be_disabled_and_enabled_from_the_list(): void
     {
         [$schedule, $rice] = $this->openSchedule();
         $restaurant = $schedule->restaurant;
@@ -67,8 +67,44 @@ class SimulationFindingsTest extends TestCase
             ->assertSessionHas('success', fn ($m) => str_contains($m, '1 筆已下單'));
         $this->assertSame(Order::STATUS_CONFIRMED, Order::sole()->status);
 
-        $this->actingAs($admin)->delete('/admin/restaurants/'.$restaurant->id)->assertStatus(405);
         $this->actingAs($this->member())->patch(route('admin.restaurants.set-active', $restaurant), ['is_active' => 1])->assertForbidden();
+    }
+
+    public function test_restaurant_delete_requires_disabling_first_and_can_be_restored(): void
+    {
+        [$schedule, $rice] = $this->openSchedule();
+        $restaurant = $schedule->restaurant;
+        $this->actingAs($this->member())->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$rice->id => 1])]);
+        $admin = $this->admin();
+        $delete = fn () => $this->actingAs($admin)->from(route('admin.restaurants.index'))->delete(route('admin.restaurants.destroy', $restaurant));
+
+        // 啟用中：不能刪除，列表也沒有刪除按鈕
+        $delete()->assertSessionHasErrors('message');
+        $this->actingAs($admin)->get(route('admin.restaurants.index'))->assertDontSee('刪除 測試餐廳');
+
+        // 停用但還有未截止的訂單：不能刪除
+        $restaurant->update(['is_active' => false]);
+        $delete()->assertSessionHasErrors('message');
+        $this->assertNotSoftDeleted($restaurant);
+
+        // 訂單處理完：可以刪除，並出現在已刪除列表
+        $this->actingAs($admin)->delete(route('admin.orders.cancel', Order::sole()));
+        $delete()->assertSessionHasNoErrors();
+        $this->assertSoftDeleted($restaurant);
+        $this->actingAs($admin)->get(route('admin.restaurants.index'))->assertDontSee('啟用 測試餐廳')->assertSee('已刪除的餐廳');
+        $this->actingAs($admin)->get(route('admin.restaurants.index', ['status' => 'deleted']))->assertSee('測試餐廳')->assertSee('還原');
+
+        // 還原後保持停用；一般用戶不能操作
+        $this->actingAs($this->member())->patch(route('admin.restaurants.restore', $restaurant))->assertForbidden();
+        $this->actingAs($admin)->patch(route('admin.restaurants.restore', $restaurant))->assertSessionHasNoErrors();
+        $this->assertNotSoftDeleted($restaurant);
+        $this->assertFalse($restaurant->fresh()->is_active);
+
+        // 以前刪除時仍是啟用的餐廳，還原後也先停用
+        $restaurant->fresh()->update(['is_active' => true]);
+        $restaurant->fresh()->delete();
+        $this->actingAs($admin)->patch(route('admin.restaurants.restore', $restaurant));
+        $this->assertFalse($restaurant->fresh()->is_active);
     }
 
     public function test_editing_order_keeps_original_price_for_unchanged_lines(): void
