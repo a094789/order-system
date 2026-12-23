@@ -39,7 +39,7 @@
         @if($restaurants->isEmpty())
             <x-ui.empty>@if($search)找不到符合「{{ $search }}」的餐廳。@elseif($showDeleted)沒有已刪除的餐廳。@else還沒有餐廳。<a href="{{ route('admin.restaurants.create') }}" class="block mt-2 text-tint font-medium">新增餐廳</a>@endif</x-ui.empty>
         @else
-            {{-- 每列：點名稱進入菜單；右側編輯、停用／啟用；停用的排在最後並淡化，才會出現刪除 --}}
+            {{-- 每列：點名稱進入菜單；右側編輯、啟用開關；停用的排在最後並淡化，才會出現刪除 --}}
             <div class="ui-card">
                 @foreach($restaurants as $restaurant)
                     @php
@@ -81,12 +81,6 @@
                             <a href="{{ route('admin.restaurants.edit', $restaurant) }}" class="ui-icon-btn" title="編輯餐廳" aria-label="編輯 {{ $restaurant->name }}">
                                 <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
                             </a>
-                            <form method="POST" action="{{ route('admin.restaurants.set-active', $restaurant) }}" class="contents"
-                                  @if($restaurant->is_active) onsubmit="return confirm(@js($confirm))" @endif>
-                                @csrf @method('PATCH')
-                                <input type="hidden" name="is_active" value="{{ $restaurant->is_active ? 0 : 1 }}">
-                                <button type="submit" @class(['ui-btn ui-btn-sm ml-1', 'ui-btn-danger' => $restaurant->is_active]) aria-label="{{ $restaurant->is_active ? '停用' : '啟用' }} {{ $restaurant->name }}">{{ $restaurant->is_active ? '停用' : '啟用' }}</button>
-                            </form>
                             @unless($restaurant->is_active)
                                 <form method="POST" action="{{ route('admin.restaurants.destroy', $restaurant) }}" class="contents"
                                       onsubmit="return confirm(@js("確定刪除「{$restaurant->name}」？之後可以在「已刪除的餐廳」還原。"))">
@@ -94,6 +88,14 @@
                                     <button type="submit" class="ui-btn ui-btn-sm ui-btn-danger ml-1" aria-label="刪除 {{ $restaurant->name }}">刪除</button>
                                 </form>
                             @endunless
+                            {{-- 滑動開關：關閉前先確認，按取消就滑回去 --}}
+                            <form method="POST" action="{{ route('admin.restaurants.set-active', $restaurant) }}" class="flex items-center ml-2">
+                                @csrf @method('PATCH')
+                                <input type="hidden" name="is_active" value="{{ $restaurant->is_active ? 0 : 1 }}">
+                                <input type="checkbox" role="switch" class="ui-switch" autocomplete="off" @checked($restaurant->is_active)
+                                       title="{{ $restaurant->is_active ? '啟用中，點一下停用' : '已停用，點一下啟用' }}" aria-label="啟用 {{ $restaurant->name }}"
+                                       onchange="if (this.checked || confirm(@js($confirm))) { this.form.submit() } else { this.checked = true }">
+                            </form>
                         </div>
                         @endif
                     </div>

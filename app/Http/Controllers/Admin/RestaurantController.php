@@ -169,7 +169,7 @@ class RestaurantController extends Controller
             $restaurant->restore();
         }
 
-        return redirect()->route('admin.restaurants.index')->with('success', "「{$restaurant->name}」已還原，目前是停用狀態，確認後再按「啟用」。");
+        return redirect()->route('admin.restaurants.index')->with('success', "「{$restaurant->name}」已還原，目前是停用狀態，確認後再打開右邊的開關。");
     }
 
     /** 停用時，提醒管理員還有哪些已下單的進行中排程要處理 */
