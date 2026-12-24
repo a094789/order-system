@@ -8,7 +8,11 @@ return [
     'lowercase' => ':attribute 必須是小寫。',
     'max' => [
         'string' => ':attribute 不可超過 :max 個字元。',
+        'file' => ':attribute 的檔案太大，最大 '.\App\Support\ImageUpload::MAX_MB.'MB。',
     ],
+    'mimetypes' => ':attribute 只能上傳 JPG、PNG 或 WebP 圖片。',
+    'extensions' => ':attribute 只能上傳 JPG、PNG 或 WebP 圖片。',
+    'uploaded' => ':attribute 上傳失敗，檔案可能太大。',
     'min' => [
         'string' => ':attribute 至少需要 :min 個字元。',
     ],
@@ -32,6 +36,8 @@ return [
         'category' => '分類',
         'image' => '圖片',
         'menu_images' => '菜單圖片',
+        'menu_images.*' => '菜單圖片',
+        'menu_image' => '菜單圖片',
         'quantity' => '數量',
         'date' => '日期',
         'user_id' => '用戶',

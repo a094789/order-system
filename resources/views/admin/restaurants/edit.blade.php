@@ -35,8 +35,9 @@
                     </div>
                     <input type="hidden" name="remove_image" id="rm_cover" value="0">
                 @endif
-                <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="ui-file w-full">
-                <p class="ui-hint">支援 JPG、PNG、WebP，最大 5MB</p>
+                <x-ui.file name="image" class="w-full" />
+                <p class="ui-hint">支援 JPG、PNG、WebP，最大 {{ \App\Support\ImageUpload::MAX_MB }}MB</p>
+                @error('image') <p class="ui-error">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label class="ui-label">公休日</label>
@@ -92,14 +93,16 @@
                       action="{{ route('admin.restaurants.menu-images.store', $restaurant) }}"
                       enctype="multipart/form-data">
                     @csrf
-                    <div class="flex items-center gap-3">
-                        <input type="file" name="menu_image" accept="image/jpeg,image/png,image/webp"
-                               class="text-sm text-ink-2"
-                               onchange="this.form.submit()">
-                        <span class="text-xs text-ink-3">
-                            {{ $restaurant->menuImages->count() }}/3 張，選取後自動上傳
-                        </span>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="ui-btn cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-tint outline-offset-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L8 8m4-4l4 4M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+                            <span>上傳菜單圖片</span>
+                            <x-ui.file name="menu_image" class="sr-only"
+                                       onchange="if (this.files.length) { this.previousElementSibling.textContent = '上傳中…'; this.form.submit(); }" />
+                        </label>
+                        <span class="text-[13px] text-ink-2">已有 {{ $restaurant->menuImages->count() }}/3 張，選好後自動上傳</span>
                     </div>
+                    <p class="ui-hint">支援 JPG、PNG、WebP，最大 {{ \App\Support\ImageUpload::MAX_MB }}MB</p>
                     @error('menu_image') <p class="ui-error">{{ $message }}</p> @enderror
                 </form>
             @else

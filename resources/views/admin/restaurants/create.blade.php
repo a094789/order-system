@@ -21,13 +21,14 @@
             </div>
             <div>
                 <label class="ui-label">餐廳封面圖片</label>
-                <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="ui-file w-full">
-                <p class="ui-hint">支援 JPG、PNG、WebP，最大 5MB</p>
+                <x-ui.file name="image" class="w-full" />
+                <p class="ui-hint">支援 JPG、PNG、WebP，最大 {{ \App\Support\ImageUpload::MAX_MB }}MB</p>
+                @error('image') <p class="ui-error">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label class="ui-label">菜單圖片（最多 3 張）</label>
-                <input type="file" name="menu_images[]" accept="image/jpeg,image/png,image/webp" multiple class="ui-file w-full">
-                <p class="ui-hint">可一次選取 1–3 張，支援 JPG、PNG、WebP，最大 5MB</p>
+                <x-ui.file name="menu_images[]" multiple class="w-full" />
+                <p class="ui-hint">可一次選取 1–3 張，支援 JPG、PNG、WebP，每張最大 {{ \App\Support\ImageUpload::MAX_MB }}MB</p>
                 @error('menu_images') <p class="ui-error">{{ $message }}</p> @enderror
                 @error('menu_images.*') <p class="ui-error">{{ $message }}</p> @enderror
             </div>

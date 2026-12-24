@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DailySchedule;
 use App\Models\Restaurant;
 use App\Models\RestaurantImage;
+use App\Support\ImageUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -59,16 +60,20 @@ class RestaurantController extends Controller
             'name'         => 'required|string|max:20',
             'description'  => 'nullable|string|max:20',
             'phone'        => 'nullable|string|max:20',
-            'image'        => 'nullable|file|mimetypes:image/jpeg,image/jpg,image/png,image/x-png,image/webp|max:20480',
+            'image'        => ['nullable', ...ImageUpload::rules()],
             'menu_images'  => 'nullable|array|max:3',
-            'menu_images.*'=> 'file|mimetypes:image/jpeg,image/jpg,image/png,image/x-png,image/webp|max:20480',
+            'menu_images.*'=> ImageUpload::rules(),
             'is_active'     => 'boolean',
             'closed_days'   => 'nullable|array',
             'closed_days.*' => 'integer|min:0|max:6',
         ]);
 
-        if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('restaurants', 'public');
+        // 全部轉檔成功才開始存檔與建立餐廳，避免只做到一半
+        $cover = $request->hasFile('image') ? ImageUpload::toWebp($request->file('image'), 'image') : null;
+        $menus = array_map(fn ($file) => ImageUpload::toWebp($file, 'menu_images'), array_values($request->file('menu_images', [])));
+
+        if ($cover) {
+            $data['image_path'] = ImageUpload::put($cover, 'restaurants');
         }
 
         $data['is_active']   = $request->boolean('is_active', true);
@@ -77,13 +82,8 @@ class RestaurantController extends Controller
 
         $restaurant = Restaurant::create($data);
 
-        if ($request->hasFile('menu_images')) {
-            foreach ($request->file('menu_images') as $i => $file) {
-                $restaurant->menuImages()->create([
-                    'image_path' => $file->store('restaurant-menus', 'public'),
-                    'sort_order' => $i,
-                ]);
-            }
+        foreach ($menus as $i => $webp) {
+            $restaurant->menuImages()->create(['image_path' => ImageUpload::put($webp, 'restaurant-menus'), 'sort_order' => $i]);
         }
 
         return redirect()->route('admin.restaurants.index')->with('success', '餐廳已新增。');
@@ -101,23 +101,26 @@ class RestaurantController extends Controller
             'name'         => 'required|string|max:20',
             'description'  => 'nullable|string|max:20',
             'phone'        => 'nullable|string|max:20',
-            'image'        => 'nullable|file|mimetypes:image/jpeg,image/jpg,image/png,image/x-png,image/webp|max:20480',
+            'image'        => ['nullable', ...ImageUpload::rules()],
             'is_active'     => 'boolean',
             'remove_image'  => 'nullable|boolean',
             'closed_days'   => 'nullable|array',
             'closed_days.*' => 'integer|min:0|max:6',
         ]);
 
+        // 先轉檔，失敗時原本的圖片還在
+        $cover = $request->hasFile('image') ? ImageUpload::toWebp($request->file('image'), 'image') : null;
+
         if ($request->boolean('remove_image') && $restaurant->image_path) {
             Storage::disk('public')->delete($restaurant->image_path);
             $data['image_path'] = null;
         }
 
-        if ($request->hasFile('image')) {
+        if ($cover) {
             if ($restaurant->image_path) {
                 Storage::disk('public')->delete($restaurant->image_path);
             }
-            $data['image_path'] = $request->file('image')->store('restaurants', 'public');
+            $data['image_path'] = ImageUpload::put($cover, 'restaurants');
         }
 
         $data['is_active']   = $request->boolean('is_active');
@@ -194,11 +197,11 @@ class RestaurantController extends Controller
             return back()->withErrors(['menu_image' => '最多上傳 3 張菜單圖片。']);
         }
 
-        $request->validate(['menu_image' => 'required|file|mimetypes:image/jpeg,image/jpg,image/png,image/x-png,image/webp|max:20480']);
+        $request->validate(['menu_image' => ['required', ...ImageUpload::rules()]]);
 
         $nextSort = $restaurant->menuImages()->max('sort_order') + 1;
         $restaurant->menuImages()->create([
-            'image_path' => $request->file('menu_image')->store('restaurant-menus', 'public'),
+            'image_path' => ImageUpload::put(ImageUpload::toWebp($request->file('menu_image'), 'menu_image'), 'restaurant-menus'),
             'sort_order' => $nextSort,
         ]);
 

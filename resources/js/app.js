@@ -205,3 +205,29 @@ window.dateRange = function ({ from = '', to = '', single = false, max = null, p
         },
     };
 };
+
+/**
+ * 選圖片時先檢查（<x-ui.file>）：太大或不是圖片就提醒並清掉，不用等上傳完才知道。伺服器仍會再檢查一次。
+ * 用 capture 才會比欄位自己的 onchange（自動送出）先執行。
+ */
+document.addEventListener('change', (e) => {
+    const input = e.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !input.dataset.maxMb) return;
+
+    const MB = 1024 * 1024;
+    const max = Number(input.dataset.maxMb);
+    const files = [...input.files];
+    const wrong = files.find((f) => !input.accept.split(',').includes(f.type));
+    const big = files.find((f) => f.size > max * MB);
+    // 正式站的 nginx 一次最多收 10MB，留一點給其他欄位
+    const total = [...(input.form?.querySelectorAll('input[type=file]') ?? [input])].flatMap((i) => [...i.files]).reduce((sum, f) => sum + f.size, 0);
+
+    const message = wrong ? `「${wrong.name}」不是可以上傳的圖片，請選 JPG、PNG 或 WebP。`
+        : big ? `「${big.name}」超過 ${max}MB，請換一張或先縮小。`
+        : total > 9.5 * MB ? '這次選的圖片合計太大（上限約 9MB），請分次上傳。' : '';
+    if (!message) return;
+
+    e.stopImmediatePropagation();
+    input.value = '';
+    alert(message);
+}, true);
