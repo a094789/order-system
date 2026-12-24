@@ -160,8 +160,8 @@ window.dateRange = function ({ from = '', to = '', single = false, min = null, m
                     selectedWeekends: [],
                     selectedTheme: 'light', // 顏色由 app.css 決定，深淺色共用
                     selectionDatesMode: single ? 'single' : 'multiple-ranged',
-                    selectionMonthsMode: 'only-arrows',
-                    selectionYearsMode: 'only-arrows',
+                    selectionMonthsMode: true, // 點標題的年份、月份可以直接選
+                    selectionYearsMode: true,
                     enableDateToggle: false,
                     enableMonthChangeOnDayClick: false,
                     displayDatesOutside: false,
@@ -171,7 +171,10 @@ window.dateRange = function ({ from = '', to = '', single = false, min = null, m
                     selectedDates: picked.length === 2 ? [`${picked[0]}:${picked[1]}`] : picked,
                     selectedMonth: month - 1,
                     selectedYear: year,
-                    labels: { application: '月曆', navigation: '切換月份', month: '月份', year: '年份', dates: '日期', arrowNext: { month: '下個月' }, arrowPrev: { month: '上個月' } },
+                    labels: {
+                        application: '月曆', navigation: '切換月份', month: '選擇月份', months: '月份', year: '選擇年份', years: '年份', dates: '日期',
+                        arrowNext: { month: '下個月', year: '後面的年份' }, arrowPrev: { month: '上個月', year: '前面的年份' },
+                    },
                     onClickDate: (self) => this._pick([...self.context.selectedDates]),
                 });
                 cal.init();

@@ -384,14 +384,26 @@ body { background-color: var(--color-canvas); font-size: 14px; line-height: 1.55
 [data-vc=calendar] [data-vc=column] { min-width: 0; }
 /* 標題顯示成「2026年 12月」 */
 [data-vc=calendar] [data-vc-header=content] { display: flex; flex-direction: row-reverse; justify-content: center; gap: 4px; font-size: 15px; font-weight: 600; color: var(--color-ink); }
-[data-vc=calendar] [data-vc=month], [data-vc=calendar] [data-vc=year] { padding: 0; font-size: inherit; font-weight: inherit; color: inherit; }
+[data-vc=calendar] [data-vc=month], [data-vc=calendar] [data-vc=year] { display: inline-flex; align-items: center; height: 32px; padding: 0 6px; border-radius: 8px; font-size: inherit; font-weight: inherit; color: inherit; }
+[data-vc=calendar] [data-vc=month]:hover, [data-vc=calendar] [data-vc=year]:hover { background-color: var(--color-fill); }
 [data-vc=calendar] [data-vc=year]::after { content: '年'; }
+/* 小箭頭：提示年份、月份可以點 */
+[data-vc=calendar] [data-vc=month]::before, [data-vc=calendar] [data-vc=year]::before {
+    content: ''; order: 1; width: 12px; height: 12px; margin-left: 3px; background-color: var(--color-ink-2);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 [data-vc=calendar] [data-vc-arrow] { width: 36px; height: 36px; border-radius: 8px; color: var(--color-ink-2); }
 [data-vc=calendar] [data-vc-arrow]:hover { background-color: var(--color-fill); color: var(--color-ink); }
 [data-vc=calendar] [data-vc-arrow]::before {
     background-color: currentColor;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") center / 18px no-repeat;
 }
+/* 點標題後的月份、年份清單；高度和日期差不多，切換時視窗不會跳動 */
+[data-vc=calendar] [data-vc=months], [data-vc=calendar] [data-vc=years] { min-height: 224px; row-gap: 4px; }
+[data-vc=calendar] [data-vc-months-month], [data-vc=calendar] [data-vc-years-year] { height: 44px; border-radius: 8px; background-color: transparent; color: var(--color-ink); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+[data-vc=calendar] [data-vc-months-month]:hover, [data-vc=calendar] [data-vc-years-year]:hover { background-color: var(--color-fill); }
+[data-vc=calendar] [data-vc-months-month-selected], [data-vc=calendar] [data-vc-years-year-selected] { background-color: var(--color-tint-fill) !important; color: #fff; }
+[data-vc=calendar] [data-vc-months-month]:disabled, [data-vc=calendar] [data-vc-years-year]:disabled { color: var(--color-ink-3); opacity: .5; }
 [data-vc=calendar] [data-vc-week-day] { font-size: 12px; font-weight: 500; color: var(--color-ink-2); }
 [data-vc=calendar] [data-vc-date] { padding: 1px 0; }
 [data-vc=calendar] [data-vc-date-btn] { height: 38px; min-width: 38px; border: 1px solid transparent; border-radius: 9999px; background-color: transparent; color: var(--color-ink); font-size: 14px; font-variant-numeric: tabular-nums; }
