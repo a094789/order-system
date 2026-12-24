@@ -1,7 +1,7 @@
 <x-app-layout title="訂單管理">
     @php
         $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
-        $hasFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo) || ($status ?? '') !== '' || $number !== '';
+        $hasFilters = !empty($restaurantId) || !empty($dateFrom) || !empty($dateTo) || ($status ?? '') !== '' || $number !== '';
         $sortLink = fn ($key) => request()->fullUrlWithQuery(['sort' => $key, 'dir' => ($sort === $key && $dir === 'desc') ? 'asc' : 'desc', 'page' => 1]);
     @endphp
     <x-ui.page :back="route('admin.dashboard')" back-label="後台">
@@ -77,10 +77,10 @@
 
             {{-- 排程列表 --}}
             <section class="min-w-0">
-                <x-ui.filter :reset="route('admin.schedules.index')" :active="$hasFilters">
+                <x-ui.filter :reset="route('admin.schedules.index')" :active="$hasFilters" :cols="2">
                     <div>
-                        <label for="f-search" class="ui-label">餐廳名稱</label>
-                        <input id="f-search" type="search" name="search" value="{{ $search ?? '' }}" placeholder="搜尋餐廳" class="ui-input">
+                        <label for="f-restaurant" class="ui-label">餐廳</label>
+                        <x-ui.restaurant-select id="f-restaurant" :restaurants="$filterRestaurants" :value="$restaurantId" />
                     </div>
                     <div>
                         <label for="f-id" class="ui-label">訂單編號</label>
@@ -95,12 +95,8 @@
                         </x-ui.select>
                     </div>
                     <div>
-                        <label for="f-from" class="ui-label">用餐日期（起）</label>
-                        <input id="f-from" type="date" name="date_from" value="{{ $dateFrom ?? '' }}" class="ui-input">
-                    </div>
-                    <div>
-                        <label for="f-to" class="ui-label">用餐日期（訖）</label>
-                        <input id="f-to" type="date" name="date_to" value="{{ $dateTo ?? '' }}" class="ui-input">
+                        <label for="f-date" class="ui-label">用餐日期</label>
+                        <x-ui.date-range id="f-date" from="date_from" to="date_to" :start="$dateFrom" :end="$dateTo" />
                     </div>
                     <x-slot:trailing>
                         <div class="flex items-center gap-3">

@@ -66,13 +66,11 @@ class StatsTest extends TestCase
             ->assertSeeInOrder(['餐廳排行', '熱門品項', '飲料偏好'])->assertDontSee('錢包餘額合計')
             ->assertDontSee('每日趨勢')->assertDontSee('下單星期')->assertDontSee('下單時段')->assertDontSee('消費排行')->assertDontSee('沒有訂餐');
 
-        foreach (['this_week', 'last_month', 'last_30', 'this_year'] as $preset) {
-            $this->actingAs($admin)->get(route('admin.stats.index', ['preset' => $preset]))->assertOk();
-        }
-
-        $this->actingAs($admin)->get(route('admin.stats.index', [
-            'preset' => 'custom', 'from' => today()->subYear()->toDateString(), 'to' => today()->subMonths(2)->toDateString(),
-        ]))->assertOk()->assertSee('這段期間沒有資料');
+        // 期間只留「新增至今」（預設）和「今年」；今年才和去年同期比較
+        $this->actingAs($admin)->get(route('admin.stats.index'))
+            ->assertSee('餐廳新增至今')->assertDontSee('本月')->assertDontSee('自訂')->assertDontSee('去年同期');
+        $this->actingAs($admin)->get(route('admin.stats.index', ['preset' => 'this_year']))->assertOk()->assertSee('$350')->assertSee('去年同期');
+        $this->actingAs($admin)->get(route('admin.stats.index', ['preset' => 'last_month']))->assertOk()->assertSee('$350'); // 舊網址當成預設
 
         $this->actingAs($admin)->get(route('admin.stats.index', ['restaurant_id' => $schedule->restaurant_id + 999]))
             ->assertOk()->assertDontSee('$350');
@@ -94,5 +92,21 @@ class StatsTest extends TestCase
     public function test_regular_users_cannot_see_stats(): void
     {
         $this->actingAs($this->member())->get(route('admin.stats.index'))->assertForbidden();
+    }
+
+    public function test_since_added_starts_from_the_selected_restaurant(): void
+    {
+        [$schedule] = $this->openSchedule();
+        [$other] = $this->openSchedule();
+        $schedule->restaurant->forceFill(['created_at' => '2024-03-05 09:00'])->save();
+        $other->restaurant->forceFill(['created_at' => '2025-06-07 09:00'])->save();
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get(route('admin.stats.index'))->assertSee('2024/3/5 –');
+        $this->actingAs($admin)->get(route('admin.stats.index', ['restaurant_id' => $other->restaurant_id]))->assertSee('2025/6/7 –');
+
+        // 有更早的用餐日就從那天算
+        $other->newQuery()->whereKey($other->id)->update(['date' => '2025-06-01']);
+        $this->actingAs($admin)->get(route('admin.stats.index', ['restaurant_id' => $other->restaurant_id]))->assertSee('2025/6/1 –');
     }
 }

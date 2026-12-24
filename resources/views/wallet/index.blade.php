@@ -16,14 +16,10 @@
 
         <h2 class="mb-3 text-[16px] font-semibold text-ink">交易明細</h2>
 
-        <x-ui.filter :reset="route('wallet.index')" :active="$hasFilters">
+        <x-ui.filter :reset="route('wallet.index')" :active="$hasFilters" :cols="2">
             <div>
-                <label for="f-from" class="ui-label">交易日期（起）</label>
-                <input id="f-from" type="date" name="date_from" value="{{ $dateFrom }}" class="ui-input">
-            </div>
-            <div>
-                <label for="f-to" class="ui-label">交易日期（訖）</label>
-                <input id="f-to" type="date" name="date_to" value="{{ $dateTo }}" class="ui-input">
+                <label for="f-date" class="ui-label">交易日期</label>
+                <x-ui.date-range id="f-date" from="date_from" to="date_to" :start="$dateFrom" :end="$dateTo" :max="today()->toDateString()" />
             </div>
             <div>
                 <label for="f-type" class="ui-label">交易類型</label>

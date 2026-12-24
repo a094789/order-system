@@ -1,6 +1,6 @@
 <x-app-layout title="儲值管理">
     @php
-        $hasWalletFilters = !empty($search) || !empty($dateFrom) || !empty($dateTo);
+        $hasWalletFilters = !empty($userId) || !empty($dateFrom) || !empty($dateTo);
         $types = ['topup' => ['儲值', 'is-go'], 'deduction' => ['扣款', ''], 'refund' => ['退款', 'is-tint'], 'adjustment' => ['調整', 'is-warn']];
     @endphp
     <x-ui.page :back="route('admin.dashboard')" back-label="後台">
@@ -66,18 +66,19 @@
 
             {{-- 交易紀錄 --}}
             <section class="min-w-0">
-                <x-ui.filter :reset="route('admin.wallet.index')" :active="$hasWalletFilters">
+                <x-ui.filter :reset="route('admin.wallet.index')" :active="$hasWalletFilters" :cols="2">
                     <div>
-                        <label for="f-search" class="ui-label">用戶</label>
-                        <input id="f-search" type="search" name="search" value="{{ $search ?? '' }}" placeholder="姓名或 Email" class="ui-input">
+                        <label for="f-user" class="ui-label">用戶</label>
+                        <x-ui.select id="f-user" name="user_id" :searchable="true" search-placeholder="輸入姓名或 Email">
+                            <option value="">全部用戶</option>
+                            @foreach($filterUsers as $u)
+                                <option value="{{ $u->id }}" @selected($userId === $u->id)>{{ $u->name }}（{{ $u->email }}）{{ $u->is_active ? '' : '・停用' }}</option>
+                            @endforeach
+                        </x-ui.select>
                     </div>
                     <div>
-                        <label for="f-from" class="ui-label">交易日期（起）</label>
-                        <input id="f-from" type="date" name="date_from" value="{{ $dateFrom ?? '' }}" class="ui-input">
-                    </div>
-                    <div>
-                        <label for="f-to" class="ui-label">交易日期（訖）</label>
-                        <input id="f-to" type="date" name="date_to" value="{{ $dateTo ?? '' }}" class="ui-input">
+                        <label for="f-date" class="ui-label">交易日期</label>
+                        <x-ui.date-range id="f-date" from="date_from" to="date_to" :start="$dateFrom" :end="$dateTo" :max="today()->toDateString()" />
                     </div>
                     <x-slot:trailing>
                         <x-ui.per-page :per-page="$perPage ?? 10" :all="$perPageAll ?? false" :options="[10, 20, 50, 100]" />
@@ -85,7 +86,7 @@
                 </x-ui.filter>
 
                 @if($transactions->isEmpty())
-                    <x-ui.empty>@if($search)找不到符合「{{ $search }}」的交易記錄。@else還沒有交易記錄。@endif</x-ui.empty>
+                    <x-ui.empty>@if($hasWalletFilters)找不到符合篩選條件的交易記錄。@else還沒有交易記錄。@endif</x-ui.empty>
                 @else
                     <div class="ui-card">
                         @foreach($transactions as $tx)

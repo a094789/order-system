@@ -26,12 +26,9 @@ class WalletController extends Controller
 
         $query = WalletTransaction::with(['user', 'creator']);
 
-        if ($search = $request->input('search')) {
-            $query->whereHas('user', function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%')
-                  ->orWhere('email', 'like', '%' . $search . '%');
-            });
-        }
+        $userId = $request->integer('user_id') ?: null;
+        if ($userId) $query->where('user_id', $userId);
+        $filterUsers = User::orderByDesc('is_active')->orderBy('name')->get(['id', 'name', 'email', 'is_active']); // 停用的也能查
 
         $dateFrom = $request->input('date_from', '');
         $dateTo   = $request->input('date_to', '');
@@ -45,7 +42,7 @@ class WalletController extends Controller
             ? $query->latest()->get()
             : $query->latest()->paginate($perPage)->withQueryString();
 
-        return view('admin.wallet.index', compact('users', 'usersJson', 'transactions', 'search', 'dateFrom', 'dateTo', 'perPage', 'perPageAll'));
+        return view('admin.wallet.index', compact('users', 'usersJson', 'transactions', 'userId', 'filterUsers', 'dateFrom', 'dateTo', 'perPage', 'perPageAll'));
     }
 
     public function store(Request $request)

@@ -64,9 +64,13 @@ class Order extends Model
         return self::active()->with('items')->where('user_id', $userId)->whereIn('daily_schedule_id', $scheduleIds)->get()
             ->toBase()
             ->groupBy('daily_schedule_id')
-            ->map(fn ($orders) => $orders->flatMap->items
-                ->map(fn ($i) => $i->displayName().($i->quantity > 1 ? '×'.$i->quantity : ''))
-                ->implode('、'));
+            ->map(fn ($orders) => $orders->map->itemsText()->implode('、'));
+    }
+
+    /** 點了什麼的一行摘要，例如「雞腿飯×2、紅茶」 */
+    public function itemsText(): string
+    {
+        return $this->items->map(fn (OrderItem $i) => $i->displayName().($i->quantity > 1 ? '×'.$i->quantity : ''))->implode('、');
     }
 
     /** 本人現在能不能修改或取消這筆點餐 */

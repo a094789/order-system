@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Support\ActivityText;
 use Illuminate\Http\Request;
 
 class ActivityLogController extends Controller
@@ -35,6 +36,8 @@ class ActivityLogController extends Controller
             ? $query->get()
             : $query->paginate($perPage)->withQueryString();
 
-        return view('admin.activity-logs.index', compact('logs','search','dateFrom','dateTo','action','perPage','perPageAll'));
+        $texts = ActivityText::forDisplay($perPageAll ? $logs : $logs->items());
+
+        return view('admin.activity-logs.index', compact('logs','texts','search','dateFrom','dateTo','action','perPage','perPageAll'));
     }
 }

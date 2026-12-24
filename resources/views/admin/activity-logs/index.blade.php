@@ -5,18 +5,14 @@
         $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
     @endphp
     <x-ui.page :back="route('admin.dashboard')" back-label="後台">
-        <x-ui.filter :reset="route('admin.activity-logs.index')" :active="$hasFilters" :cols="4">
+        <x-ui.filter :reset="route('admin.activity-logs.index')" :active="$hasFilters" :cols="3">
             <div>
                 <label for="f-search" class="ui-label">關鍵字</label>
                 <input id="f-search" type="search" name="search" value="{{ $search ?? '' }}" placeholder="姓名、帳號或描述" class="ui-input">
             </div>
             <div>
-                <label for="f-from" class="ui-label">日期（起）</label>
-                <input id="f-from" type="date" name="date_from" value="{{ $dateFrom ?? '' }}" class="ui-input">
-            </div>
-            <div>
-                <label for="f-to" class="ui-label">日期（訖）</label>
-                <input id="f-to" type="date" name="date_to" value="{{ $dateTo ?? '' }}" class="ui-input">
+                <label for="f-date" class="ui-label">日期</label>
+                <x-ui.date-range id="f-date" from="date_from" to="date_to" :start="$dateFrom" :end="$dateTo" :max="today()->toDateString()" />
             </div>
             <div>
                 <label for="f-action" class="ui-label">操作類型</label>
@@ -43,11 +39,11 @@
                 <h2 class="ui-section num">{{ $date->isToday() ? '今天・' : ($date->isYesterday() ? '昨天・' : '') }}{{ $date->format('Y年n月j日') }}（{{ $weekDays[$date->dayOfWeek] }}）</h2>
                 <div class="ui-card mb-6">
                     @foreach($dayLogs as $log)
-                        @php [$label, $tone] = $actions[$log->action] ?? ['刪除', 'is-stop']; @endphp
+                        @php ['label' => $label, 'tone' => $tone, 'text' => $text] = $texts[$log->id]; @endphp
                         <div class="ui-row flex items-start gap-3">
                             <span class="ui-badge {{ $tone }} mt-0.5">{{ $label }}</span>
                             <div class="flex-1 min-w-0">
-                                <p class="text-[14px] text-ink break-words">{{ $log->description }}</p>
+                                <p class="text-[14px] text-ink break-words">{{ $text }}</p>
                                 <p class="mt-0.5 text-[13px] text-ink-2 truncate">
                                     {{ $log->user_name ?? '（已刪除）' }}@if($log->user_email)<span class="text-ink-3">・{{ $log->user_email }}</span>@endif
                                 </p>

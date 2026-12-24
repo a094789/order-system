@@ -8,18 +8,7 @@
                         <button type="button" @click="toggleStatus('{{ $key }}')" :aria-pressed="filters.{{ $key }}.toString()"
                                 :class="filters.{{ $key }} && 'is-on'" class="ui-btn ui-btn-sm">{{ $label }}</button>
                     @endforeach
-                    <button type="button" @click="dateOpen = !dateOpen" :aria-expanded="dateOpen.toString()"
-                            :class="(dateFrom || dateTo) && 'is-on'" class="ui-btn ui-btn-sm ml-auto">
-                        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <span x-text="(dateFrom || dateTo) ? ((dateFrom || '…').slice(5).replace('-', '/') + '–' + (dateTo || '…').slice(5).replace('-', '/')) : '日期'"></span>
-                    </button>
-                </div>
-                <div x-show="dateOpen" x-cloak x-transition.opacity class="bg-cell rounded-[12px] px-4 py-3 grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto_1fr_auto] items-center gap-x-3 gap-y-2 text-[14px]">
-                    <label for="date-from" class="text-ink-2">從</label>
-                    <input id="date-from" type="date" x-model="dateFrom" class="ui-input">
-                    <label for="date-to" class="text-ink-2">到</label>
-                    <input id="date-to" type="date" x-model="dateTo" class="ui-input">
-                    <button type="button" x-show="dateFrom || dateTo" @click="dateFrom = ''; dateTo = ''" class="col-span-2 sm:col-span-1 justify-self-end text-tint">清除</button>
+                    <x-ui.date-range button="ui-btn ui-btn-sm" placeholder="日期" class="ml-auto" x-on:range="dateFrom = $event.detail.from; dateTo = $event.detail.to" />
                 </div>
             </div>
 
@@ -63,7 +52,6 @@
 function menuFilter() {
     return {
         filters: { orderable: true, preview: true, passed: false },
-        dateOpen: false,
         dateFrom: '',
         dateTo: '',
         hasMore: false,

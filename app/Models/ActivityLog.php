@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ActivityText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Request;
 
@@ -41,74 +42,21 @@ class ActivityLog extends Model
         $typeName   = $typeNames[$type] ?? $type;
         $actionName = $label ?? $actionNames[$action] ?? $action;
 
-        if ($type === 'WalletTransaction') {
-            $sign = $model->amount >= 0 ? '+' : '';
-            $identifier = '：$'.$sign.number_format($model->amount, 0);
-            if ($model->note) $identifier .= '（'.$model->note.'）';
-        } elseif ($type === 'Order') {
-            $scheduleInfo = '';
-            if ($model->daily_schedule_id) {
-                try {
-                    $s = $model->dailySchedule()->with('restaurant')->first();
-                    if ($s) $scheduleInfo = '（'.$s->restaurant->name.' '.$s->date->format('m/d').'）';
-                } catch (\Throwable $e) {}
-            }
-            $identifier = '：#'.($model->id ?? '?').'（$'.number_format($model->total_amount ?? 0, 0).'）'.$scheduleInfo;
-        } elseif ($type === 'MenuItem') {
-            $identifier = '：'.$model->name;
-            try {
-                $r = $model->restaurant()->first();
-                if ($r) $identifier .= '（'.$r->name.'）';
-            } catch (\Throwable $e) {}
-        } elseif ($type === 'DailySchedule') {
-            try {
-                $r = $model->restaurant()->first();
-                $rName = $r ? $r->name : '?';
-            } catch (\Throwable $e) { $rName = '?'; }
-            $dateStr = $model->date ? $model->date->format('m/d') : '?';
-            $identifier = '：'.($model->number ?? '#'.$model->id).' '.$rName.' '.$dateStr;
-        } elseif ($type === 'SsoException') {
-            $identifier = '：'.$model->account.($model->note ? '（'.$model->note.'）' : '');
-        } elseif ($type === 'SsoRequest') {
-            $identifier = '：'.$model->account.' '.$model->name;
-        } elseif (isset($model->name)) {
-            $identifier = '：'.$model->name;
-        } else {
-            $identifier = '：#'.($model->id ?? '?');
-        }
-
-        $desc = $actionName.$typeName.$identifier;
-
-        $skip = ['updated_at','created_at','remember_token','password','balance'];
-
-        if ($action === 'update' && !empty($dirty)) {
-            $fields = array_diff(array_keys($dirty), $skip);
-            if (!empty($fields)) {
-                $parts = [];
-                foreach ($fields as $field) {
-                    if (array_key_exists($field, $original)) {
-                        $oldVal = $original[$field];
-                        $newVal = $dirty[$field];
-                        $oldVal = static::displayValue($oldVal);
-                        $newVal = static::displayValue($newVal);
-                        $oldVal = mb_strlen((string)$oldVal) > 30 ? mb_substr((string)$oldVal, 0, 30).'…' : (string)$oldVal;
-                        $newVal = mb_strlen((string)$newVal) > 30 ? mb_substr((string)$newVal, 0, 30).'…' : (string)$newVal;
-                        $parts[] = $field.': '.$oldVal.' → '.$newVal;
-                    } else {
-                        $parts[] = $field;
-                    }
-                }
-                $desc .= '（'.implode('、', $parts).'）';
-            }
-        }
-
-        $skipForProps = ['updated_at','created_at','remember_token','password'];
         $changes = [];
-        foreach (array_diff(array_keys($dirty), $skipForProps) as $field) {
-            $changes[$field] = [
-                'old' => static::storableValue($original[$field] ?? null),
-                'new' => static::storableValue($dirty[$field]),
-            ];
+        foreach (array_diff(array_keys($dirty), ['updated_at', 'created_at', 'balance']) as $field) {
+            $secret = in_array($field, ActivityText::SECRETS, true);
+            $store = fn ($value) => $secret ? (blank($value) ? null : '（不記錄內容）') : static::storableValue($value);
+            $changes[$field] = ['old' => $store($original[$field] ?? null), 'new' => $store($dirty[$field])];
+        }
+
+        $desc = match ($type) {
+            'Order' => ActivityText::order($action, static::placeOf($model->dailySchedule), (string) $model->total_amount, $changes,
+                $model->user_id === $user->id ? null : $model->user?->name),
+            'WalletTransaction' => ActivityText::wallet($model->user?->name, $model->amount, $model->note),
+            default => $actionName.$typeName.'：'.static::identify($type, $model),
+        };
+        if ($action === 'update' && $type !== 'Order' && ($detail = ActivityText::changes($type, $changes)) !== '') {
+            $desc .= '，'.$detail;
         }
 
         static::create([
@@ -124,15 +72,19 @@ class ActivityLog extends Model
         ]);
     }
 
-    /** 記錄說明用的文字：布林轉是／否，陣列（JSON 欄位）與列舉轉成可讀文字 */
-    protected static function displayValue(mixed $value): string
+    private static function placeOf(?DailySchedule $schedule): string
     {
-        $value = static::storableValue($value);
+        return ActivityText::place($schedule?->restaurant?->name, $schedule?->date?->format('m/d'));
+    }
 
-        return match (true) {
-            is_bool($value) => $value ? '是' : '否',
-            is_array($value) => $value === [] ? '[]' : implode('、', array_map('strval', $value)),
-            default => (string) $value,
+    private static function identify(string $type, $model): string
+    {
+        return match ($type) {
+            'MenuItem' => $model->name.($model->restaurant ? '（'.$model->restaurant->name.'）' : ''),
+            'DailySchedule' => $model->number.' '.static::placeOf($model),
+            'SsoException' => $model->account.($model->note ? '（'.$model->note.'）' : ''),
+            'SsoRequest' => $model->account.' '.$model->name,
+            default => $model->name ?? '#'.$model->id,
         };
     }
 

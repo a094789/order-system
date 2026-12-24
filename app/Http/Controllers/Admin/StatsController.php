@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\DailySchedule;
 use App\Models\Order;
 use App\Models\Restaurant;
 use App\Support\OrderStats;
@@ -13,12 +14,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class StatsController extends Controller
 {
     public const PRESETS = [
-        'this_week' => '本週',
-        'this_month' => '本月',
-        'last_month' => '上個月',
-        'last_30' => '最近 30 天',
+        'all' => '餐廳新增至今',
         'this_year' => '今年',
-        'custom' => '自訂',
     ];
 
     public function index(Request $request)
@@ -77,43 +74,28 @@ class StatsController extends Controller
     /** @return array{0: OrderStats, 1: array} */
     private function stats(Request $request): array
     {
-        $data = $request->validate([
-            'preset' => 'nullable|in:'.implode(',', array_keys(self::PRESETS)),
-            'from' => 'nullable|date',
-            'to' => 'nullable|date',
-            'restaurant_id' => 'nullable|integer',
-        ]);
+        $request->validate(['restaurant_id' => 'nullable|integer']);
+        $restaurantId = $request->integer('restaurant_id') ?: null;
+        // 舊網址的「本月」等期間已經拿掉，一律當成預設
+        $preset = array_key_exists((string) $request->input('preset'), self::PRESETS) ? $request->input('preset') : 'all';
 
-        $preset = $data['preset'] ?? 'this_month';
-        $today = today();
-        [$from, $to] = match ($preset) {
-            'this_week' => [$today->copy()->startOfWeek(), $today->copy()->endOfWeek()],
-            'last_month' => [$today->copy()->subMonthNoOverflow()->startOfMonth(), $today->copy()->subMonthNoOverflow()->endOfMonth()],
-            'last_30' => [$today->copy()->subDays(29), $today->copy()],
-            'this_year' => [$today->copy()->startOfYear(), $today->copy()->endOfYear()],
-            'custom' => [
-                Carbon::parse($data['from'] ?? $today->copy()->startOfMonth())->startOfDay(),
-                Carbon::parse($data['to'] ?? $today)->startOfDay(),
-            ],
-            default => [$today->copy()->startOfMonth(), $today->copy()->endOfMonth()],
-        };
-        $from = $from->startOfDay();
-        $to = $to->startOfDay();
+        $to = today();
+        $from = $preset === 'this_year' ? $to->copy()->startOfYear() : $this->since($restaurantId);
 
-        if ($to->lt($from)) {
-            [$from, $to] = [$to, $from];
-        }
-        if ($from->diffInDays($to) > 366) {
-            $from = $to->copy()->subDays(366);
-        }
-
-        $restaurantId = isset($data['restaurant_id']) ? (int) $data['restaurant_id'] : null;
-
-        return [new OrderStats($from, $to, $restaurantId), [
+        return [new OrderStats($from, $to, $restaurantId, compareLastYear: $preset === 'this_year'), [
             'preset' => $preset,
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
             'restaurant_id' => $restaurantId,
         ]];
+    }
+
+    /** 餐廳新增的日期（全部餐廳取最早的）；有更早的用餐日就從那天算，訂單才不會漏掉 */
+    private function since(?int $restaurantId): Carbon
+    {
+        $created = Restaurant::withTrashed()->when($restaurantId, fn ($q) => $q->whereKey($restaurantId))->min('created_at');
+        $firstMeal = DailySchedule::withTrashed()->when($restaurantId, fn ($q) => $q->where('restaurant_id', $restaurantId))->min('date');
+
+        return collect([$created, $firstMeal, today()])->filter()->map(fn ($d) => Carbon::parse($d)->startOfDay())->min();
     }
 }

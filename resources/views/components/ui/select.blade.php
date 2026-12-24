@@ -9,7 +9,7 @@
       button      按鈕的樣式，預設 ui-input；小型用 select-ios 等
       class       外層寬度等
 --}}
-@props(['prompt' => false, 'searchable' => null, 'button' => 'ui-input', 'id' => null])
+@props(['prompt' => false, 'searchable' => null, 'button' => 'ui-input', 'id' => null, 'searchPlaceholder' => '搜尋'])
 
 <div x-data="uiSelect({ prompt: @js((bool) $prompt), searchable: @js($searchable) })" {{ $attributes->only('class')->merge(['class' => 'relative']) }}
      @keydown.escape.stop="_close(true)">
@@ -28,7 +28,7 @@
              @keydown.escape.stop="_close(true)" @keydown.down.prevent="_move(1)" @keydown.up.prevent="_move(-1)" @keydown.enter.prevent="_pickHi()"
              :style="_pos" class="fixed z-50 bg-cell rounded-[10px] ring-1 ring-hairline shadow-[0_12px_32px_rgb(0_0_0/0.2)] overflow-hidden">
             <div x-show="_search" class="p-2 border-b border-hairline">
-                <input type="search" x-ref="q" x-model="_q" @input="_hi = 0" placeholder="搜尋" class="ui-input !py-1.5" aria-label="搜尋選項">
+                <input type="search" x-ref="q" x-model="_q" @input="_hi = 0" placeholder="{{ $searchPlaceholder }}" class="ui-input !py-1.5" aria-label="搜尋選項">
             </div>
             <ul x-ref="list" role="listbox" class="max-h-64 overflow-y-auto overscroll-contain p-[5px]" tabindex="-1">
                 <template x-for="(o, i) in _list()" :key="o.v">
@@ -36,7 +36,7 @@
                         <button type="button" @click="_pick(o.v)" @mouseenter="_hi = i" :disabled="o.d"
                                 :class="[i === _hi && 'bg-fill', o.v === _val && 'text-tint font-medium']"
                                 class="w-full flex items-center justify-between gap-3 px-[9px] py-[7px] rounded-[6px] text-[14px] text-ink text-left disabled:text-ink-3">
-                            <span x-text="o.t"></span>
+                            <span class="min-w-0 break-words" x-text="o.t"></span>
                             <svg x-show="o.v === _val" class="w-4 h-4 text-tint shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                         </button>
                     </li>

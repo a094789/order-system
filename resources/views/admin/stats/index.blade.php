@@ -17,35 +17,22 @@
       <div class="space-y-6">
 
         {{-- 篩選：一列 --}}
-        <form method="GET" action="{{ route('admin.stats.index') }}" x-data="{ preset: @js($filters['preset']) }"
+        <form method="GET" action="{{ route('admin.stats.index') }}"
               class="{{ $section }} flex flex-wrap items-end gap-3">
             <label class="text-sm">
                 <span class="ui-label">期間</span>
-                <x-ui.select name="preset" x-model="preset" class="min-w-40">
+                <x-ui.select name="preset" class="min-w-40">
                     @foreach($presets as $value => $label)
                         <option value="{{ $value }}" @selected($filters['preset'] === $value)>{{ $label }}</option>
                     @endforeach
                 </x-ui.select>
             </label>
-            <label class="text-sm" x-show="preset === 'custom'" x-cloak>
-                <span class="ui-label">從</span>
-                <input type="date" name="from" value="{{ $filters['from'] }}" class="ui-input w-auto">
-            </label>
-            <label class="text-sm" x-show="preset === 'custom'" x-cloak>
-                <span class="ui-label">到</span>
-                <input type="date" name="to" value="{{ $filters['to'] }}" class="ui-input w-auto">
-            </label>
             <label class="text-sm">
                 <span class="ui-label">餐廳</span>
-                <x-ui.select name="restaurant_id" class="min-w-40">
-                    <option value="">全部餐廳</option>
-                    @foreach($restaurants as $r)
-                        <option value="{{ $r->id }}" @selected($filters['restaurant_id'] === $r->id)>{{ $r->name }}{{ $r->trashed() ? '（已刪除）' : '' }}</option>
-                    @endforeach
-                </x-ui.select>
+                <x-ui.restaurant-select class="min-w-40" :restaurants="$restaurants" :value="$filters['restaurant_id']" />
             </label>
             <button type="submit" class="ui-btn ui-btn-primary">套用</button>
-            <a href="{{ route('admin.stats.export', request()->only('preset', 'from', 'to', 'restaurant_id')) }}"
+            <a href="{{ route('admin.stats.export', request()->only('preset', 'restaurant_id')) }}"
                class="ui-btn ui-btn-gray sm:ml-auto">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
                 匯出 CSV
@@ -59,15 +46,18 @@
                 <div class="{{ $section }}">
                     <p class="text-[13px] font-medium text-ink-2">{{ $tile['label'] }}</p>
                     <p class="text-[24px] leading-tight font-semibold tracking-tight text-ink mt-0.5 num">{{ ($tile['fmt'])($summary['now'][$tile['key']]) }}</p>
-                    <p class="text-[13px] mt-1 {{ $change === null ? 'text-ink-3' : ($change >= 0 ? 'text-go' : 'text-stop') }}"
-                       title="與前一段期間 {{ $summary['previousLabel'] }} 比較">
-                        @if($change === null)
-                            前期（{{ $summary['previousLabel'] }}）無資料
-                        @else
-                            {{ $change >= 0 ? '▲' : '▼' }} {{ number_format(abs($change), 1) }}%
-                            <span class="text-ink-3">vs {{ $summary['previousLabel'] }}</span>
-                        @endif
-                    </p>
+                    {{-- 「新增至今」沒有前一段可以比 --}}
+                    @if($summary['previousLabel'])
+                        <p class="text-[13px] mt-1 {{ $change === null ? 'text-ink-3' : ($change >= 0 ? 'text-go' : 'text-stop') }}"
+                           title="與 {{ $summary['previousLabel'] }} 比較">
+                            @if($change === null)
+                                去年同期無資料
+                            @else
+                                {{ $change >= 0 ? '▲' : '▼' }} {{ number_format(abs($change), 1) }}%
+                                <span class="text-ink-3">比去年同期</span>
+                            @endif
+                        </p>
+                    @endif
                 </div>
             @endforeach
         </div>

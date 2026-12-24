@@ -4,7 +4,7 @@
         <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
             <form method="GET" action="{{ route('admin.balances.index') }}">
                 <label for="b-date" class="ui-label">截至日期</label>
-                <input id="b-date" type="date" name="date" value="{{ $date->toDateString() }}" max="{{ today()->toDateString() }}" onchange="this.value && this.form.submit()" class="ui-input w-auto">
+                <x-ui.date-range id="b-date" from="date" :start="$date->toDateString()" :max="today()->toDateString()" single class="w-44" x-on:range="$event.detail.from && $el.closest('form').submit()" />
             </form>
             <a href="{{ route('admin.balances.print', ['date' => $date->toDateString()]) }}" target="_blank" class="ui-btn"><x-ui.icon name="print" />列印明細</a>
         </div>

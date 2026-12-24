@@ -1,5 +1,5 @@
 <x-app-layout title="餐廳管理">
-    @php $hasFilters = !empty($search) || ! in_array($status ?? '', ['', 'deleted'], true); @endphp
+    @php $hasFilters = !empty($restaurantId) || ! in_array($status ?? '', ['', 'deleted'], true); @endphp
     <x-ui.page :back="route('admin.dashboard')" back-label="後台">
         <x-slot:actions>
             @if($showDeleted)
@@ -17,8 +17,8 @@
 
         <x-ui.filter :reset="route('admin.restaurants.index')" :active="$hasFilters" :cols="2">
             <div>
-                <label for="f-search" class="ui-label">餐廳名稱</label>
-                <input id="f-search" type="search" name="search" value="{{ $search ?? '' }}" placeholder="搜尋餐廳名稱" class="ui-input">
+                <label for="f-restaurant" class="ui-label">餐廳</label>
+                <x-ui.restaurant-select id="f-restaurant" :restaurants="$filterRestaurants" :value="$restaurantId" />
             </div>
             <div>
                 <label for="f-status" class="ui-label">狀態</label>
@@ -37,7 +37,7 @@
         </x-ui.filter>
 
         @if($restaurants->isEmpty())
-            <x-ui.empty>@if($search)找不到符合「{{ $search }}」的餐廳。@elseif($showDeleted)沒有已刪除的餐廳。@else還沒有餐廳。<a href="{{ route('admin.restaurants.create') }}" class="block mt-2 text-tint font-medium">新增餐廳</a>@endif</x-ui.empty>
+            <x-ui.empty>@if($restaurantId || $hasFilters)找不到符合篩選條件的餐廳。@elseif($showDeleted)沒有已刪除的餐廳。@else還沒有餐廳。<a href="{{ route('admin.restaurants.create') }}" class="block mt-2 text-tint font-medium">新增餐廳</a>@endif</x-ui.empty>
         @else
             {{-- 每列：點名稱進入菜單；右側編輯、啟用開關；停用的排在最後並淡化，才會出現刪除 --}}
             <div class="ui-card">

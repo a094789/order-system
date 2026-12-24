@@ -17,7 +17,7 @@ class ScheduleController extends Controller
     {
         $dateFrom  = $request->input('date_from');
         $dateTo    = $request->input('date_to');
-        $search    = $request->input('search');
+        $restaurantId = $request->integer('restaurant_id') ?: null;
         $status    = $request->input('status', '');
         $number    = trim((string) $request->input('number'));
 
@@ -40,7 +40,7 @@ class ScheduleController extends Controller
 
         if ($dateFrom)    $query->where('date', '>=', $dateFrom);
         if ($dateTo)      $query->where('date', '<=', $dateTo);
-        if ($search)      $query->whereHas('restaurant', fn($q) => $q->where('name', 'like', '%'.$search.'%'));
+        if ($restaurantId) $query->where('restaurant_id', $restaurantId);
         if ($number !== '') $query->where('number', 'like', '%'.$number.'%');
         if ($status === 'passed') {
             $query->whereRaw(
@@ -61,8 +61,9 @@ class ScheduleController extends Controller
             ? $query->get()
             : $query->paginate($perPage)->withQueryString();
         $restaurants = Restaurant::where('is_active', true)->orderBy('name')->get();
+        $filterRestaurants = Restaurant::withTrashed()->orderBy('name')->get(); // 停用、已刪除的也能查
 
-        return view('admin.schedules.index', compact('schedules', 'restaurants', 'dateFrom', 'dateTo', 'search', 'status', 'perPage', 'perPageAll', 'sort', 'dir', 'number'));
+        return view('admin.schedules.index', compact('schedules', 'restaurants', 'dateFrom', 'dateTo', 'restaurantId', 'filterRestaurants', 'status', 'perPage', 'perPageAll', 'sort', 'dir', 'number'));
     }
 
     public function store(Request $request)

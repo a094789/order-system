@@ -13,7 +13,7 @@ class RestaurantController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->input('search');
+        $restaurantId = $request->integer('restaurant_id') ?: null;
         $status = $request->input('status', '');
 
         $query = Restaurant::orderByDesc('is_active')->latest()->orderByDesc('id'); // 停用的排最後
@@ -23,8 +23,8 @@ class RestaurantController extends Controller
             $query->onlyTrashed()->reorder('deleted_at', 'desc')->orderByDesc('id');
         }
 
-        if ($search) {
-            $query->where('name', 'like', '%' . $search . '%');
+        if ($restaurantId) {
+            $query->whereKey($restaurantId);
         }
         if ($status === 'active') {
             $query->where('is_active', true);
@@ -39,12 +39,13 @@ class RestaurantController extends Controller
             ? $query->get()
             : $query->paginate($perPage)->withQueryString();
 
+        $filterRestaurants = ($showDeleted ? Restaurant::onlyTrashed() : Restaurant::query())->orderBy('name')->get();
         $deletedCount = Restaurant::onlyTrashed()->count();
 
         // 停用前的確認視窗要先告知還有幾筆未截止的訂單
         $openOrders = DailySchedule::openOrderCounts($restaurants->pluck('id')->all());
 
-        return view('admin.restaurants.index', compact('restaurants', 'openOrders', 'showDeleted', 'deletedCount', 'search', 'status', 'perPage', 'perPageAll'));
+        return view('admin.restaurants.index', compact('restaurants', 'openOrders', 'showDeleted', 'deletedCount', 'restaurantId', 'filterRestaurants', 'status', 'perPage', 'perPageAll'));
     }
 
     public function create()

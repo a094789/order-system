@@ -18,6 +18,7 @@ class OrderStats
         public readonly Carbon $from,
         public readonly Carbon $to,
         public readonly ?int $restaurantId = null,
+        public readonly bool $compareLastYear = false,
     ) {}
 
     /** 期間內的訂單（含明細、用戶、餐廳） */
@@ -35,12 +36,12 @@ class OrderStats
             ->get();
     }
 
-    /** 總覽數字，與前一段等長期間比較 */
+    /** 總覽數字；compareLastYear 時與去年同期比較 */
     public function summary(Collection $orders): array
     {
-        $days = (int) $this->from->diffInDays($this->to) + 1;
-        $prevTo = $this->from->copy()->subDay();
-        $prev = $this->orders($prevTo->copy()->subDays($days - 1), $prevTo);
+        $prevFrom = $this->from->copy()->subYearNoOverflow();
+        $prevTo = $this->to->copy()->subYearNoOverflow();
+        $prev = $this->compareLastYear ? $this->orders($prevFrom, $prevTo) : collect();
 
         $metrics = fn (Collection $o) => [
             'orders' => $o->count(),
@@ -63,7 +64,7 @@ class OrderStats
         return [
             'now' => $now,
             'change' => collect($now)->map(fn ($v, $k) => $before[$k] > 0 ? ($v - $before[$k]) / $before[$k] * 100 : null)->all(),
-            'previousLabel' => $prevTo->copy()->subDays($days - 1)->format('m/d').'–'.$prevTo->format('m/d'),
+            'previousLabel' => $this->compareLastYear ? $prevFrom->format('Y/n/j').' – '.$prevTo->format('Y/n/j') : null,
             'cancelled' => $cancelled,
         ];
     }

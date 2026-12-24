@@ -121,3 +121,9 @@ Laravel 13 訂餐系統：管理員每天開放餐廳，用戶用預先儲值的
 - 測試用 Docker 執行（主機 PHP 沒有 pdo_sqlite），見 `docker/README.md`；測試在 `tests/Feature/`，資料庫用 SQLite，正式環境是 MariaDB，查詢要兩邊都能跑
 - 部署後要重建快取：`php artisan migrate --force`、`npm run build`、`php artisan config:cache`、`route:cache`、`view:cache`，再 reload php-fpm。**改了 `.env` 或 `config/` 一定要重跑 `config:cache`**
 - 正式站**不可**執行 `migrate:fresh`、`db:wipe`、`db:seed`，會清掉或混入資料
+
+## 篩選與操作紀錄
+
+- 日期篩選一律用 `<x-ui.date-range>`（flatpickr，一次選起訖）；餐廳篩選用 `<x-ui.restaurant-select>`；其他下拉用 `<x-ui.select>`，需要搜尋時加 `:searchable="true"`
+- 操作紀錄的文字集中在 `app/Support/ActivityText.php`。會記錄的 Model 新增欄位時，要在這裡補中文名稱；密碼、兩步驟驗證等機密只記有沒有變更，不記內容
+- 數據統計的期間只有「餐廳新增至今」和「今年」，都算到今天為止

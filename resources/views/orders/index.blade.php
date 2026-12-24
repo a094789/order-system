@@ -3,23 +3,14 @@
         $hasFilters = !empty($restaurantId) || !empty($dateFrom) || !empty($dateTo);
     @endphp
     <x-ui.page>
-        <x-ui.filter :reset="route('orders.index')" :active="$hasFilters">
+        <x-ui.filter :reset="route('orders.index')" :active="$hasFilters" :cols="2">
             <div>
                 <label for="f-restaurant" class="ui-label">餐廳</label>
-                <x-ui.select id="f-restaurant" name="restaurant_id">
-                    <option value="">全部餐廳</option>
-                    @foreach($restaurants as $r)
-                        <option value="{{ $r->id }}" @selected($restaurantId == $r->id)>{{ $r->name }}</option>
-                    @endforeach
-                </x-ui.select>
+                <x-ui.restaurant-select id="f-restaurant" :restaurants="$restaurants" :value="$restaurantId" />
             </div>
             <div>
-                <label for="f-from" class="ui-label">用餐日期（起）</label>
-                <input id="f-from" type="date" name="date_from" value="{{ $dateFrom }}" class="ui-input">
-            </div>
-            <div>
-                <label for="f-to" class="ui-label">用餐日期（訖）</label>
-                <input id="f-to" type="date" name="date_to" value="{{ $dateTo }}" class="ui-input">
+                <label for="f-date" class="ui-label">用餐日期</label>
+                <x-ui.date-range id="f-date" from="date_from" to="date_to" :start="$dateFrom" :end="$dateTo" />
             </div>
             @unless($orders->isEmpty())
                 <x-slot:trailing>
@@ -43,14 +34,17 @@
                         $cancelled = $order->isCancelled();
                         $canEdit = !$cancelled && !$order->proxy_admin_id && $schedule->isOrderable();
                     @endphp
-                    <article class="ui-card">
-                        <div class="ui-row">
+                    {{-- 平常只顯示摘要，點一下展開明細與修改、取消 --}}
+                    <details class="ui-card group">
+                        <summary class="ui-row flex items-center gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-[11px] group-open:rounded-b-none hover:bg-fill/50">
+                          <div class="flex-1 min-w-0">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
                                     <h2 @class(['text-[15px] font-semibold truncate', 'text-ink' => ! $cancelled, 'text-ink-2' => $cancelled])>{{ $schedule->restaurant->name }}</h2>
                                     <p class="text-[13px] text-ink-2 num">
                                         {{ $schedule->mealDateDisplay() }}用餐
                                     </p>
+                                    <p class="text-[13px] text-ink-2 truncate group-open:hidden">{{ $order->itemsText() }}</p>
                                 </div>
                                 <p @class(['text-[15px] font-semibold num shrink-0', 'text-ink' => ! $cancelled, 'text-ink-3 line-through' => $cancelled])>${{ number_format($order->total_amount, 0) }}</p>
                             </div>
@@ -69,7 +63,9 @@
                                     @endif
                                 </div>
                             @endif
-                        </div>
+                          </div>
+                          <svg class="w-4 h-4 text-ink-3 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </summary>
 
                         <ul class="ui-row text-[14px] space-y-1">
                             @foreach($order->items as $item)
@@ -96,7 +92,7 @@
                                 </div>
                             @endif
                         </div>
-                    </article>
+                    </details>
                 @endforeach
             </div>
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DailySchedule;
 use App\Models\Order;
+use App\Models\Restaurant;
 use App\Exceptions\InsufficientBalanceException;
 use App\Support\OrderLineBuilder;
 use App\Support\OrderWriter;
@@ -33,9 +34,10 @@ class OrderController extends Controller
             ? $query->latest()->get()
             : $query->latest()->paginate($perPage)->withQueryString();
 
-        $restaurants = \App\Models\Restaurant::whereHas('dailySchedules', function ($q) {
-            $q->whereHas('orders', fn($q2) => $q2->where('user_id', auth()->id()));
-        })->orderBy('name')->get();
+        // 點過的餐廳都列出來：包含點餐已取消、整張訂單或餐廳已刪除的，才和下面的清單一致
+        $restaurants = Restaurant::withTrashed()
+            ->whereIn('id', DailySchedule::withTrashed()->select('restaurant_id')->whereIn('id', auth()->user()->orders()->select('daily_schedule_id')))
+            ->orderBy('name')->get();
 
         $restaurantId = $request->input('restaurant_id', '');
         $dateFrom     = $request->input('date_from', '');
