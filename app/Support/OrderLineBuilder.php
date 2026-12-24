@@ -174,7 +174,7 @@ class OrderLineBuilder
             if (! $item || $item->isTopping()) {
                 continue;
             }
-            $lines[] = [
+            $line = [
                 'id' => $item->id,
                 'sugar' => $item->isDrink() ? (string) $orderItem->sugar : '',
                 'ice' => $item->isDrink() ? (string) $orderItem->ice : '',
@@ -184,6 +184,10 @@ class OrderLineBuilder
                     : [],
                 'qty' => (int) $orderItem->quantity,
             ];
+            // 內容相同的行合併（例如下架的加料拿掉後變成一樣）
+            $key = self::lineKey($line['id'], $line['sugar'], $line['ice'], $line['toppings']);
+            $line['qty'] += $lines[$key]['qty'] ?? 0;
+            $lines[$key] = $line;
         }
 
         // 搜尋用：依畫面上的順序（分類分組後）排列
@@ -203,10 +207,14 @@ class OrderLineBuilder
         return [
             'items' => $searchItems,
             'drinkDefaults' => $drinkDefaults,
+            // 「你的訂單」裡修改飲料用的選項；固定的甜度或冰塊是空陣列（不能改）
+            'drinkOptions' => $menuItems->filter->isDrink()->mapWithKeys(fn (MenuItem $i) => [
+                $i->id => ['sugar' => $i->isSugarFixed() ? [] : $i->sugarLevels(), 'ice' => $i->isIceFixed() ? [] : $i->iceLevels()],
+            ]),
             'toppingNames' => $menuItems->filter->isTopping()->mapWithKeys(fn (MenuItem $i) => [$i->id => $i->name]),
             'prices' => $menuItems->mapWithKeys(fn (MenuItem $i) => [$i->id => (float) $i->price]),
             'drinkIds' => $menuItems->filter->isDrink()->pluck('id')->values(),
-            'lines' => $lines,
+            'lines' => array_values($lines),
             // 修改訂單：原本就點的行沿用下單時的單價（key 同 lineKey）
             'keptPrices' => array_map('floatval', self::keptPrices($orderItems)),
         ];

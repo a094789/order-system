@@ -9,8 +9,8 @@ use App\Models\Order;
 use App\Models\User;
 use App\Exceptions\InsufficientBalanceException;
 use App\Support\OrderLineBuilder;
+use App\Support\OrderWriter;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -126,8 +126,9 @@ class UserController extends Controller
             ->whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
             ->get()
             ->filter(fn($s) => $s->isOrderable());
+        $ordered = Order::summariesFor($user->id, $schedules->pluck('id'));
 
-        return view('admin.users.proxy-order', compact('user', 'schedules'));
+        return view('admin.users.proxy-order', compact('user', 'schedules', 'ordered'));
     }
 
     public function proxyOrderShow(User $user, DailySchedule $schedule)
@@ -138,15 +139,19 @@ class UserController extends Controller
         }
 
         $menuItems = $schedule->restaurant->menuItems()->where('is_active', true)->get();
-        $formConfig = OrderLineBuilder::formConfig($menuItems);
+        // 已經點過就帶出原本那筆來修改（每張訂單一人一筆）
+        $order = Order::activeFor($user->id, $schedule->id);
+        $formConfig = OrderLineBuilder::formConfig($menuItems, $order?->items ?? []);
+        $notices = $order ? OrderLineBuilder::editNotices($menuItems, $order->items) : [];
 
-        return view('admin.users.proxy-order-form', compact('user', 'schedule', 'menuItems', 'formConfig'));
+        return view('admin.users.proxy-order-form', compact('user', 'schedule', 'menuItems', 'formConfig', 'order', 'notices'));
     }
 
     public function storeProxyOrder(Request $request, User $user)
     {
         $request->validate([
             'schedule_id' => 'required|exists:daily_schedules,id',
+            'order_id' => 'nullable|integer', // 修改時：表單帶出的是哪一筆
             'note' => 'nullable|string|max:500',
             ...OrderLineBuilder::rules(),
         ]);
@@ -157,32 +162,36 @@ class UserController extends Controller
             return back()->withErrors(['message' => '目前不在訂餐時間內。']);
         }
 
-        ['lines' => $lines, 'total' => $total] = OrderLineBuilder::build($schedule, $request->input('lines'));
+        // 開著表單的期間，對方自己點了或取消了：重新帶出最新內容，不要蓋掉
+        $order = Order::activeFor($user->id, $schedule->id);
+        $changed = fn () => redirect()->route('admin.users.proxy-order.show', [$user, $schedule])
+            ->withErrors(['message' => "{$user->name} 的訂單剛才有變動，已帶出最新內容，請確認後再送出。"]);
+        if ($order?->id !== ($request->filled('order_id') ? $request->integer('order_id') : null)) {
+            return $changed();
+        }
+        // 本人之後還能修改自己點的，備註要維持本人的字數上限
+        if ($order && ! $order->proxy_admin_id) {
+            $request->validate(['note' => 'nullable|string|max:20']);
+        }
 
-        if (empty($lines)) {
+        $built = OrderLineBuilder::build($schedule, $request->input('lines'), $order?->items ?? []);
+
+        if (empty($built['lines'])) {
             return back()->withErrors(['message' => '請至少選擇一項餐點。']);
         }
 
         try {
-            DB::transaction(function () use ($user, $schedule, $lines, $total, $request) {
-                $order = Order::create([
-                    'user_id' => $user->id,
-                    'daily_schedule_id' => $schedule->id,
-                    'total_amount' => $total,
-                    'note' => $request->note,
-                    'proxy_admin_id' => auth()->id(),
-                    'status' => Order::STATUS_CONFIRMED,
-                ]);
-
-                foreach ($lines as $line) {
-                    $order->items()->create($line);
-                }
-
-                $schedule->adjustWallet($user->id, bcmul($total, '-1', 2), 'deduction',
-                    '代訂餐扣款：'.$schedule->restaurant->name.'（'.$schedule->date->format('m/d').'）', auth()->id());
-            });
+            $saved = $order
+                ? OrderWriter::update($order, $built, $request->note, auth()->id())
+                : OrderWriter::create($schedule, $user, $built, $request->note, auth()->id());
         } catch (InsufficientBalanceException) {
             return back()->withErrors(['message' => '該用戶錢包餘額不足。']);
+        }
+        if (! $saved) {
+            return $changed();
+        }
+        if ($order) {
+            return redirect()->route('admin.users.index')->with('success', "已修改 {$user->name} 的訂單。");
         }
 
         return redirect()->route('admin.users.index')->with('success', '代訂餐成功！');

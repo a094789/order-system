@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DailySchedule;
 use App\Models\Order;
+use App\Support\OrderLineBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -93,15 +94,27 @@ class MenuController extends Controller
         ]);
     }
 
-    /** 已截止的排程也可以看菜單（唯讀） */
+    /** 點餐頁：還沒點就下單，點過了就修改原本那筆；已截止的也可以看菜單（唯讀） */
     public function show(DailySchedule $schedule)
     {
-        $schedule->load('restaurant');
+        return view('menu.show', self::pageData($schedule, Order::activeFor(auth()->id(), $schedule->id)));
+    }
+
+    /** 點餐頁（menu.show）需要的資料；$order：這個人已經點的 */
+    public static function pageData(DailySchedule $schedule, ?Order $order): array
+    {
+        $schedule->loadMissing('restaurant');
         $menuItems = $schedule->restaurant->menuItems()->where('is_active', true)->get();
+        $editing = $order !== null && $order->isEditableByOwner();
 
-        $formConfig = \App\Support\OrderLineBuilder::formConfig($menuItems);
-
-        return view('menu.show', compact('schedule', 'menuItems', 'formConfig'));
+        return [
+            'schedule' => $schedule,
+            'menuItems' => $menuItems,
+            'order' => $order,
+            'editing' => $editing,
+            'formConfig' => OrderLineBuilder::formConfig($menuItems, $editing ? $order->items : []),
+            'notices' => $editing ? OrderLineBuilder::editNotices($menuItems, $order->items) : [],
+        ];
     }
 
     /**
@@ -111,18 +124,6 @@ class MenuController extends Controller
      */
     private function myOrders($schedules)
     {
-        $ids = $schedules->flatten(1)->pluck('id');
-        if ($ids->isEmpty()) {
-            return collect();
-        }
-
-        return Order::active()->with('items')
-            ->where('user_id', auth()->id())
-            ->whereIn('daily_schedule_id', $ids)
-            ->get()
-            ->groupBy('daily_schedule_id')
-            ->map(fn ($orders) => $orders->flatMap->items
-                ->map(fn ($i) => $i->displayName().($i->quantity > 1 ? '×'.$i->quantity : ''))
-                ->implode('、'));
+        return Order::summariesFor(auth()->id(), $schedules->flatten(1)->pluck('id'));
     }
 }

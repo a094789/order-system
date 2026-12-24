@@ -37,10 +37,10 @@ class WalletAndCancelTest extends TestCase
     public function test_two_orders_each_deduct_from_latest_balance(): void
     {
         $user = $this->member(['balance' => 300]);
-        [$schedule, $rice] = $this->openSchedule();
         $this->actingAs($user);
 
         foreach ([1, 2] as $_) {
+            [$schedule, $rice] = $this->openSchedule();
             $this->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$rice->id => 1])]);
         }
 
@@ -108,7 +108,7 @@ class WalletAndCancelTest extends TestCase
         $user = $this->member();
         [$schedule, $rice, $soup] = $this->openSchedule();
         $this->actingAs($user)->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$rice->id => 1])]);
-        $this->actingAs($user)->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$soup->id => 1])]);
+        $this->actingAs($this->member())->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$soup->id => 1])]);
         [$first, $second] = Order::orderBy('id')->get();
 
         $schedule->update(['order_deadline' => '00:00:01', 'order_start' => '00:00:00']); // 已截止也可以取消
@@ -117,7 +117,7 @@ class WalletAndCancelTest extends TestCase
             ->assertRedirect(route('admin.schedules.show', $schedule));
 
         $this->assertTrue($first->fresh()->isCancelled());
-        $this->assertSame('940.00', (string) $user->fresh()->balance);
+        $this->assertSame('1000.00', (string) $user->fresh()->balance);
 
         $this->actingAs($admin)->get(route('admin.schedules.show', $schedule))
             ->assertOk()->assertSee('$60')->assertDontSee('雞腿飯');

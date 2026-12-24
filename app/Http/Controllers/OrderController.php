@@ -6,8 +6,8 @@ use App\Models\DailySchedule;
 use App\Models\Order;
 use App\Exceptions\InsufficientBalanceException;
 use App\Support\OrderLineBuilder;
+use App\Support\OrderWriter;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
@@ -58,30 +58,20 @@ class OrderController extends Controller
             return back()->withErrors(['message' => '目前不在訂餐時間內。']);
         }
 
-        ['lines' => $lines, 'total' => $total] = OrderLineBuilder::build($schedule, $request->input('lines'));
+        if ($existing = Order::activeFor(auth()->id(), $schedule->id)) {
+            return $this->alreadyOrdered($existing);
+        }
 
-        if (empty($lines)) {
+        $built = OrderLineBuilder::build($schedule, $request->input('lines'));
+
+        if (empty($built['lines'])) {
             return back()->withErrors(['message' => '請至少選擇一項餐點。']);
         }
-        $user = auth()->user();
 
         try {
-            DB::transaction(function () use ($user, $schedule, $lines, $total, $request) {
-                $order = Order::create([
-                    'user_id' => $user->id,
-                    'daily_schedule_id' => $schedule->id,
-                    'total_amount' => $total,
-                    'note' => $request->note,
-                    'status' => Order::STATUS_CONFIRMED,
-                ]);
-
-                foreach ($lines as $line) {
-                    $order->items()->create($line);
-                }
-
-                $schedule->adjustWallet($user->id, bcmul($total, '-1', 2), 'deduction',
-                    '訂餐扣款：'.$schedule->restaurant->name.'（'.$schedule->date->format('m/d').'）', $user->id);
-            });
+            if (! OrderWriter::create($schedule, auth()->user(), $built, $request->note)) {
+                return $this->alreadyOrdered(Order::activeFor(auth()->id(), $schedule->id));
+            }
         } catch (InsufficientBalanceException) {
             return back()->withErrors(['message' => '錢包餘額不足，請聯絡管理員儲值。']);
         }
@@ -109,11 +99,7 @@ class OrderController extends Controller
             return back()->withErrors(['message' => '已超過可修改時間。']);
         }
 
-        $menuItems = $schedule->restaurant->menuItems()->where('is_active', true)->get();
-        $formConfig = OrderLineBuilder::formConfig($menuItems, $order->items);
-        $notices = OrderLineBuilder::editNotices($menuItems, $order->items);
-
-        return view('orders.edit', compact('order', 'schedule', 'menuItems', 'formConfig', 'notices'));
+        return view('menu.show', [...MenuController::pageData($schedule, $order), 'fromOrders' => true]);
     }
 
     public function update(Request $request, Order $order)
@@ -141,41 +127,18 @@ class OrderController extends Controller
             ...OrderLineBuilder::rules(),
         ]);
 
-        ['lines' => $lines, 'total' => $newTotal] = OrderLineBuilder::build($schedule, $request->input('lines'), $order->items);
+        $built = OrderLineBuilder::build($schedule, $request->input('lines'), $order->items);
 
-        if (empty($lines)) {
+        if (empty($built['lines'])) {
             return back()->withErrors(['message' => '請至少選擇一項餐點。']);
         }
-        $user = auth()->user();
 
         try {
-            DB::transaction(function () use ($user, $order, $schedule, $lines, $newTotal, $request) {
-                // 鎖住訂單，用最新的金額計算差額，避免同時修改造成重複扣退款
-                $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
-                if ($order->isCancelled()) {
-                    throw new \RuntimeException('cancelled');
-                }
-                $diff = bcsub((string) $newTotal, (string) $order->total_amount, 2);
-
-                $order->items()->delete();
-                foreach ($lines as $line) {
-                    $order->items()->create($line);
-                }
-                $order->total_amount = $newTotal;
-                $order->note = $request->note;
-                $order->save();
-
-                // 補扣算扣款、退回算退款；adjustment 只留給管理員手動調整
-                $schedule->adjustWallet($user->id, bcmul($diff, '-1', 2), bccomp($diff, '0', 2) > 0 ? 'deduction' : 'refund',
-                    '修改訂單調整：'.$schedule->restaurant->name.'（'.$schedule->date->format('m/d').'）', $user->id);
-            });
+            if (! OrderWriter::update($order, $built, $request->note, auth()->id())) {
+                return redirect()->route('orders.index')->withErrors(['message' => '這筆訂單已取消，無法修改。']);
+            }
         } catch (InsufficientBalanceException) {
             return back()->withErrors(['message' => '錢包餘額不足以支付差額。']);
-        } catch (\RuntimeException $e) {
-            if ($e->getMessage() !== 'cancelled') {
-                throw $e;
-            }
-            return redirect()->route('orders.index')->withErrors(['message' => '這筆訂單已取消，無法修改。']);
         }
 
         return redirect()->route('orders.index')->with('success', '訂單已更新！');
@@ -204,5 +167,13 @@ class OrderController extends Controller
         }
 
         return redirect()->route('orders.index')->with('success', $order->isPaidSeparately() ? '訂單已取消。' : '訂單已取消，款項已退回錢包。');
+    }
+
+    /** 每張訂單一人一筆：已經點過就回到點餐頁，帶出原本的內容讓他修改 */
+    private function alreadyOrdered(Order $order)
+    {
+        return redirect()->route('menu.show', $order->daily_schedule_id)->withErrors(['message' => $order->proxy_admin_id
+            ? '管理員已經幫你代訂這間了，要修改請聯絡管理員。'
+            : '你已經點過這間了，剛才送出的內容沒有加入。請直接修改下面的訂單。']);
     }
 }

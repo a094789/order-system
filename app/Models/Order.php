@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class Order extends Model
@@ -44,6 +45,34 @@ class Order extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('status', '!=', self::STATUS_CANCELLED);
+    }
+
+    /** 這個人在這張訂單未取消的點餐（每人每張訂單最多一筆） */
+    public static function activeFor(int $userId, int $scheduleId): ?self
+    {
+        return self::active()->where('user_id', $userId)->where('daily_schedule_id', $scheduleId)->oldest('id')->first();
+    }
+
+    /**
+     * 某人在這些訂單點了什麼，例如「雞腿飯×2、紅茶」。
+     *
+     * @param  iterable<int>  $scheduleIds
+     * @return Collection<int, string> DailySchedule id => 文字
+     */
+    public static function summariesFor(int $userId, iterable $scheduleIds): Collection
+    {
+        return self::active()->with('items')->where('user_id', $userId)->whereIn('daily_schedule_id', $scheduleIds)->get()
+            ->toBase()
+            ->groupBy('daily_schedule_id')
+            ->map(fn ($orders) => $orders->flatMap->items
+                ->map(fn ($i) => $i->displayName().($i->quantity > 1 ? '×'.$i->quantity : ''))
+                ->implode('、'));
+    }
+
+    /** 本人現在能不能修改或取消這筆點餐 */
+    public function isEditableByOwner(): bool
+    {
+        return ! $this->isCancelled() && ! $this->proxy_admin_id && $this->dailySchedule->isOrderable();
     }
 
     /** 訂單是否另外支付（沒有從錢包扣款） */

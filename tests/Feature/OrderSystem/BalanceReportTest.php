@@ -33,8 +33,8 @@ class BalanceReportTest extends TestCase
         [$schedule, $rice] = $this->openSchedule();
         $order = fn () => $this->actingAs($user)->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$rice->id => 1])]);
         $order();
-        $order();
         Order::latest('id')->first()->cancelAndRefund(null);
+        $order();
 
         $row = BalanceReport::rows(today())->firstWhere('name', '王小明');
         $this->assertSame(['topup' => '800.00', 'spent' => '200.00', 'today' => '100.00', 'balance' => '600.00'], collect($row)->only('topup', 'spent', 'today', 'balance')->all());

@@ -180,6 +180,29 @@ function orderForm(cfg) {
             if (line.qty === 0) this.lines.splice(this.lines.indexOf(line), 1);
         },
 
+        // 「你的訂單」裡直接修改：數量用 changeLine()，甜度冰塊加料用 setOption()/toggleLineTopping()
+        editingKey: null,
+        drinkOptions: cfg.drinkOptions || {},
+        canEditOptions(line) {
+            const o = this.drinkOptions[line.id];
+            return !!o && (o.sugar.length > 0 || o.ice.length > 0 || Object.keys(this.toppingNames).length > 0);
+        },
+        removeLine(line) { this.changeLine(line, -line.qty); },
+        setOption(line, field, value) { this.reviseLine(line, { [field]: value }); },
+        toggleLineTopping(line, tid) {
+            const on = line.toppings.includes(tid);
+            this.reviseLine(line, { toppings: on ? line.toppings.filter((t) => t !== tid) : [...line.toppings, tid].sort((a, b) => a - b) });
+        },
+        reviseLine(line, change) {
+            const key = keyOf({ ...line, ...change });
+            const same = this.lines.find((l) => l !== line && l.key === key);
+            this.editingKey = key;
+            if (same) { // 改完和另一行一樣：合併成一行
+                same.qty = clamp(same.qty + line.qty);
+                this.lines.splice(this.lines.indexOf(line), 1);
+            } else Object.assign(line, change, { key });
+        },
+
         activeLines() { return this.lines.filter((l) => l.qty > 0); },
         total() {
             return Math.round(this.activeLines().reduce((t, l) => t + l.qty * this.linePrice(l), 0));

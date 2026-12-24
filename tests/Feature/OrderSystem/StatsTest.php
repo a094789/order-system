@@ -29,8 +29,8 @@ class StatsTest extends TestCase
             ['menu_item_id' => $tea->id, 'quantity' => 1, 'sugar' => '無糖', 'ice' => '去冰'],
         ]]);
         // 已取消的訂單不算
-        $this->actingAs($bob)->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$rice->id => 5])]);
-        Order::latest('id')->first()->cancelAndRefund($bob->id);
+        $this->actingAs($carol = $this->member(['name' => 'Carol']))->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$rice->id => 5])]);
+        Order::latest('id')->first()->cancelAndRefund($carol->id);
 
         return [$schedule, $alice, $bob];
     }
