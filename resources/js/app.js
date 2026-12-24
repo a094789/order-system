@@ -220,7 +220,9 @@ window.dateRange = function ({ from = '', to = '', single = false, min = null, m
             if (a === this.from && (single || b === this.to)) return;
             this.from = a;
             this.to = b;
-            this.$nextTick(() => this.$dispatch('range', { from: a, to: b }));
+            // 不能用 $dispatch：從月曆視窗裡的按鈕（清除、完成）呼叫時，事件會從頁面最外層送出，傳不到使用這個元件的頁面
+            const { btn } = this.$refs;
+            this.$nextTick(() => btn.dispatchEvent(new CustomEvent('range', { bubbles: true, detail: { from: a, to: b } })));
         },
         _hint() {
             const [a, b] = picked;
