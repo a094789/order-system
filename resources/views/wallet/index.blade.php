@@ -14,7 +14,13 @@
             <p @class(['mt-0.5 text-[32px] leading-tight font-semibold tracking-tight num', 'text-ink' => $user->balance >= 0, 'text-stop' => $user->balance < 0])>${{ number_format($user->balance, 0) }}</p>
         </section>
 
-        <h2 class="mb-3 text-[16px] font-semibold text-ink">交易明細</h2>
+        <div class="mb-3 flex items-center justify-between gap-3 min-h-8">
+            <h2 class="text-[16px] font-semibold text-ink">交易明細</h2>
+            @unless($transactions->isEmpty())
+                {{-- 匯出目前篩選的全部交易，不只這一頁 --}}
+                <a href="{{ route('wallet.export', request()->only('date_from', 'date_to', 'type')) }}" class="ui-btn ui-btn-sm">匯出 CSV</a>
+            @endunless
+        </div>
 
         <x-ui.filter :reset="route('wallet.index')" :active="$hasFilters" :cols="2">
             <div>

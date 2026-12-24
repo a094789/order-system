@@ -68,9 +68,18 @@ class StatsTest extends TestCase
 
         // 期間只留「新增至今」（預設）和「今年」；今年才和去年同期比較
         $this->actingAs($admin)->get(route('admin.stats.index'))
-            ->assertSee('餐廳新增至今')->assertDontSee('本月')->assertDontSee('自訂')->assertDontSee('去年同期');
+            ->assertSee('餐廳新增至今')->assertDontSee('本月')->assertDontSee('去年同期');
         $this->actingAs($admin)->get(route('admin.stats.index', ['preset' => 'this_year']))->assertOk()->assertSee('$350')->assertSee('去年同期');
         $this->actingAs($admin)->get(route('admin.stats.index', ['preset' => 'last_month']))->assertOk()->assertSee('$350'); // 舊網址當成預設
+
+        // 自訂範圍：前後顛倒會自動對調，沒有比較
+        $day = today()->toDateString();
+        $this->actingAs($admin)->get(route('admin.stats.index', ['preset' => 'custom', 'from' => today()->addDays(3)->toDateString(), 'to' => $day]))
+            ->assertOk()->assertSee('$350')->assertSee(today()->format('Y/n/j').' – '.today()->addDays(3)->format('Y/n/j'))->assertDontSee('去年同期');
+        $this->actingAs($admin)->get(route('admin.stats.index', ['preset' => 'custom', 'from' => '2020-01-01', 'to' => '2020-12-31']))->assertOk()->assertDontSee('$350');
+        $this->actingAs($admin)->get(route('admin.stats.index', ['preset' => 'custom', 'from' => 'abc']))->assertSessionHasErrors('from');
+        $csv = $this->actingAs($admin)->get(route('admin.stats.export', ['preset' => 'custom', 'from' => '2020-01-01', 'to' => '2020-12-31']))->streamedContent();
+        $this->assertSame(1, substr_count($csv, "\n"));
 
         $this->actingAs($admin)->get(route('admin.stats.index', ['restaurant_id' => $schedule->restaurant_id + 999]))
             ->assertOk()->assertDontSee('$350');

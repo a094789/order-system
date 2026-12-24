@@ -1,7 +1,7 @@
 <x-app-layout title="用戶管理">
     @php $hasFilters = !empty($search) || ($status ?? '') !== '' || ($role ?? '') !== ''; @endphp
     <x-ui.page :back="route('admin.dashboard')" back-label="後台">
-        <x-ui.filter :reset="route('admin.users.index')" :active="$hasFilters">
+        <x-ui.filter :reset="route('admin.users.index')" :active="$hasFilters" live="#user-list">
             <div>
                 <label for="f-search" class="ui-label">搜尋</label>
                 <input id="f-search" type="search" name="search" value="{{ $search ?? '' }}" placeholder="姓名或 Email" class="ui-input">
@@ -22,15 +22,15 @@
                     <option value="inactive" @selected(($status ?? '') === 'inactive')>停用</option>
                 </x-ui.select>
             </div>
-            @unless($users->isEmpty())
-                <x-slot:trailing>
-                    <x-ui.per-page :per-page="$perPage ?? 10" :all="$perPageAll ?? false" :options="[10, 20, 50, 100]" />
-                </x-slot:trailing>
-            @endunless
+            <x-slot:trailing>
+                <x-ui.per-page :per-page="$perPage ?? 10" :all="$perPageAll ?? false" :options="[10, 20, 50, 100]" />
+            </x-slot:trailing>
         </x-ui.filter>
 
+        {{-- 即時搜尋會整塊換掉 --}}
+        <div id="user-list" aria-live="polite">
         @if($users->isEmpty())
-            <x-ui.empty>@if($search)找不到符合「{{ $search }}」的用戶。@else還沒有用戶。@endif</x-ui.empty>
+            <x-ui.empty>@if($search)找不到符合「{{ $search }}」的用戶。@elseif($hasFilters)沒有符合篩選條件的用戶。@else還沒有用戶。@endif</x-ui.empty>
         @else
             <div class="ui-card">
                 @foreach($users as $user)
@@ -86,5 +86,6 @@
                 <div class="mt-5">{{ $users->links() }}</div>
             @endif
         @endif
+        </div>
     </x-ui.page>
 </x-app-layout>

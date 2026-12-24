@@ -248,6 +248,42 @@ window.dateRange = function ({ from = '', to = '', single = false, min = null, m
 };
 
 /**
+ * 即時篩選（<x-ui.filter live="#清單">）：打字或改選項後，向伺服器取同一頁並只換掉清單那一塊；網址同步更新，重新整理或換每頁筆數時條件還在。
+ */
+window.liveFilter = function (target, active) {
+    let controller = null;
+    let last = null;
+
+    return {
+        active,
+        async refresh(event) {
+            if (event?.isComposing) return; // 注音還沒選好字，選好後 compositionend 會再觸發
+            const form = this.$root.querySelector('form');
+            const url = new URL(window.location.href.split('?')[0]);
+            for (const [k, v] of new FormData(form)) if (v.trim() !== '') url.searchParams.set(k, v.trim());
+            const perPage = new URLSearchParams(window.location.search).get('per_page');
+            if (perPage) url.searchParams.set('per_page', perPage);
+            if (url.href === last) return;
+            last = url.href;
+
+            controller?.abort(); // 只留最後一次的結果
+            controller = new AbortController();
+            try {
+                const res = await fetch(url, { signal: controller.signal });
+                const fresh = res.ok && !res.redirected && new DOMParser().parseFromString(await res.text(), 'text/html').querySelector(target);
+                if (!fresh) { window.location.href = url; return; } // 登入過期等情況，交給瀏覽器處理
+                document.querySelector(target).replaceWith(document.importNode(fresh, true));
+                window.history.replaceState(window.history.state, '', url);
+                this.active = [...url.searchParams.keys()].some((k) => k !== 'per_page');
+            } catch (e) {
+                if (e.name === 'AbortError') return;
+                last = null; // 網路斷線：下次輸入再試
+            }
+        },
+    };
+};
+
+/**
  * 選圖片時先檢查（<x-ui.file>）：太大或不是圖片就提醒並清掉，不用等上傳完才知道。伺服器仍會再檢查一次。
  * 用 capture 才會比欄位自己的 onchange（自動送出）先執行。
  */

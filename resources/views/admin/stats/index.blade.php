@@ -17,22 +17,28 @@
       <div class="space-y-6">
 
         {{-- 篩選：一列 --}}
-        <form method="GET" action="{{ route('admin.stats.index') }}"
+        <form method="GET" action="{{ route('admin.stats.index') }}" x-data="{ preset: @js($filters['preset']) }"
               class="{{ $section }} flex flex-wrap items-end gap-3">
             <label class="text-sm">
                 <span class="ui-label">期間</span>
-                <x-ui.select name="preset" class="min-w-40">
+                <x-ui.select name="preset" class="min-w-40" x-model="preset">
                     @foreach($presets as $value => $label)
                         <option value="{{ $value }}" @selected($filters['preset'] === $value)>{{ $label }}</option>
                     @endforeach
                 </x-ui.select>
             </label>
+            <template x-if="preset === 'custom'">
+                <div class="text-sm">
+                    <label for="f-range" class="ui-label">日期範圍</label>
+                    <x-ui.date-range id="f-range" from="from" to="to" :start="$filters['from']" :end="$filters['to']" placeholder="選擇日期" class="min-w-60" />
+                </div>
+            </template>
             <label class="text-sm">
                 <span class="ui-label">餐廳</span>
                 <x-ui.restaurant-select class="min-w-40" :restaurants="$restaurants" :value="$filters['restaurant_id']" />
             </label>
             <button type="submit" class="ui-btn ui-btn-primary">套用</button>
-            <a href="{{ route('admin.stats.export', request()->only('preset', 'restaurant_id')) }}"
+            <a href="{{ route('admin.stats.export', request()->only('preset', 'from', 'to', 'restaurant_id')) }}"
                class="ui-btn ui-btn-gray sm:ml-auto">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
                 匯出 CSV
@@ -46,7 +52,7 @@
                 <div class="{{ $section }}">
                     <p class="text-[13px] font-medium text-ink-2">{{ $tile['label'] }}</p>
                     <p class="text-[24px] leading-tight font-semibold tracking-tight text-ink mt-0.5 num">{{ ($tile['fmt'])($summary['now'][$tile['key']]) }}</p>
-                    {{-- 「新增至今」沒有前一段可以比 --}}
+                    {{-- 只有「今年」和去年同期比較 --}}
                     @if($summary['previousLabel'])
                         <p class="text-[13px] mt-1 {{ $change === null ? 'text-ink-3' : ($change >= 0 ? 'text-go' : 'text-stop') }}"
                            title="與 {{ $summary['previousLabel'] }} 比較">

@@ -2,7 +2,7 @@
     // 版面與短網址系統相同：左側選單、58px 頂列（收合按鈕＋頁面標題）、內容
     $nav = [
         '訂餐' => [
-            ['今日訂餐', 'bag', 'menu.index', ['menu.*']],
+            ['查看訂餐', 'bag', 'menu.index', ['menu.*']],
             ['我的訂單', 'orders', 'orders.index', ['orders.*']],
             ['我的錢包', 'wallet', 'wallet.index', ['wallet.*']],
         ],

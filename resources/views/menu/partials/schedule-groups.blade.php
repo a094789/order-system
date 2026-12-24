@@ -13,18 +13,19 @@
             's' => $s,
             'status' => $s->isOrderable() ? 'orderable' : ($s->isDeadlinePassed() ? 'passed' : 'preview'),
         ]);
+        $cards = $rows->map(fn ($r) => [$r['status'], $r['s']->restaurant->name])->values();
     @endphp
     <section data-date-group
              data-date="{{ $dateStr }}"
-             data-statuses="{{ $rows->pluck('status')->toJson() }}"
-             x-show="showDate('{{ $dateStr }}', {{ $rows->pluck('status')->toJson() }})"
+             data-cards="{{ $cards->toJson() }}"
+             x-show="showDate('{{ $dateStr }}', {{ $cards->toJson() }})"
              class="mt-8 first:mt-0">
         <h2 class="mb-2 flex items-center gap-2 text-[17px] font-semibold text-ink num">{{ $group->first()->mealDateDisplay() }}用餐@if($dayLabel)<span class="ui-badge is-tint">{{ $dayLabel }}</span>@endif</h2>
         <div class="ui-card overflow-hidden">
             @foreach($rows as ['s' => $schedule, 'status' => $status])
                 @php($mine = $myOrders->get($schedule->id))
                 <a href="{{ route('menu.show', $schedule) }}"
-                   x-show="showCard('{{ $status }}', '{{ $dateStr }}')"
+                   x-show="showCard('{{ $status }}', '{{ $dateStr }}', {{ json_encode($schedule->restaurant->name) }})"
                    class="group flex items-center gap-3 pl-4 transition-colors hover:bg-fill/60 active:bg-fill {{ $status === 'passed' ? 'opacity-55' : '' }}">
                     @if($schedule->restaurant->image_path)
                         <img src="{{ Storage::url($schedule->restaurant->image_path) }}" alt="" loading="lazy"

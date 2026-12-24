@@ -45,6 +45,7 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::patch('/orders/{order}', [OrderController::class, 'update'])->name('orders.update');
     Route::delete('/orders/{order}', [OrderController::class, 'cancel'])->name('orders.cancel');
     Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
+    Route::get('/wallet/export', [WalletController::class, 'export'])->name('wallet.export');
 });
 
 // 管理員路由

@@ -7,7 +7,7 @@
     <div class="max-w-[1160px] mx-auto px-4 lg:px-6 py-4 lg:py-6">
         <a href="{{ route(($fromOrders ?? false) ? 'orders.index' : 'menu.index') }}" class="inline-flex items-center gap-1 -ml-1 text-[13px] font-medium text-ink-2 hover:text-ink">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            {{ ($fromOrders ?? false) ? '我的訂單' : '訂餐' }}
+            {{ ($fromOrders ?? false) ? '我的訂單' : '查看訂餐' }}
         </a>
 
         {{-- 餐廳 --}}

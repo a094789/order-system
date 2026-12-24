@@ -1,18 +1,20 @@
-<x-app-layout title="訂餐">
+<x-app-layout title="查看訂餐">
     <div class="max-w-[1160px] mx-auto px-4 lg:px-6 py-4 lg:py-6">
         <div x-data="{ ...menuFilter(), hasMore: {{ $hasMore ? 'true' : 'false' }}, lastDate: '{{ $lastDate }}' }">
-            {{-- 篩選：狀態可複選；日期範圍收在按鈕裡 --}}
+            {{-- 篩選：狀態可複選；搜尋餐廳名稱（手機自成一行）；日期範圍收在按鈕裡 --}}
             <div class="mb-5 space-y-3">
                 <div class="flex flex-wrap items-center gap-2" role="group" aria-label="篩選餐廳">
                     @foreach(['orderable' => '訂餐中', 'preview' => '預告', 'passed' => '已截止'] as $key => $label)
                         <button type="button" @click="toggleStatus('{{ $key }}')" :aria-pressed="filters.{{ $key }}.toString()"
                                 :class="filters.{{ $key }} && 'is-on'" class="ui-btn ui-btn-sm">{{ $label }}</button>
                     @endforeach
-                    <x-ui.date-range button="ui-btn ui-btn-sm" placeholder="日期" class="ml-auto" x-on:range="dateFrom = $event.detail.from; dateTo = $event.detail.to" />
+                    <input type="search" x-model="query" @input.debounce.300ms="loadAllForSearch()" placeholder="搜尋餐廳" aria-label="搜尋餐廳"
+                           class="ui-input !min-h-8 !py-1 max-sm:order-last sm:!w-56 sm:ml-auto">
+                    <x-ui.date-range button="ui-btn ui-btn-sm" placeholder="日期" class="max-sm:ml-auto" x-on:range="dateFrom = $event.detail.from; dateTo = $event.detail.to" />
                 </div>
             </div>
 
-            <div x-show="!anyVisible() && !past.loading" x-cloak class="text-ink-2 text-center text-[14px] py-16">
+            <div x-show="!anyVisible() && !past.loading && !loading" x-cloak class="text-ink-2 text-center text-[14px] py-16">
                 <template x-if="!filters.passed && {{ $schedules->isEmpty() ? 'true' : 'false' }}">
                     <p>目前沒有訂餐中或預告的餐廳。<button type="button" @click="toggleStatus('passed')" class="block mx-auto mt-2 text-tint font-medium">查看已截止的訂餐</button></p>
                 </template>
@@ -52,6 +54,7 @@
 function menuFilter() {
     return {
         filters: { orderable: true, preview: true, passed: false },
+        query: '',
         dateFrom: '',
         dateTo: '',
         hasMore: false,
@@ -100,16 +103,25 @@ function menuFilter() {
                 await this.loadPast();
             }
         },
-        showCard(statusKey, dateStr) {
-            if (!this.filters[statusKey]) return false;
+        matches(name) {
+            const q = this.query.trim().toLowerCase();
+            return !q || name.toLowerCase().includes(q);
+        },
+        // 往後的訂餐是捲動才載入，搜尋時要先全部載入才找得到
+        async loadAllForSearch() {
+            for (let i = 0; i < 20 && this.query.trim() && this.hasMore && !this.loading; i++) await this.loadMore();
+        },
+        showCard(statusKey, dateStr, name) {
+            if (!this.filters[statusKey] || !this.matches(name)) return false;
             if (this.dateFrom && dateStr < this.dateFrom) return false;
             if (this.dateTo && dateStr > this.dateTo) return false;
             return true;
         },
-        showDate(dateStr, statuses) {
+        // cards：這一天的 [狀態, 餐廳名稱]
+        showDate(dateStr, cards) {
             if (this.dateFrom && dateStr < this.dateFrom) return false;
             if (this.dateTo && dateStr > this.dateTo) return false;
-            return statuses.some(s => this.filters[s]);
+            return cards.some(([s, name]) => this.filters[s] && this.matches(name));
         },
         anyVisible() {
             void this.hasMore; void this.domVersion;
@@ -117,8 +129,7 @@ function menuFilter() {
             if (!groups.length) return false;
             return groups.some(g => {
                 const dateStr = g.dataset.date;
-                const statuses = JSON.parse(g.dataset.statuses || '[]');
-                return this.showDate(dateStr, statuses);
+                return this.showDate(dateStr, JSON.parse(g.dataset.cards || '[]'));
             });
         },
         async loadMore() {
