@@ -41,12 +41,12 @@
                     </div>
                     <div>
                         <label for="sched_date" class="ui-label">用餐日期 <span class="text-stop">*</span></label>
-                        <input type="date" name="date" id="sched_date" value="{{ old('date', today()->format('Y-m-d')) }}" min="{{ today()->format('Y-m-d') }}" required class="ui-input">
+                        <input type="date" name="date" id="sched_date" value="{{ old('date', today()->format('Y-m-d')) }}" min="{{ today()->format('Y-m-d') }}" onchange="syncDeadlineMax()" required class="ui-input">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label for="order_start_date" class="ui-label">開放日期</label>
-                            <input type="date" name="order_start_date" id="order_start_date" value="{{ old('order_start_date', today()->format('Y-m-d')) }}" min="{{ today()->format('Y-m-d') }}" onchange="const d=document.getElementById('sched_date');d.min=this.value;if(d.value<this.value)d.value=this.value;syncStartTimeMin();" class="ui-input">
+                            <input type="date" name="order_start_date" id="order_start_date" value="{{ old('order_start_date', today()->format('Y-m-d')) }}" min="{{ today()->format('Y-m-d') }}" onchange="const d=document.getElementById('sched_date');d.min=this.value;if(d.value<this.value)d.value=this.value;syncStartTimeMin();syncDeadlineMax();" class="ui-input">
                         </div>
                         <div>
                             <label for="order_start_time" class="ui-label">開放時間 <span class="text-stop">*</span></label>
@@ -63,7 +63,7 @@
                             <input type="time" name="order_deadline" id="order_deadline" value="{{ old('order_deadline', '10:00') }}" required class="ui-input">
                         </div>
                     </div>
-                    <p class="ui-hint !mt-0">開放、截止日期留空時，預設為用餐當天。</p>
+                    <p class="ui-hint !mt-0">開放、截止日期留空時，預設為用餐當天。截止日期不能晚於用餐日期。</p>
                     <div class="flex items-center justify-between gap-3 rounded-[10px] bg-canvas px-4 py-2.5">
                         <label for="pay_separately" class="text-[14px] text-ink">
                             另外支付
@@ -212,6 +212,15 @@ function syncStartTimeMin() {
     }
 }
 document.addEventListener('DOMContentLoaded', syncStartTimeMin);
+
+// 截止日期最晚到用餐日期；用餐日期往前改時，超過的截止日期跟著改
+function syncDeadlineMax() {
+    const meal = document.getElementById('sched_date').value;
+    const dl = document.getElementById('order_deadline_date');
+    dl.max = meal;
+    if (meal && dl.value > meal) dl.value = meal;
+}
+document.addEventListener('DOMContentLoaded', syncDeadlineMax);
 
 function restaurantPicker() {
     const restaurants = @json($restaurants->map(fn($r) => ['id' => $r->id, 'name' => $r->name, 'closed' => $r->closed_days ?? []])->values());

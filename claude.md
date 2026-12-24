@@ -79,7 +79,7 @@ Laravel 13 訂餐系統：管理員每天開放餐廳，用戶用預先儲值的
 - 金額計算用 `bcmath`
 
 ### 訂單
-- 能不能點餐看 `DailySchedule::isOrderable()`：餐廳啟用中、已開放、未截止
+- 能不能點餐看 `DailySchedule::isOrderable()`：餐廳啟用中、已開放、未截止。截止最晚到用餐日當天結束（`orderDeadlineAt()`），用餐日過了一律不能訂
 - `order_items` 的品名、單價、甜度冰塊、加料都是下單當時的快照，菜單改價不影響舊訂單
 - 下單、改單、代訂共用 `App\Support\OrderLineBuilder`；甜度冰塊選項在 `config/ordering.php`
 - **每人每張訂單只有一筆未取消的點餐**：寫入一律經過 `App\Support\OrderWriter`（鎖用戶後檢查）；已點過的人再進點餐頁（`menu.show`）就是修改，代訂也是改同一筆。管理員代訂的本人不能改

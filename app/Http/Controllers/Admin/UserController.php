@@ -123,7 +123,7 @@ class UserController extends Controller
     public function proxyOrder(User $user)
     {
         $schedules = DailySchedule::with('restaurant')->withAvailableRestaurant()
-            ->whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
+            ->notOver()
             ->get()
             ->filter(fn($s) => $s->isOrderable());
         $ordered = Order::summariesFor($user->id, $schedules->pluck('id'));

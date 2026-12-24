@@ -56,7 +56,7 @@
                 </div>
                 <div>
                     <label for="e-dl-date" class="ui-label">截止日期</label>
-                    <input id="e-dl-date" type="date" name="order_deadline_date" value="{{ old('order_deadline_date', $schedule->order_deadline_date?->format('Y-m-d')) }}" class="ui-input">
+                    <input id="e-dl-date" type="date" name="order_deadline_date" value="{{ old('order_deadline_date', $schedule->order_deadline_date?->format('Y-m-d')) }}" max="{{ $schedule->date->format('Y-m-d') }}" class="ui-input">
                 </div>
                 <div>
                     <label for="e-dl" class="ui-label">截止時間</label>

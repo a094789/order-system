@@ -134,11 +134,37 @@ class AdminTest extends TestCase
         ])->assertSessionHasErrors('password');
     }
 
+    public function test_ordering_never_outlives_the_meal_date(): void
+    {
+        $this->travelTo('2026-12-23 12:00');
+        // 舊資料：用餐日 12/23，截止卻設在 12/26
+        [$schedule, $rice] = $this->openSchedule(['order_deadline_date' => '2026-12-26', 'order_deadline' => '15:00:00']);
+        $this->assertTrue($schedule->isOrderable());
+        $this->assertSame('2026/12/23 23:59', $schedule->orderDeadlineDisplay());
+
+        $this->travelTo('2026-12-24 09:00');
+        $this->assertFalse($schedule->isOrderable());
+        $user = $this->member();
+        $this->actingAs($user)->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$rice->id => 1])])->assertSessionHasErrors('message');
+        $this->get(route('menu.index'))->assertDontSee('測試餐廳');
+
+        $admin = $this->admin();
+        $this->actingAs($admin)->get(route('admin.schedules.index', ['status' => 'active']))->assertDontSee($schedule->number);
+        $this->get(route('admin.schedules.index', ['status' => 'passed']))->assertSee($schedule->number);
+
+        $data = ['restaurant_id' => $schedule->restaurant_id, 'date' => '2026-12-28', 'order_start' => '09:30', 'order_start_date' => '2026-12-24', 'order_deadline' => '10:00'];
+        $this->post(route('admin.schedules.store'), $data + ['order_deadline_date' => '2026-12-29'])->assertSessionHasErrors('order_deadline_date');
+        $this->assertSame(1, DailySchedule::count());
+        $this->post(route('admin.schedules.store'), $data + ['order_deadline_date' => '2026-12-28'])->assertSessionHasNoErrors();
+        $new = DailySchedule::latest('id')->first();
+        $this->patch(route('admin.schedules.update', $new), ['order_deadline_date' => '2026-12-29'] + $data)->assertSessionHasErrors('order_deadline_date');
+        $this->patch(route('admin.schedules.update', $new), ['order_deadline_date' => '2026-12-27'] + $data)->assertSessionHasNoErrors();
+    }
+
     public function test_deleting_schedule_refunds_all_orders(): void
     {
         [$schedule, $rice] = $this->openSchedule([
             'order_deadline' => '23:59:00',
-            'order_deadline_date' => today()->addDay()->format('Y-m-d'),
         ]);
         $user = $this->member(['balance' => 500]);
         $this->actingAs($user)->post(route('orders.store'), [

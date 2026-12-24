@@ -43,16 +43,14 @@ class ScheduleController extends Controller
         if ($search)      $query->whereHas('restaurant', fn($q) => $q->where('name', 'like', '%'.$search.'%'));
         if ($number !== '') $query->where('number', 'like', '%'.$number.'%');
         if ($status === 'passed') {
-            $nowStr = now()->format('Y-m-d H:i:s');
             $query->whereRaw(
-                "CONCAT(COALESCE(order_deadline_date, `date`), ' ', order_deadline) < ?",
-                [$nowStr]
+                "(CONCAT(COALESCE(order_deadline_date, `date`), ' ', order_deadline) < ? OR `date` < ?)",
+                [now()->format('Y-m-d H:i:s'), today()->toDateString()]
             );
         } elseif ($status === 'active') {
-            $nowStr = now()->format('Y-m-d H:i:s');
             $query->whereRaw(
-                "CONCAT(COALESCE(order_deadline_date, `date`), ' ', order_deadline) >= ?",
-                [$nowStr]
+                "CONCAT(COALESCE(order_deadline_date, `date`), ' ', order_deadline) >= ? AND `date` >= ?",
+                [now()->format('Y-m-d H:i:s'), today()->toDateString()]
             );
         }
 
@@ -95,6 +93,9 @@ class ScheduleController extends Controller
 
         if ($deadlineAt->lte($startAt)) {
             return back()->withErrors(['order_deadline' => '截止時間必須晚於開始時間。'])->withInput();
+        }
+        if ($deadlineAt->gt(Carbon::parse($data['date'])->endOfDay())) {
+            return back()->withErrors(['order_deadline_date' => '截止日期不能晚於用餐日期。'])->withInput();
         }
 
         if (!$request->boolean('force')) {
@@ -166,6 +167,9 @@ class ScheduleController extends Controller
 
         if ($deadlineAt->lte($startAt)) {
             return back()->withErrors(['order_deadline' => '截止時間必須晚於開始時間。'])->withInput();
+        }
+        if ($deadlineAt->gt($schedule->date->copy()->endOfDay())) {
+            return back()->withErrors(['order_deadline_date' => '截止日期不能晚於用餐日（'.$schedule->date->format('Y/n/j').'）。'])->withInput();
         }
 
         $schedule->update($data);

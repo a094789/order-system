@@ -17,14 +17,14 @@ class MenuController extends Controller
         $endDate = today()->addDays(self::DAYS_PER_LOAD - 1);
 
         $schedules = DailySchedule::with('restaurant')->withAvailableRestaurant()
-            ->whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
+            ->notOver()
             ->whereDate('date', '<=', $endDate)
             ->orderBy('date')
             ->orderBy('order_start')
             ->get()
             ->groupBy(fn($s) => $s->date->format('Y-m-d'));
 
-        $hasMore = DailySchedule::withAvailableRestaurant()->whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
+        $hasMore = DailySchedule::withAvailableRestaurant()->notOver()
             ->whereDate('date', '>', $endDate)
             ->exists();
 
@@ -42,7 +42,7 @@ class MenuController extends Controller
         $endDate = $afterDate->copy()->addDays(self::DAYS_PER_LOAD - 1);
 
         $schedules = DailySchedule::with('restaurant')->withAvailableRestaurant()
-            ->whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
+            ->notOver()
             ->whereDate('date', '>', $afterDate)
             ->whereDate('date', '<=', $endDate)
             ->orderBy('date')
@@ -50,7 +50,7 @@ class MenuController extends Controller
             ->get()
             ->groupBy(fn($s) => $s->date->format('Y-m-d'));
 
-        $hasMore = DailySchedule::withAvailableRestaurant()->whereRaw("COALESCE(order_deadline_date, date) >= ?", [today()])
+        $hasMore = DailySchedule::withAvailableRestaurant()->notOver()
             ->whereDate('date', '>', $endDate)
             ->exists();
 
@@ -64,7 +64,7 @@ class MenuController extends Controller
     }
 
     /**
-     * 已截止的排程（截止日在今天以前），由新到舊，一次載入 7 個有排程的日期。
+     * 用餐日在今天以前的排程，由新到舊，一次載入 7 個有排程的日期。
      * 今天已截止的排程不在這裡，它們跟今天的其他排程一起出現在主列表。
      */
     public function past(Request $request)
@@ -72,8 +72,7 @@ class MenuController extends Controller
         $request->validate(['before' => 'nullable|date_format:Y-m-d']);
         $before = $request->date('before') ?? today();
 
-        $base = fn () => DailySchedule::whereRaw('COALESCE(order_deadline_date, date) < ?', [today()->toDateString()])
-            ->whereDate('date', '<', $before->toDateString());
+        $base = fn () => DailySchedule::whereDate('date', '<', $before->min(today())->toDateString());
 
         $dates = $base()->orderByDesc('date')->pluck('date')
             ->map(fn ($d) => $d->toDateString())->unique()->take(self::DAYS_PER_LOAD)->values();

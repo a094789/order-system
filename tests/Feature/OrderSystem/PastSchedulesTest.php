@@ -31,11 +31,11 @@ class PastSchedulesTest extends TestCase
         foreach (range(1, 9) as $d) {
             $this->pastSchedule("過去餐廳{$d}", $d);
         }
-        // 截止日延到今天的排程仍在主列表，不算過去
-        $this->pastSchedule('延後截止', 2)->update(['order_deadline_date' => today()->toDateString()]);
+        // 截止日設得比用餐日晚：用餐日過了就算過去
+        $this->pastSchedule('延後截止', 2)->update(['order_deadline_date' => today()->addDay()->toDateString()]);
 
         // 主列表不會出現前幾天的排程
-        $this->actingAs($user)->get(route('menu.index'))->assertOk()->assertSee('測試餐廳')->assertDontSee('過去餐廳1');
+        $this->actingAs($user)->get(route('menu.index'))->assertOk()->assertSee('測試餐廳')->assertDontSee('過去餐廳1')->assertDontSee('延後截止');
 
         $first = $this->actingAs($user)->getJson(route('menu.past'))->assertOk();
         $html = $first->json('html');
@@ -45,7 +45,7 @@ class PastSchedulesTest extends TestCase
         $this->assertStringContainsString('過去餐廳7', $html);
         $this->assertStringNotContainsString('過去餐廳8', $html);
         $this->assertStringNotContainsString('測試餐廳', $html);
-        $this->assertStringNotContainsString('延後截止', $html);
+        $this->assertStringContainsString('延後截止', $html);
         $this->assertLessThan(strpos($html, '過去餐廳2'), strpos($html, '過去餐廳1')); // 由新到舊
         $this->assertStringContainsString('已截止', $html);
 

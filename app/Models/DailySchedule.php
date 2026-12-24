@@ -137,10 +137,20 @@ class DailySchedule extends Model
         return Carbon::parse($date->format('Y-m-d') . ' ' . $this->order_start);
     }
 
+    /** 實際截止時間；最晚到用餐日當天結束，設定得比用餐日晚也一樣（建立與調整時會擋，這裡處理舊資料） */
     public function orderDeadlineAt(): Carbon
     {
         $date = $this->order_deadline_date ?? $this->date;
-        return Carbon::parse($date->format('Y-m-d') . ' ' . $this->order_deadline);
+
+        return Carbon::parse($date->format('Y-m-d').' '.$this->order_deadline)
+            ->min($this->date->copy()->endOfDay()->startOfSecond());
+    }
+
+    /** 今天還沒結束訂餐：截止日與用餐日都還沒過（今天幾點截止不看） */
+    public function scopeNotOver(Builder $query): void
+    {
+        $query->whereRaw('COALESCE(order_deadline_date, date) >= ?', [today()->toDateString()])
+            ->whereDate('date', '>=', today()->toDateString());
     }
 
     public function isStarted(): bool
@@ -180,7 +190,7 @@ class DailySchedule extends Model
     public static function openOrderCounts(array $restaurantIds): Collection
     {
         return self::whereIn('restaurant_id', $restaurantIds)
-            ->whereRaw('COALESCE(order_deadline_date, date) >= ?', [today()->toDateString()])
+            ->notOver()
             ->withCount('orders')
             ->get()
             ->filter(fn ($s) => $s->orders_count > 0 && ! $s->isDeadlinePassed())
@@ -204,7 +214,6 @@ class DailySchedule extends Model
 
     public function orderDeadlineDisplay(): string
     {
-        $deadlineDate = $this->order_deadline_date ?? $this->date;
-        return $deadlineDate->format('Y/n/j') . ' ' . Carbon::parse($this->order_deadline)->format('H:i');
+        return $this->orderDeadlineAt()->format('Y/n/j H:i');
     }
 }
