@@ -1,5 +1,4 @@
 <x-app-layout :title="'代訂：' . $user->name">
-    @php $weekDays = ['日', '一', '二', '三', '四', '五', '六']; @endphp
     <x-ui.page :back="route('admin.users.index')" back-label="用戶管理">
         <div class="ui-card flex items-center gap-3 px-4 py-3 mb-6">
             <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-fill text-[14px] font-semibold text-ink-2">{{ $user->initials() }}</span>
@@ -27,7 +26,7 @@
                         @endif
                         <span class="flex-1 min-w-0">
                             <span class="flex items-center gap-2 text-[15px] text-ink"><span class="truncate">{{ $schedule->restaurant->name }}</span>@if($schedule->pay_separately)<span class="ui-badge is-warn shrink-0">另外支付</span>@endif</span>
-                            <span class="block text-[13px] text-ink-2 num">{{ $schedule->date->format('n/j') }}（{{ $weekDays[$schedule->date->dayOfWeek] }}）用餐・<span class="inline-block">{{ $schedule->orderDeadlineDisplay() }} 截止</span></span>
+                            <span class="block text-[13px] text-ink-2 num">{{ $schedule->mealDateDisplay() }}用餐・<span class="inline-block">{{ $schedule->orderDeadlineDisplay() }} 截止</span></span>
                             @if($ordered->has($schedule->id))
                                 <span class="block text-[13px] text-ink-2 truncate"><span class="text-tint font-medium">已點</span>　{{ $ordered[$schedule->id] }}</span>
                             @endif

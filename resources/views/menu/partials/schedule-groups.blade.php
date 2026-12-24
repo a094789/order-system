@@ -3,14 +3,12 @@
     $schedules：以日期分組；$myOrders：排程 id => 我點了什麼（可省略）
 --}}
 @php
-    $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
     $myOrders ??= collect();
 @endphp
 @foreach($schedules as $dateStr => $group)
     @php
         $date = \Carbon\Carbon::parse($dateStr);
-        $dayLabel = ($date->isToday() ? '今天・' : ($date->isTomorrow() ? '明天・' : ($date->isYesterday() ? '昨天・' : '')))
-            .$date->month.'月'.$date->day.'日（'.$weekDays[$date->dayOfWeek].'）';
+        $dayLabel = $date->isToday() ? '今天' : ($date->isTomorrow() ? '明天' : ($date->isYesterday() ? '昨天' : ''));
         $rows = $group->map(fn ($s) => [
             's' => $s,
             'status' => $s->isOrderable() ? 'orderable' : ($s->isDeadlinePassed() ? 'passed' : 'preview'),
@@ -20,8 +18,8 @@
              data-date="{{ $dateStr }}"
              data-statuses="{{ $rows->pluck('status')->toJson() }}"
              x-show="showDate('{{ $dateStr }}', {{ $rows->pluck('status')->toJson() }})"
-             class="mt-6 first:mt-0">
-        <h2 class="mb-2 text-[13px] font-medium text-ink-2">{{ $dayLabel }}</h2>
+             class="mt-8 first:mt-0">
+        <h2 class="mb-2 flex items-center gap-2 text-[17px] font-semibold text-ink num">{{ $group->first()->mealDateDisplay() }}用餐@if($dayLabel)<span class="ui-badge is-tint">{{ $dayLabel }}</span>@endif</h2>
         <div class="ui-card overflow-hidden">
             @foreach($rows as ['s' => $schedule, 'status' => $status])
                 @php($mine = $myOrders->get($schedule->id))

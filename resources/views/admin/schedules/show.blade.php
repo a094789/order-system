@@ -1,6 +1,5 @@
 <x-app-layout :title="$schedule->restaurant->name . ' ' . $schedule->date->format('n/j')">
     @php
-        $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
         $itemStats = $schedule->itemSummary()->map(fn ($row) => $row['quantity']);
         $noteOrders = $schedule->orders->filter(fn($o) => !blank($o->note));
         [$statusText, $statusTone] = $schedule->statusBadge();
@@ -21,7 +20,7 @@
 
         <p class="-mt-3 mb-5 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
             <span class="num">{{ $schedule->number }}</span>
-            <span class="num">{{ $schedule->date->format('n月j日') }}（{{ $weekDays[$schedule->date->dayOfWeek] }}）</span>
+            <span class="num">{{ $schedule->mealDateDisplay() }}用餐</span>
             <span class="ui-badge {{ $statusTone }}">{{ $statusText }}</span>
             @if($schedule->pay_separately)<span class="ui-badge is-warn">另外支付</span>@endif
         </p>

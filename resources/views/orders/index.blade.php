@@ -1,7 +1,6 @@
 <x-app-layout title="我的訂單">
     @php
         $hasFilters = !empty($restaurantId) || !empty($dateFrom) || !empty($dateTo);
-        $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
     @endphp
     <x-ui.page>
         <x-ui.filter :reset="route('orders.index')" :active="$hasFilters">
@@ -50,7 +49,7 @@
                                 <div class="min-w-0">
                                     <h2 @class(['text-[15px] font-semibold truncate', 'text-ink' => ! $cancelled, 'text-ink-2' => $cancelled])>{{ $schedule->restaurant->name }}</h2>
                                     <p class="text-[13px] text-ink-2 num">
-                                        {{ $schedule->date->format('n月j日') }}（{{ $weekDays[$schedule->date->dayOfWeek] }}）
+                                        {{ $schedule->mealDateDisplay() }}用餐
                                     </p>
                                 </div>
                                 <p @class(['text-[15px] font-semibold num shrink-0', 'text-ink' => ! $cancelled, 'text-ink-3 line-through' => $cancelled])>${{ number_format($order->total_amount, 0) }}</p>

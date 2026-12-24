@@ -19,6 +19,7 @@
                     <img src="{{ $bannerUrl }}" alt="" class="w-full h-full object-cover">
                 </button>
             @endif
+            <p class="text-[17px] font-semibold text-ink num">{{ $schedule->mealDateDisplay() }}用餐</p>
             <p class="mt-1 text-[14px] num">
                 @if($isOrderable)
                     <span x-data="countdown('{{ $schedule->orderDeadlineAt()->toIso8601String() }}', { time: '{{ $schedule->orderDeadlineDisplay() }}' })" :class="urgent ? 'text-warn' : 'text-go'" class="font-medium">

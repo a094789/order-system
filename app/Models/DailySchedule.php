@@ -189,6 +189,12 @@ class DailySchedule extends Model
             ->toBase();
     }
 
+    /** 用餐日，例：2026/12/28（一）；畫面上要接「用餐」，才不會和截止日搞混 */
+    public function mealDateDisplay(): string
+    {
+        return $this->date->format('Y/n/j').'（'.['日', '一', '二', '三', '四', '五', '六'][$this->date->dayOfWeek].'）';
+    }
+
     /** 開放／截止時間一律帶年月日，避免被誤會成當天 */
     public function orderStartDisplay(): string
     {

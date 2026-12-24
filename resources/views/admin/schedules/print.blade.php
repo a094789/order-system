@@ -3,7 +3,6 @@
     上半「品項統計」給叫餐用；下半「訂單明細」給發餐、收款用，可逐筆打勾。
 --}}
 @php
-    $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
     $money = fn ($v) => '$'.number_format((float) $v, 0);
     $restaurant = $schedule->restaurant;
     $total = $schedule->orders->sum('total_amount');
@@ -12,7 +11,7 @@
         <header>
             <div>
                 <h1>{{ $restaurant->name }}</h1>
-                <p>用餐日 {{ $schedule->date->format('Y/n/j') }}（{{ $weekDays[$schedule->date->dayOfWeek] }}）@if($restaurant->phone)・電話 {{ $restaurant->phone }}@endif</p>
+                <p>用餐日 {{ $schedule->mealDateDisplay() }}@if($restaurant->phone)・電話 {{ $restaurant->phone }}@endif</p>
             </div>
             <div class="right">
                 <p>訂單編號 {{ $schedule->number }}</p>

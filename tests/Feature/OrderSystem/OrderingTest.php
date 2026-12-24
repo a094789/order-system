@@ -20,6 +20,18 @@ class OrderingTest extends TestCase
         $this->actingAs($user)->get(route('menu.show', $schedule))->assertOk()->assertSee('雞腿飯');
     }
 
+    public function test_meal_date_is_labelled_apart_from_the_deadline(): void
+    {
+        $this->travelTo('2026-12-24 09:00');
+        [$schedule, $rice] = $this->openSchedule(['date' => '2026-12-28', 'order_start_date' => '2026-12-24', 'order_deadline_date' => '2026-12-27', 'order_deadline' => '11:00:00']);
+        $this->actingAs($this->member());
+
+        $this->get(route('menu.index'))->assertSeeInOrder(['2026/12/28（一）用餐', '2026/12/27 11:00 截止']);
+        $this->get(route('menu.show', $schedule))->assertSee('2026/12/28（一）用餐');
+        $this->post(route('orders.store'), ['schedule_id' => $schedule->id, 'lines' => $this->lines([$rice->id => 1])]);
+        $this->get(route('orders.index'))->assertSee('2026/12/28（一）用餐');
+    }
+
     public function test_order_deducts_wallet_and_snapshots_prices(): void
     {
         [$schedule, $rice, $soup] = $this->openSchedule();
