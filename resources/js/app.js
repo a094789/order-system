@@ -248,9 +248,10 @@ window.dateRange = function ({ from = '', to = '', single = false, min = null, m
 };
 
 /**
- * 即時篩選（<x-ui.filter live="#清單">）：打字或改選項後，向伺服器取同一頁並只換掉清單那一塊；網址同步更新，重新整理或換每頁筆數時條件還在。
+ * 即時篩選（<x-ui.filter live="#清單, #其他區塊">）：打字或改選項後，向伺服器取同一頁並只換掉指定的區塊。
+ * 網址同步更新，重新整理時條件還在；不在篩選欄位裡的參數（每頁筆數、排序）保留，頁碼回到第一頁。
  */
-window.liveFilter = function (target, active) {
+window.liveFilter = function (targets, active) {
     let controller = null;
     let last = null;
 
@@ -259,10 +260,11 @@ window.liveFilter = function (target, active) {
         async refresh(event) {
             if (event?.isComposing) return; // 注音還沒選好字，選好後 compositionend 會再觸發
             const form = this.$root.querySelector('form');
-            const url = new URL(window.location.href.split('?')[0]);
-            for (const [k, v] of new FormData(form)) if (v.trim() !== '') url.searchParams.set(k, v.trim());
-            const perPage = new URLSearchParams(window.location.search).get('per_page');
-            if (perPage) url.searchParams.set('per_page', perPage);
+            const url = new URL(window.location.href);
+            const fields = [...new FormData(form)].map(([k, v]) => [k, v.trim()]);
+            fields.forEach(([k]) => url.searchParams.delete(k));
+            url.searchParams.delete('page');
+            fields.forEach(([k, v]) => v && url.searchParams.set(k, v));
             if (url.href === last) return;
             last = url.href;
 
@@ -270,11 +272,12 @@ window.liveFilter = function (target, active) {
             controller = new AbortController();
             try {
                 const res = await fetch(url, { signal: controller.signal });
-                const fresh = res.ok && !res.redirected && new DOMParser().parseFromString(await res.text(), 'text/html').querySelector(target);
-                if (!fresh) { window.location.href = url; return; } // 登入過期等情況，交給瀏覽器處理
-                document.querySelector(target).replaceWith(document.importNode(fresh, true));
+                const page = res.ok && !res.redirected && new DOMParser().parseFromString(await res.text(), 'text/html');
+                const blocks = page ? targets.split(',').map((t) => [document.querySelector(t), page.querySelector(t)]) : [];
+                if (!blocks.length || blocks.some(([a, b]) => !a || !b)) { window.location.href = url; return; } // 登入過期等情況，交給瀏覽器處理
+                blocks.forEach(([a, b]) => a.replaceWith(document.importNode(b, true)));
                 window.history.replaceState(window.history.state, '', url);
-                this.active = [...url.searchParams.keys()].some((k) => k !== 'per_page');
+                this.active = fields.some(([, v]) => v && v !== 'all');
             } catch (e) {
                 if (e.name === 'AbortError') return;
                 last = null; // 網路斷線：下次輸入再試

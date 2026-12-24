@@ -5,10 +5,10 @@
         $weekDays = ['日', '一', '二', '三', '四', '五', '六'];
     @endphp
     <x-ui.page :back="route('admin.dashboard')" back-label="後台">
-        <x-ui.filter :reset="route('admin.activity-logs.index')" :active="$hasFilters" :cols="3">
+        <x-ui.filter :reset="route('admin.activity-logs.index')" :active="$hasFilters" :cols="3" live="#list">
             <div>
                 <label for="f-search" class="ui-label">關鍵字</label>
-                <input id="f-search" type="search" name="search" value="{{ $search ?? '' }}" placeholder="姓名、帳號或描述" class="ui-input">
+                <x-ui.search id="f-search" name="search" :value="$search ?? ''" placeholder="姓名、帳號或描述" />
             </div>
             <div>
                 <label for="f-date" class="ui-label">日期</label>
@@ -23,20 +23,19 @@
                     @endforeach
                 </x-ui.select>
             </div>
-            @unless($logs->isEmpty())
-                <x-slot:trailing>
+            <x-slot:trailing>
                     <x-ui.per-page :per-page="$perPage ?? 20" :all="$perPageAll ?? false" :options="[20, 50, 100]" />
                 </x-slot:trailing>
-            @endunless
         </x-ui.filter>
 
+        <div id="list" aria-live="polite">
         @if($logs->isEmpty())
             <x-ui.empty>{{ $hasFilters ? '找不到符合條件的紀錄。' : '還沒有操作紀錄。' }}</x-ui.empty>
         @else
             {{-- 依日期分組，最新在上 --}}
             @foreach($logs->groupBy(fn ($log) => $log->created_at->toDateString()) as $day => $dayLogs)
                 @php $date = $dayLogs->first()->created_at; @endphp
-                <h2 class="ui-section num">{{ $date->isToday() ? '今天・' : ($date->isYesterday() ? '昨天・' : '') }}{{ $date->format('Y年n月j日') }}（{{ $weekDays[$date->dayOfWeek] }}）</h2>
+                <h2 class="ui-section num">{{ $date->isToday() ? '今天・' : ($date->isYesterday() ? '昨天・' : '') }}{{ $date->format('Y/n/j') }}（{{ $weekDays[$date->dayOfWeek] }}）</h2>
                 <div class="ui-card mb-6">
                     @foreach($dayLogs as $log)
                         @php ['label' => $label, 'tone' => $tone, 'text' => $text] = $texts[$log->id]; @endphp
@@ -60,5 +59,6 @@
                 <div class="mt-5">{{ $logs->links() }}</div>
             @endif
         @endif
+        </div>
     </x-ui.page>
 </x-app-layout>

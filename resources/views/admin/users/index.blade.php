@@ -1,10 +1,10 @@
 <x-app-layout title="用戶管理">
     @php $hasFilters = !empty($search) || ($status ?? '') !== '' || ($role ?? '') !== ''; @endphp
     <x-ui.page :back="route('admin.dashboard')" back-label="後台">
-        <x-ui.filter :reset="route('admin.users.index')" :active="$hasFilters" live="#user-list">
+        <x-ui.filter :reset="route('admin.users.index')" :active="$hasFilters" live="#list">
             <div>
                 <label for="f-search" class="ui-label">搜尋</label>
-                <input id="f-search" type="search" name="search" value="{{ $search ?? '' }}" placeholder="姓名或 Email" class="ui-input">
+                <x-ui.search id="f-search" name="search" :value="$search ?? ''" placeholder="姓名或電子郵件" />
             </div>
             <div>
                 <label for="f-role" class="ui-label">角色</label>
@@ -28,7 +28,7 @@
         </x-ui.filter>
 
         {{-- 即時搜尋會整塊換掉 --}}
-        <div id="user-list" aria-live="polite">
+        <div id="list" aria-live="polite">
         @if($users->isEmpty())
             <x-ui.empty>@if($search)找不到符合「{{ $search }}」的用戶。@elseif($hasFilters)沒有符合篩選條件的用戶。@else還沒有用戶。@endif</x-ui.empty>
         @else

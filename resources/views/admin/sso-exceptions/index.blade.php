@@ -4,7 +4,7 @@
             <p class="ui-card-pad mb-5 text-[14px] text-ink-2">學校登入還沒啟用。啟用後，有人送出申請就會出現在這一頁。</p>
         @endunless
         @if($pending->isNotEmpty())
-            <section class="mb-8">
+            <section class="mb-6">
                 <h2 class="ui-section">待審核・{{ $pending->count() }} 件</h2>
                 <div class="ui-card">
                     @foreach($pending as $r)
@@ -12,12 +12,12 @@
                             <div class="flex-1 min-w-56">
                                 <p class="flex flex-wrap items-center gap-x-2"><span class="text-[15px] font-medium text-ink">{{ $r->name }}</span><span class="text-[14px] text-ink-2 break-all">{{ $r->account }}</span></p>
                                 <p class="mt-0.5 text-[14px] text-ink break-words">{{ $r->reason }}</p>
-                                <p class="text-[13px] text-ink-2 num">{{ $r->unit ?: '單位未提供' }}・{{ $r->created_at->format('n/j H:i') }} 申請</p>
+                                <p class="text-[13px] text-ink-2 num">{{ $r->unit ?: '單位未提供' }}・{{ $r->created_at->format('Y/n/j H:i') }} 申請</p>
                             </div>
                             <form id="approve-{{ $r->id }}" method="POST" action="{{ route('admin.sso-exceptions.approve', $r) }}">
                                 @csrf
-                                <label for="until-{{ $r->id }}" class="ui-label">到期日（可留空）</label>
-                                <input id="until-{{ $r->id }}" type="date" name="expires_on" min="{{ today()->toDateString() }}" class="ui-input">
+                                <label for="until-{{ $r->id }}" class="ui-label">到期日</label>
+                                <x-ui.date-range id="until-{{ $r->id }}" from="expires_on" :min="today()->toDateString()" single clearable placeholder="不限期" class="w-44" />
                                 @error('expires_on', 'request'.$r->id) <p class="ui-error">{{ $message }}</p> @enderror
                             </form>
                             <div class="flex gap-2">

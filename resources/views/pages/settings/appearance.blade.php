@@ -7,7 +7,8 @@ new #[Title('Appearance settings')] class extends Component {
     //
 }; ?>
 
-<section class="w-full max-w-2xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+<section>
+<x-ui.page width="narrow">
     @include('partials.settings-heading')
 
     <flux:heading level="2" class="sr-only">{{ __('Appearance settings') }}</flux:heading>
@@ -21,4 +22,5 @@ new #[Title('Appearance settings')] class extends Component {
         </flux:radio.group>
         </div>
     </x-pages::settings.layout>
+</x-ui.page>
 </section>

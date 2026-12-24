@@ -62,7 +62,7 @@ class StatsTest extends TestCase
         $admin = $this->admin();
 
         $this->actingAs($admin)->get(route('admin.stats.index'))
-            ->assertOk()->assertSee('數據統計')->assertSee('$350')->assertSee('半糖')->assertSee('另有 1 筆已取消')
+            ->assertOk()->assertSee('數據統計')->assertSee('$350')->assertSee('半糖')->assertSee('不含已取消的訂單（另有 1 筆）')
             ->assertSeeInOrder(['餐廳排行', '熱門品項', '飲料偏好'])->assertDontSee('錢包餘額合計')
             ->assertDontSee('每日趨勢')->assertDontSee('下單星期')->assertDontSee('下單時段')->assertDontSee('消費排行')->assertDontSee('沒有訂餐');
 

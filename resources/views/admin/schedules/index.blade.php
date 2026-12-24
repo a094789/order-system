@@ -8,8 +8,9 @@
         <div class="grid lg:grid-cols-[22rem_1fr] gap-6 items-start">
             {{-- 新增排程 --}}
             <section class="lg:sticky lg:top-[82px]">
-                <h2 class="ui-section">新增訂單</h2>
-                <form method="POST" action="{{ route('admin.schedules.store') }}" class="ui-card-pad space-y-4" x-data="restaurantPicker()">
+                {{-- 寬螢幕時和右邊的篩選列同高，兩邊卡片頂端對齊 --}}
+                <h2 class="ui-section lg:flex lg:items-center lg:h-9 lg:!mb-4">新增訂單</h2>
+                <form method="POST" action="{{ route('admin.schedules.store') }}" class="ui-card-pad space-y-5" x-data="restaurantPicker()">
                     @csrf
                     <div>
                         <label class="ui-label" id="pick-label">餐廳 <span class="text-stop">*</span></label>
@@ -78,14 +79,14 @@
 
             {{-- 排程列表 --}}
             <section class="min-w-0">
-                <x-ui.filter :reset="route('admin.schedules.index')" :active="$hasFilters" :cols="2">
+                <x-ui.filter :reset="route('admin.schedules.index')" :active="$hasFilters" :cols="2" live="#list, #sort">
                     <div>
                         <label for="f-restaurant" class="ui-label">餐廳</label>
                         <x-ui.restaurant-select id="f-restaurant" :restaurants="$filterRestaurants" :value="$restaurantId" />
                     </div>
                     <div>
                         <label for="f-id" class="ui-label">訂單編號</label>
-                        <input id="f-id" type="search" name="number" value="{{ $number }}" placeholder="例：{{ now()->format('Ymd') }}-01" class="ui-input">
+                        <x-ui.search id="f-id" name="number" :value="$number" :placeholder="'例：'.now()->format('Ymd').'-01'" />
                     </div>
                     <div>
                         <label for="f-status" class="ui-label">狀態</label>
@@ -100,19 +101,16 @@
                         <x-ui.date-range id="f-date" from="date_from" to="date_to" :start="$dateFrom" :end="$dateTo" />
                     </div>
                     <x-slot:trailing>
-                        <div class="flex items-center gap-3">
-                            <div class="ui-segmented" aria-label="排序">
+                        <div id="sort" class="ui-segmented" aria-label="排序">
                                 @foreach(['number' => '訂單編號', 'date' => '用餐日', 'start' => '開放時間'] as $key => $label)
                                     <a href="{{ $sortLink($key) }}" @class(['is-on' => $sort === $key])>{{ $label }}@if($sort === $key) {{ $dir === 'asc' ? '↑' : '↓' }}@endif</a>
                                 @endforeach
                             </div>
-                            @unless($schedules->isEmpty())
-                                <span class="hidden sm:inline"><x-ui.per-page :per-page="$perPage ?? 10" :all="$perPageAll ?? false" :options="[10, 20, 50, 100]" /></span>
-                            @endunless
-                        </div>
+                            <span class="hidden sm:inline"><x-ui.per-page :per-page="$perPage ?? 10" :all="$perPageAll ?? false" :options="[10, 20, 50, 100]" /></span>
                     </x-slot:trailing>
                 </x-ui.filter>
 
+                <div id="list" aria-live="polite">
                 @if($schedules->isEmpty())
                     <x-ui.empty>{{ $hasFilters ? '沒有符合篩選條件的訂單。' : '還沒有訂單，請用「新增訂單」表單建立。' }}</x-ui.empty>
                 @else
@@ -155,6 +153,7 @@
                         <div class="mt-5">{{ $schedules->links() }}</div>
                     @endif
                 @endif
+                </div>
             </section>
         </div>
     </x-ui.page>

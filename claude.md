@@ -122,10 +122,18 @@ Laravel 13 訂餐系統：管理員每天開放餐廳，用戶用預先儲值的
 - 部署後要重建快取：`php artisan migrate --force`、`npm run build`、`php artisan config:cache`、`route:cache`、`view:cache`，再 reload php-fpm。**改了 `.env` 或 `config/` 一定要重跑 `config:cache`**
 - 正式站**不可**執行 `migrate:fresh`、`db:wipe`、`db:seed`，會清掉或混入資料
 
+## 版面一致
+
+- 每頁用 `<x-ui.page>`（返回、右側按鈕、說明文字）；區塊標題用 `.ui-section`，標題右邊有按鈕時外包 `.ui-section-row`；區塊間距 `mb-6`
+- 搜尋框 `<x-ui.search>`、數字卡 `<x-ui.stat>`、沒有資料 `<x-ui.empty>`，不要各頁自己刻
+- 清單第一行 15px、第二行 13px；縮圖 `size-11 rounded-[8px]`；人用 `.ui-avatar`
+- 新增、編輯表單：`width="narrow"`、一張 `ui-card-pad space-y-5`，右下角「取消」「儲存／新增」；標題寫「編輯用戶：名稱」
+- 日期一律 `2026/12/24`；介面寫「電子郵件」，不寫 Email
+
 ## 篩選與操作紀錄
 
 - 日期篩選一律用 `<x-ui.date-range>`（Vanilla Calendar Pro，一次選起訖；加 `single` 只選一天）；餐廳篩選用 `<x-ui.restaurant-select>`；其他下拉用 `<x-ui.select>`，需要搜尋時加 `:searchable="true"`
-- 要邊打字邊更新清單的篩選，在 `<x-ui.filter>` 加 `live="#清單的id"`（目前用在用戶管理）
+- 篩選一律用 `<x-ui.filter live="#list">`：改了就立即更新，沒有「套用」按鈕；清單和空狀態包在 `<div id="list">` 裡，會跟著條件改變的其他區塊（排序、匯出）也要列進 `live`
 - 匯出 CSV 一律用 `App\Support\Csv`（Excel 可直接開、避免用戶輸入的文字被當成公式）
 - 操作紀錄的文字集中在 `app/Support/ActivityText.php`。會記錄的 Model 新增欄位時，要在這裡補中文名稱；密碼、兩步驟驗證等機密只記有沒有變更，不記內容
 - 數據統計的期間有「餐廳新增至今」「今年」（都算到今天為止）和「自訂範圍」（`preset=custom&from=&to=`）

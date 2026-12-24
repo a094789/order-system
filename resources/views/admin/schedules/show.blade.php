@@ -1,4 +1,4 @@
-<x-app-layout :title="$schedule->restaurant->name . ' ' . $schedule->date->format('n/j')">
+<x-app-layout :title="'訂單：' . $schedule->restaurant->name">
     @php
         $itemStats = $schedule->itemSummary()->map(fn ($row) => $row['quantity']);
         $noteOrders = $schedule->orders->filter(fn($o) => !blank($o->note));
@@ -17,13 +17,14 @@
                 <a href="{{ route('admin.schedules.print', $schedule) }}" target="_blank" class="ui-btn"><x-ui.icon name="print" />列印統計</a>
             @endif
         </x-slot:actions>
-
-        <p class="-mt-3 mb-5 flex flex-wrap items-center gap-2 text-[14px] text-ink-2">
-            <span class="num">{{ $schedule->number }}</span>
-            <span class="num">{{ $schedule->mealDateDisplay() }}用餐</span>
-            <span class="ui-badge {{ $statusTone }}">{{ $statusText }}</span>
-            @if($schedule->pay_separately)<span class="ui-badge is-warn">另外支付</span>@endif
-        </p>
+        <x-slot:subtitle>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="num">{{ $schedule->number }}</span>
+                <span class="num">{{ $schedule->mealDateDisplay() }}用餐</span>
+                <span class="ui-badge {{ $statusTone }}">{{ $statusText }}</span>
+                @if($schedule->pay_separately)<span class="ui-badge is-warn">另外支付</span>@endif
+            </div>
+        </x-slot:subtitle>
 
         {{-- 訂餐時間 --}}
         <section class="ui-card mb-6" x-data="{ editing: {{ $errors->hasAny(['order_start', 'order_deadline', 'order_start_date', 'order_deadline_date']) ? 'true' : 'false' }} }">
@@ -76,21 +77,18 @@
         @endif
 
         {{-- 數字摘要 --}}
-        <section class="grid grid-cols-3 gap-3 mb-8">
+        <section class="grid grid-cols-3 gap-3 mb-6">
             @foreach([['訂單', number_format($orderCount).' 筆'], ['人數', number_format($userCount).' 人'], ['總金額', '$'.number_format($totalAmount, 0)]] as [$label, $value])
-                <div class="ui-card-pad">
-                    <p class="text-[13px] font-medium text-ink-2">{{ $label }}</p>
-                    <p class="mt-0.5 text-[18px] sm:text-[24px] leading-tight font-semibold tracking-tight text-ink num">{{ $value }}</p>
-                </div>
+                <x-ui.stat :label="$label" :value="$value" />
             @endforeach
         </section>
 
         <div class="grid lg:grid-cols-2 gap-x-6 items-start">
             {{-- 品項統計：叫餐時照著念 --}}
-            <section class="mb-8">
+            <section class="mb-6">
                 <h2 class="ui-section">品項統計</h2>
                 @if($itemStats->isEmpty())
-                    <div class="ui-card ui-row text-[14px] text-ink-2">還沒有人點餐。</div>
+                    <x-ui.empty>還沒有人點餐。</x-ui.empty>
                 @else
                     <div class="ui-card">
                         @foreach($itemStats as $name => $qty)
@@ -120,7 +118,7 @@
             </section>
 
             {{-- 訂單明細 --}}
-            <section class="mb-8">
+            <section class="mb-6">
                 <h2 class="ui-section">訂單明細</h2>
                 @if($schedule->orders->isEmpty())
                     <div class="ui-card ui-row text-[14px] text-ink-2">目前沒有訂單。</div>

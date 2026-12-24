@@ -1,7 +1,7 @@
 <x-app-layout :title="'代訂：' . $user->name">
     <x-ui.page :back="route('admin.users.index')" back-label="用戶管理">
         <div class="ui-card flex items-center gap-3 px-4 py-3 mb-6">
-            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-fill text-[14px] font-semibold text-ink-2">{{ $user->initials() }}</span>
+            <span class="ui-avatar !w-10 !h-10">{{ $user->initials() }}</span>
             <div class="flex-1 min-w-0">
                 <p class="text-[15px] text-ink truncate">{{ $user->name }}</p>
                 <p class="text-[13px] text-ink-2 truncate">{{ $user->email }}</p>
@@ -14,15 +14,15 @@
 
         <h2 class="ui-section">選擇要代訂的餐廳</h2>
         @if($schedules->isEmpty())
-            <div class="ui-card ui-row text-[14px] text-ink-2">目前沒有開放訂餐的餐廳。</div>
+            <x-ui.empty>目前沒有開放訂餐的餐廳。</x-ui.empty>
         @else
             <div class="ui-card">
                 @foreach($schedules as $schedule)
                     <a href="{{ route('admin.users.proxy-order.show', [$user, $schedule]) }}" class="ui-row flex items-center gap-3">
                         @if($schedule->restaurant->image_path)
-                            <img src="{{ Storage::url($schedule->restaurant->image_path) }}" alt="" class="size-12 shrink-0 rounded-[8px] object-cover">
+                            <img src="{{ Storage::url($schedule->restaurant->image_path) }}" alt="" class="size-11 shrink-0 rounded-[8px] object-cover">
                         @else
-                            <span class="size-12 shrink-0 rounded-[8px] bg-fill flex items-center justify-center text-[15px] font-semibold text-ink-2">{{ mb_substr($schedule->restaurant->name, 0, 1) }}</span>
+                            <span class="size-11 shrink-0 rounded-[8px] bg-fill flex items-center justify-center text-[15px] font-semibold text-ink-2">{{ mb_substr($schedule->restaurant->name, 0, 1) }}</span>
                         @endif
                         <span class="flex-1 min-w-0">
                             <span class="flex items-center gap-2 text-[15px] text-ink"><span class="truncate">{{ $schedule->restaurant->name }}</span>@if($schedule->pay_separately)<span class="ui-badge is-warn shrink-0">另外支付</span>@endif</span>

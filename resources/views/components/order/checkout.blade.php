@@ -22,7 +22,7 @@
             <p class="text-[15px] font-semibold text-ink num" x-text="`$${total().toLocaleString()}`"></p>
         </div>
         <button type="button" @click="$refs.checkout.scrollIntoView({ behavior: 'smooth', block: 'start' })"
-                class="ui-btn ui-btn-primary !h-10">檢視訂單</button>
+                class="ui-btn ui-btn-primary">檢視訂單</button>
     </div>
 </div>
 

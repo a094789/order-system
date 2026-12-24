@@ -1,4 +1,4 @@
-<x-app-layout :title="$restaurant->name . ' 菜單'">
+<x-app-layout :title="'菜單：' . $restaurant->name">
     @php
         // 依分類分組（沒填分類的依商品種類），組內維持原本順序
         $groups = $menuItems->groupBy(fn ($item) => $item->category ?: $item->type->label());
@@ -16,9 +16,9 @@
         @else
             <div x-data="{ q: '' }">
                 @if($menuItems->count() > 10)
-                    <div class="mb-5">
+                    <div class="mb-4">
                         <label for="menu-q" class="sr-only">搜尋品項</label>
-                        <input id="menu-q" type="search" x-model="q" placeholder="搜尋品項（{{ $menuItems->count() }} 項）" class="ui-input">
+                        <x-ui.search id="menu-q" x-model="q" :placeholder="'搜尋品項（'.$menuItems->count().' 項）'" />
                     </div>
                 @endif
 
@@ -30,7 +30,7 @@
                                 <div class="ui-row flex items-center gap-3" x-show="!q || @js($item->name).includes(q.trim())">
                                     @if($item->image_path)
                                         <button type="button" class="shrink-0" @click="$dispatch('open-lightbox', { src: @js(Storage::url($item->image_path)), alt: @js($item->name) })" aria-label="放大 {{ $item->name }} 的圖片">
-                                            <img src="{{ Storage::url($item->image_path) }}" alt="" class="size-10 rounded-[8px] object-cover">
+                                            <img src="{{ Storage::url($item->image_path) }}" alt="" class="size-11 rounded-[8px] object-cover">
                                         </button>
                                     @endif
                                     <div class="flex-1 min-w-0">

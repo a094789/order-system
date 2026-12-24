@@ -1,20 +1,19 @@
 <x-app-layout title="查看訂餐">
-    <div class="max-w-[1160px] mx-auto px-4 lg:px-6 py-4 lg:py-6">
+    <x-ui.page>
         <div x-data="{ ...menuFilter(), hasMore: {{ $hasMore ? 'true' : 'false' }}, lastDate: '{{ $lastDate }}' }">
             {{-- 篩選：狀態可複選；搜尋餐廳名稱（手機自成一行）；日期範圍收在按鈕裡 --}}
-            <div class="mb-5 space-y-3">
+            <div class="mb-4">
                 <div class="flex flex-wrap items-center gap-2" role="group" aria-label="篩選餐廳">
                     @foreach(['orderable' => '訂餐中', 'preview' => '預告', 'passed' => '已截止'] as $key => $label)
                         <button type="button" @click="toggleStatus('{{ $key }}')" :aria-pressed="filters.{{ $key }}.toString()"
-                                :class="filters.{{ $key }} && 'is-on'" class="ui-btn ui-btn-sm">{{ $label }}</button>
+                                :class="filters.{{ $key }} && 'is-on'" class="ui-btn">{{ $label }}</button>
                     @endforeach
-                    <input type="search" x-model="query" @input.debounce.300ms="loadAllForSearch()" placeholder="搜尋餐廳" aria-label="搜尋餐廳"
-                           class="ui-input !min-h-8 !py-1 max-sm:order-last sm:!w-56 sm:ml-auto">
-                    <x-ui.date-range button="ui-btn ui-btn-sm" placeholder="日期" class="max-sm:ml-auto" x-on:range="dateFrom = $event.detail.from; dateTo = $event.detail.to" />
+                    <x-ui.search x-model="query" @input.debounce.300ms="loadAllForSearch()" placeholder="搜尋餐廳" aria-label="搜尋餐廳" class="max-sm:order-last max-sm:w-full sm:w-56 sm:ml-auto" />
+                    <x-ui.date-range button="ui-btn" placeholder="日期" class="max-sm:ml-auto" x-on:range="dateFrom = $event.detail.from; dateTo = $event.detail.to" />
                 </div>
             </div>
 
-            <div x-show="!anyVisible() && !past.loading && !loading" x-cloak class="text-ink-2 text-center text-[14px] py-16">
+            <div x-show="!anyVisible() && !past.loading && !loading" x-cloak class="ui-card text-ink-2 text-center text-[14px] py-12 px-4">
                 <template x-if="!filters.passed && {{ $schedules->isEmpty() ? 'true' : 'false' }}">
                     <p>目前沒有訂餐中或預告的餐廳。<button type="button" @click="toggleStatus('passed')" class="block mx-auto mt-2 text-tint font-medium">查看已截止的訂餐</button></p>
                 </template>
@@ -47,7 +46,7 @@
                 </svg>
             </div>
         </div>
-    </div>
+    </x-ui.page>
 </x-app-layout>
 
 <script>

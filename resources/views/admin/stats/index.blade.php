@@ -1,7 +1,7 @@
 <x-app-layout title="數據統計">
     @php
         $section = 'ui-card-pad';
-        $h2 = 'text-[15px] font-semibold text-ink';
+        $h2 = 'ui-section !mb-0';
         $hint = 'text-[13px] text-ink-2';
         $money = fn ($v) => '$'.number_format($v, 0);
         $tiles = [
@@ -12,45 +12,41 @@
         ];
     @endphp
 
-    <x-ui.page :back="route('admin.dashboard')" back-label="後台"
-               :subtitle="\Illuminate\Support\Carbon::parse($filters['from'])->format('Y/n/j') . ' – ' . \Illuminate\Support\Carbon::parse($filters['to'])->format('Y/n/j') . '・依用餐日計算，不含已取消的訂單'">
-      <div class="space-y-6">
-
-        {{-- 篩選：一列 --}}
-        <form method="GET" action="{{ route('admin.stats.index') }}" x-data="{ preset: @js($filters['preset']) }"
-              class="{{ $section }} flex flex-wrap items-end gap-3">
-            <label class="text-sm">
-                <span class="ui-label">期間</span>
-                <x-ui.select name="preset" class="min-w-40" x-model="preset">
-                    @foreach($presets as $value => $label)
-                        <option value="{{ $value }}" @selected($filters['preset'] === $value)>{{ $label }}</option>
-                    @endforeach
-                </x-ui.select>
-            </label>
-            <template x-if="preset === 'custom'">
-                <div class="text-sm">
-                    <label for="f-range" class="ui-label">日期範圍</label>
-                    <x-ui.date-range id="f-range" from="from" to="to" :start="$filters['from']" :end="$filters['to']" placeholder="選擇日期" class="min-w-60" />
+    <x-ui.page :back="route('admin.dashboard')" back-label="後台">
+        <x-ui.filter :reset="route('admin.stats.index')" :active="$filters['preset'] !== 'all' || $filters['restaurant_id']" open :cols="3" live="#stats, #export">
+            <div class="contents" x-data="{ preset: @js($filters['preset']) }">
+                <div>
+                    <label for="f-preset" class="ui-label">期間</label>
+                    <x-ui.select id="f-preset" name="preset" x-model="preset">
+                        @foreach($presets as $value => $label)
+                            <option value="{{ $value }}" @selected($filters['preset'] === $value)>{{ $label }}</option>
+                        @endforeach
+                    </x-ui.select>
                 </div>
-            </template>
-            <label class="text-sm">
-                <span class="ui-label">餐廳</span>
-                <x-ui.restaurant-select class="min-w-40" :restaurants="$restaurants" :value="$filters['restaurant_id']" />
-            </label>
-            <button type="submit" class="ui-btn ui-btn-primary">套用</button>
-            <a href="{{ route('admin.stats.export', request()->only('preset', 'from', 'to', 'restaurant_id')) }}"
-               class="ui-btn ui-btn-gray sm:ml-auto">
-                <x-ui.icon name="download" />匯出 CSV
-            </a>
-        </form>
+                <template x-if="preset === 'custom'">
+                    <div>
+                        <label for="f-range" class="ui-label">日期範圍</label>
+                        <x-ui.date-range id="f-range" from="from" to="to" :start="$filters['from']" :end="$filters['to']" placeholder="選擇日期" />
+                    </div>
+                </template>
+                <div>
+                    <label for="f-restaurant" class="ui-label">餐廳</label>
+                    <x-ui.restaurant-select id="f-restaurant" :restaurants="$restaurants" :value="$filters['restaurant_id']" />
+                </div>
+            </div>
+            <x-slot:trailing>
+                <a id="export" href="{{ route('admin.stats.export', request()->only('preset', 'from', 'to', 'restaurant_id')) }}" class="ui-btn"><x-ui.icon name="download" />匯出 CSV</a>
+            </x-slot:trailing>
+        </x-ui.filter>
+
+      <div id="stats" class="space-y-6" aria-live="polite">
+        <p class="{{ $hint }}">{{ \Illuminate\Support\Carbon::parse($filters['from'])->format('Y/n/j') }} – {{ \Illuminate\Support\Carbon::parse($filters['to'])->format('Y/n/j') }}・依用餐日計算，不含已取消的訂單@if($summary['cancelled'])（另有 {{ $summary['cancelled'] }} 筆）@endif</p>
 
         {{-- 總覽 --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             @foreach($tiles as $tile)
                 @php($change = $summary['change'][$tile['key']])
-                <div class="{{ $section }}">
-                    <p class="text-[13px] font-medium text-ink-2">{{ $tile['label'] }}</p>
-                    <p class="text-[24px] leading-tight font-semibold tracking-tight text-ink mt-0.5 num">{{ ($tile['fmt'])($summary['now'][$tile['key']]) }}</p>
+                <x-ui.stat :label="$tile['label']" :value="($tile['fmt'])($summary['now'][$tile['key']])">
                     {{-- 只有「今年」和去年同期比較 --}}
                     @if($summary['previousLabel'])
                         <p class="text-[13px] mt-1 {{ $change === null ? 'text-ink-3' : ($change >= 0 ? 'text-go' : 'text-stop') }}"
@@ -63,12 +59,9 @@
                             @endif
                         </p>
                     @endif
-                </div>
+                </x-ui.stat>
             @endforeach
         </div>
-        @if($summary['cancelled'])
-            <p class="{{ $hint }} -mt-3 ">另有 {{ $summary['cancelled'] }} 筆已取消的訂單未列入統計。</p>
-        @endif
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <section class="{{ $section }}">

@@ -1,6 +1,7 @@
 <x-app-layout title="餐廳管理">
     @php $hasFilters = !empty($restaurantId) || ! in_array($status ?? '', ['', 'deleted'], true); @endphp
-    <x-ui.page :back="route('admin.dashboard')" back-label="後台">
+    <x-ui.page :back="route('admin.dashboard')" back-label="後台"
+               :subtitle="$showDeleted ? '已刪除的餐廳不能訂餐，過去的訂單和統計仍會保留。還原後會先保持停用。' : null">
         <x-slot:actions>
             @if($showDeleted)
                 <a href="{{ route('admin.restaurants.index') }}" class="ui-btn">回到餐廳列表</a>
@@ -11,31 +12,29 @@
                 <a href="{{ route('admin.restaurants.create') }}" class="ui-btn ui-btn-primary">新增餐廳</a>
             @endif
         </x-slot:actions>
-        @if($showDeleted)
-            <p class="mb-4 text-[14px] text-ink-2">已刪除的餐廳不能訂餐，過去的訂單和統計仍會保留。還原後會先保持停用。</p>
-        @endif
 
-        <x-ui.filter :reset="route('admin.restaurants.index')" :active="$hasFilters" :cols="2">
+        <x-ui.filter :reset="route('admin.restaurants.index', $showDeleted ? ['status' => 'deleted'] : [])" :active="$hasFilters" :cols="2" live="#list">
             <div>
                 <label for="f-restaurant" class="ui-label">餐廳</label>
                 <x-ui.restaurant-select id="f-restaurant" :restaurants="$filterRestaurants" :value="$restaurantId" />
             </div>
+            {{-- 已刪除的餐廳從右上角的按鈕進入 --}}
+            @unless($showDeleted)
             <div>
                 <label for="f-status" class="ui-label">狀態</label>
                 <x-ui.select id="f-status" name="status">
                     <option value="" @selected(($status ?? '') === '')>全部狀態</option>
                     <option value="active" @selected(($status ?? '') === 'active')>啟用</option>
                     <option value="inactive" @selected(($status ?? '') === 'inactive')>停用</option>
-                    <option value="deleted" @selected($showDeleted)>已刪除</option>
                 </x-ui.select>
             </div>
-            @unless($restaurants->isEmpty())
-                <x-slot:trailing>
+            @endunless
+            <x-slot:trailing>
                     <x-ui.per-page :per-page="$perPage ?? 10" :all="$perPageAll ?? false" :options="[10, 20, 50, 100]" />
                 </x-slot:trailing>
-            @endunless
         </x-ui.filter>
 
+        <div id="list" aria-live="polite">
         @if($restaurants->isEmpty())
             <x-ui.empty>@if($restaurantId || $hasFilters)找不到符合篩選條件的餐廳。@elseif($showDeleted)沒有已刪除的餐廳。@else還沒有餐廳。<a href="{{ route('admin.restaurants.create') }}" class="block mt-2 text-tint font-medium">新增餐廳</a>@endif</x-ui.empty>
         @else
@@ -105,5 +104,6 @@
                 <div class="mt-5">{{ $restaurants->links() }}</div>
             @endif
         @endif
+        </div>
     </x-ui.page>
 </x-app-layout>

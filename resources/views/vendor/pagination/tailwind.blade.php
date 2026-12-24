@@ -1,6 +1,6 @@
 {{-- 分頁：上一頁／下一頁膠囊按鈕，中間顯示頁碼 --}}
 @if ($paginator->hasPages())
-    <nav role="navigation" aria-label="分頁" class="flex items-center justify-between gap-3 px-1">
+    <nav role="navigation" aria-label="分頁" class="flex items-center justify-between gap-3">
         @if ($paginator->onFirstPage())
             <span class="ui-btn ui-btn-gray opacity-40 cursor-default">上一頁</span>
         @else

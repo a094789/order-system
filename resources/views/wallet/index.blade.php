@@ -9,20 +9,17 @@
         ];
     @endphp
     <x-ui.page>
-        <section class="ui-card-pad mb-8">
-            <p class="text-[13px] font-medium text-ink-2">目前餘額</p>
-            <p @class(['mt-0.5 text-[32px] leading-tight font-semibold tracking-tight num', 'text-ink' => $user->balance >= 0, 'text-stop' => $user->balance < 0])>${{ number_format($user->balance, 0) }}</p>
-        </section>
+        <x-ui.stat label="目前餘額" :value="($user->balance < 0 ? '−' : '').'$'.number_format(abs($user->balance), 0)" :tone="$user->balance < 0 ? 'text-stop' : 'text-ink'" class="mb-6" />
 
-        <div class="mb-3 flex items-center justify-between gap-3 min-h-8">
-            <h2 class="text-[16px] font-semibold text-ink">交易明細</h2>
+        <div id="tx-head" class="ui-section-row min-h-9">
+            <h2 class="ui-section">交易明細</h2>
             @unless($transactions->isEmpty())
                 {{-- 匯出目前篩選的全部交易，不只這一頁 --}}
                 <a href="{{ route('wallet.export', request()->only('date_from', 'date_to', 'type')) }}" class="ui-btn ui-btn-gray"><x-ui.icon name="download" />匯出 CSV</a>
             @endunless
         </div>
 
-        <x-ui.filter :reset="route('wallet.index')" :active="$hasFilters" :cols="2">
+        <x-ui.filter :reset="route('wallet.index')" :active="$hasFilters" :cols="2" live="#list, #tx-head">
             <div>
                 <label for="f-date" class="ui-label">交易日期</label>
                 <x-ui.date-range id="f-date" from="date_from" to="date_to" :start="$dateFrom" :end="$dateTo" :max="today()->toDateString()" />
@@ -36,13 +33,12 @@
                     @endforeach
                 </x-ui.select>
             </div>
-            @unless($transactions->isEmpty())
-                <x-slot:trailing>
+            <x-slot:trailing>
                     <x-ui.per-page :per-page="$perPage ?? 10" :all="$perPageAll ?? false" />
                 </x-slot:trailing>
-            @endunless
         </x-ui.filter>
 
+        <div id="list" aria-live="polite">
         @if($transactions->isEmpty())
             <x-ui.empty>{{ $hasFilters ? '找不到符合篩選條件的交易記錄。' : '還沒有交易記錄。' }}</x-ui.empty>
         @else
@@ -53,7 +49,7 @@
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2">
                                 <span class="ui-badge {{ $tone }}">{{ $label }}</span>
-                                <p class="text-[14px] text-ink truncate">{{ $tx->note ?: '—' }}</p>
+                                <p class="text-[15px] text-ink truncate">{{ $tx->note ?: '—' }}</p>
                             </div>
                             <p class="mt-0.5 text-[13px] text-ink-2 num">{{ $tx->created_at->format('Y/n/j H:i') }}@if($tx->creator)・{{ $tx->creator->name }}@endif</p>
                         </div>
@@ -68,5 +64,6 @@
                 <div class="mt-5">{{ $transactions->links() }}</div>
             @endif
         @endif
+        </div>
     </x-ui.page>
 </x-app-layout>

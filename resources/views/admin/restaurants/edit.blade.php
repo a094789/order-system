@@ -1,5 +1,5 @@
-<x-app-layout title="編輯餐廳">
-    <x-ui.page :subtitle="$restaurant->name" :back="route('admin.restaurants.index')" :back-label="'餐廳管理'" width="narrow">
+<x-app-layout :title="'編輯餐廳：' . $restaurant->name">
+    <x-ui.page :back="route('admin.restaurants.index')" :back-label="'餐廳管理'" width="narrow">
 {{-- 主表單：基本資料 + 封面圖片 --}}
         <form method="POST" action="{{ route('admin.restaurants.update', $restaurant) }}" enctype="multipart/form-data" class="ui-card-pad space-y-5 mb-4">
             @csrf @method('PUT')

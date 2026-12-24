@@ -3,7 +3,7 @@
         $hasFilters = !empty($restaurantId) || !empty($dateFrom) || !empty($dateTo);
     @endphp
     <x-ui.page>
-        <x-ui.filter :reset="route('orders.index')" :active="$hasFilters" :cols="2">
+        <x-ui.filter :reset="route('orders.index')" :active="$hasFilters" :cols="2" live="#list">
             <div>
                 <label for="f-restaurant" class="ui-label">餐廳</label>
                 <x-ui.restaurant-select id="f-restaurant" :restaurants="$restaurants" :value="$restaurantId" />
@@ -12,13 +12,12 @@
                 <label for="f-date" class="ui-label">用餐日期</label>
                 <x-ui.date-range id="f-date" from="date_from" to="date_to" :start="$dateFrom" :end="$dateTo" />
             </div>
-            @unless($orders->isEmpty())
-                <x-slot:trailing>
+            <x-slot:trailing>
                     <x-ui.per-page :per-page="$perPage ?? 10" :all="$perPageAll ?? false" />
                 </x-slot:trailing>
-            @endunless
         </x-ui.filter>
 
+        <div id="list" aria-live="polite">
         @if($orders->isEmpty())
             <x-ui.empty>
                 {{ $hasFilters ? '找不到符合篩選條件的訂單。' : '還沒有訂單。' }}
@@ -40,7 +39,7 @@
                           <div class="flex-1 min-w-0">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
-                                    <h2 @class(['text-[15px] font-semibold truncate', 'text-ink' => ! $cancelled, 'text-ink-2' => $cancelled])>{{ $schedule->restaurant->name }}</h2>
+                                    <h2 @class(['text-[15px] truncate', 'text-ink' => ! $cancelled, 'text-ink-2' => $cancelled])>{{ $schedule->restaurant->name }}</h2>
                                     <p class="text-[13px] text-ink-2 num">
                                         {{ $schedule->mealDateDisplay() }}用餐
                                     </p>
@@ -80,7 +79,7 @@
                         </ul>
 
                         <div class="ui-row flex items-center justify-between gap-3">
-                            <p class="text-[13px] text-ink-3 num">下單於 {{ $order->created_at->format('n/j H:i') }}</p>
+                            <p class="text-[13px] text-ink-3 num">下單於 {{ $order->created_at->format('Y/n/j H:i') }}</p>
                             @if($canEdit)
                                 <div class="flex items-center gap-2">
                                     <form method="POST" action="{{ route('orders.cancel', $order) }}" onsubmit="return confirm('確定要取消這筆訂單嗎？{{ $schedule->pay_separately ? '' : '金額會全額退回錢包。' }}')">
@@ -100,5 +99,6 @@
                 <div class="mt-5">{{ $orders->links() }}</div>
             @endif
         @endif
+        </div>
     </x-ui.page>
 </x-app-layout>

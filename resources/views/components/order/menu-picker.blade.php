@@ -7,10 +7,10 @@
 {{-- 搜尋框：字序比對（珍奶 → 珍珠奶茶）＋容許錯一個字，結果依相關程度排序 --}}
 <div class="sticky top-[58px] z-10 -mx-1 px-1 pt-2 pb-3 bg-canvas">
     <div class="relative">
-        <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-ink-2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
+        <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
         <input type="search" x-model="q" placeholder="搜尋品項（例：珍奶、去冰）" aria-label="搜尋品項" autocomplete="off"
                @input="if (!$event.isComposing) runSearch()" @compositionend="runSearch()" @keydown.escape="clearSearch()"
-               class="ui-input h-10 !pl-9 !pr-9 [&::-webkit-search-cancel-button]:hidden">
+               class="ui-input !pl-9 !pr-9 [&::-webkit-search-cancel-button]:hidden">
         <button type="button" x-show="q" x-cloak @click="clearSearch()" aria-label="清除搜尋"
                 class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-ink-3 text-cell text-[11px] font-bold flex items-center justify-center">✕</button>
     </div>
@@ -28,7 +28,7 @@
 <div class="grid grid-cols-1 md:grid-cols-2 gap-2 items-start">
     @foreach($menuItems->reject->isTopping()->groupBy('category') as $category => $items)
         @if($category)
-            <h3 x-show="!searching" class="md:col-span-2 pt-5 pb-0.5 first:pt-1 text-[14px] font-semibold text-ink">{{ $category }}</h3>
+            <h3 x-show="!searching" class="ui-section !mb-0 md:col-span-2 pt-5 pb-0.5 first:pt-1">{{ $category }}</h3>
         @endif
         @foreach($items as $item)
             @php($interactive = $orderable && $item->isDrink())

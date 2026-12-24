@@ -86,7 +86,8 @@ new #[Title('Security settings')] class extends Component {
     }
 }; ?>
 
-<section class="w-full max-w-2xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
+<section>
+<x-ui.page width="narrow">
     @include('partials.settings-heading')
 
     <flux:heading level="2" class="sr-only">{{ __('Security settings') }}</flux:heading>
@@ -120,7 +121,7 @@ new #[Title('Security settings')] class extends Component {
                 viewable
             />
 
-            <div class="flex items-center gap-4">
+            <div class="flex justify-end">
                 <flux:button variant="primary" type="submit" data-test="update-password-button">
                     {{ __('Save') }}
                 </flux:button>
@@ -128,9 +129,9 @@ new #[Title('Security settings')] class extends Component {
         </form>
 
         @if ($canManageTwoFactor)
-            <section class="mt-10">
-                <h2 class="px-1 text-[16px] font-semibold text-ink">{{ __('Two-factor authentication') }}</h2>
-                <p class="px-1 mt-0.5 mb-3 text-[14px] text-ink-2">{{ __('Manage your two-factor authentication settings') }}</p>
+            <section class="mt-6">
+                <h2 class="ui-section !mb-0">{{ __('Two-factor authentication') }}</h2>
+                <p class="mt-0.5 mb-3 text-[14px] text-ink-2">{{ __('Manage your two-factor authentication settings') }}</p>
 
                 <div class="ui-card-pad flex flex-col w-full space-y-6 text-sm" wire:cloak>
                     @if ($twoFactorEnabled)
@@ -172,4 +173,5 @@ new #[Title('Security settings')] class extends Component {
             </section>
         @endif
     </x-pages::settings.layout>
+</x-ui.page>
 </section>

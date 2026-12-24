@@ -7,8 +7,9 @@
         <div class="grid lg:grid-cols-[22rem_1fr] gap-6 items-start">
             {{-- 儲值／沖帳 --}}
             <section class="lg:sticky lg:top-[82px]">
-                <h2 class="ui-section">儲值／沖帳</h2>
-                <form method="POST" action="{{ route('admin.wallet.store') }}" onsubmit="this.querySelectorAll('[type=submit]').forEach(b => b.disabled = true)" class="ui-card-pad space-y-4" x-data="walletPicker()">
+                {{-- 寬螢幕時和右邊的篩選列同高，兩邊卡片頂端對齊 --}}
+                <h2 class="ui-section lg:flex lg:items-center lg:h-9 lg:!mb-4">儲值／沖帳</h2>
+                <form method="POST" action="{{ route('admin.wallet.store') }}" onsubmit="this.querySelectorAll('[type=submit]').forEach(b => b.disabled = true)" class="ui-card-pad space-y-5" x-data="walletPicker()">
                     @csrf
                     <div>
                         <label class="ui-label" id="user-pick-label">用戶 <span class="text-stop">*</span></label>
@@ -22,7 +23,7 @@
                             <div x-show="open" x-cloak x-transition.opacity @click.outside="open = false" @keydown.escape="open = false"
                                  class="absolute z-20 w-full mt-1.5 bg-cell rounded-[10px] ring-1 ring-hairline shadow-[0_12px_32px_rgb(0_0_0/0.2)] overflow-hidden">
                                 <div class="p-2 border-b border-hairline">
-                                    <input type="search" x-ref="q" x-model="query" placeholder="姓名或 Email" class="ui-input !py-1.5">
+                                    <input type="search" x-ref="q" x-model="query" placeholder="姓名或電子郵件" class="ui-input !py-1.5">
                                 </div>
                                 <ul class="max-h-64 overflow-y-auto py-1">
                                     <template x-for="u in filtered()" :key="u.id">
@@ -66,10 +67,10 @@
 
             {{-- 交易紀錄 --}}
             <section class="min-w-0">
-                <x-ui.filter :reset="route('admin.wallet.index')" :active="$hasWalletFilters" :cols="2">
+                <x-ui.filter :reset="route('admin.wallet.index')" :active="$hasWalletFilters" :cols="2" live="#list">
                     <div>
                         <label for="f-user" class="ui-label">用戶</label>
-                        <x-ui.select id="f-user" name="user_id" :searchable="true" search-placeholder="輸入姓名或 Email">
+                        <x-ui.select id="f-user" name="user_id" :searchable="true" search-placeholder="輸入姓名或電子郵件">
                             <option value="">全部用戶</option>
                             @foreach($filterUsers as $u)
                                 <option value="{{ $u->id }}" @selected($userId === $u->id)>{{ $u->name }}（{{ $u->email }}）{{ $u->is_active ? '' : '・停用' }}</option>
@@ -85,6 +86,7 @@
                     </x-slot:trailing>
                 </x-ui.filter>
 
+                <div id="list" aria-live="polite">
                 @if($transactions->isEmpty())
                     <x-ui.empty>@if($hasWalletFilters)找不到符合篩選條件的交易記錄。@else還沒有交易記錄。@endif</x-ui.empty>
                 @else
@@ -110,6 +112,7 @@
                         <div class="mt-5">{{ $transactions->links() }}</div>
                     @endif
                 @endif
+                </div>
             </section>
         </div>
     </x-ui.page>

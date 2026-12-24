@@ -4,14 +4,9 @@
         $isPassed = $schedule->isDeadlinePassed();
         $menuImages = $schedule->restaurant->menuImages;
     @endphp
-    <div class="max-w-[1160px] mx-auto px-4 lg:px-6 py-4 lg:py-6">
-        <a href="{{ route(($fromOrders ?? false) ? 'orders.index' : 'menu.index') }}" class="inline-flex items-center gap-1 -ml-1 text-[13px] font-medium text-ink-2 hover:text-ink">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            {{ ($fromOrders ?? false) ? '我的訂單' : '查看訂餐' }}
-        </a>
-
+    <x-ui.page :back="route(($fromOrders ?? false) ? 'orders.index' : 'menu.index')" :back-label="($fromOrders ?? false) ? '我的訂單' : '查看訂餐'">
         {{-- 餐廳 --}}
-        <header class="mt-3 mb-4">
+        <header class="mb-4">
             @if($schedule->restaurant->image_path)
                 @php($bannerUrl = Storage::url($schedule->restaurant->image_path))
                 <button type="button" class="block w-full h-36 sm:h-52 rounded-[12px] overflow-hidden mb-4 cursor-zoom-in bg-fill"
@@ -19,7 +14,7 @@
                     <img src="{{ $bannerUrl }}" alt="" class="w-full h-full object-cover">
                 </button>
             @endif
-            <p class="text-[17px] font-semibold text-ink num">{{ $schedule->mealDateDisplay() }}用餐</p>
+            <p class="ui-section !mb-0 num">{{ $schedule->mealDateDisplay() }}用餐</p>
             <p class="mt-1 text-[14px] num">
                 @if($isOrderable)
                     <span x-data="countdown('{{ $schedule->orderDeadlineAt()->toIso8601String() }}', { time: '{{ $schedule->orderDeadlineDisplay() }}' })" :class="urgent ? 'text-warn' : 'text-go'" class="font-medium">
@@ -41,12 +36,12 @@
         {{-- 菜單照片：橫向捲動的縮圖 --}}
         @if($menuImages->isNotEmpty())
             <div class="mb-5">
-                <h2 class="mb-2 text-[13px] font-medium text-ink-2">菜單照片</h2>
+                <h2 class="ui-section">菜單照片</h2>
                 <div class="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x">
                     @foreach($menuImages as $img)
                         @php($imgUrl = Storage::url($img->image_path))
                         <button type="button" onclick="openLightbox('{{ $imgUrl }}', '菜單')" aria-label="放大菜單照片 {{ $loop->iteration }}"
-                                class="shrink-0 snap-start w-40 sm:w-52 aspect-4/3 rounded-[10px] overflow-hidden bg-fill cursor-zoom-in">
+                                class="shrink-0 snap-start w-40 sm:w-52 aspect-4/3 rounded-[12px] overflow-hidden bg-fill cursor-zoom-in">
                             <img src="{{ $imgUrl }}" alt="" loading="lazy" class="w-full h-full object-cover hover:scale-[1.02] transition-transform">
                         </button>
                     @endforeach
@@ -104,7 +99,7 @@
                 </x-order.checkout>
             @endif
         </div>
-    </div>
+    </x-ui.page>
 </x-app-layout>
 
 <x-order.script />

@@ -19,8 +19,8 @@
              data-date="{{ $dateStr }}"
              data-cards="{{ $cards->toJson() }}"
              x-show="showDate('{{ $dateStr }}', {{ $cards->toJson() }})"
-             class="mt-8 first:mt-0">
-        <h2 class="mb-2 flex items-center gap-2 text-[17px] font-semibold text-ink num">{{ $group->first()->mealDateDisplay() }}用餐@if($dayLabel)<span class="ui-badge is-tint">{{ $dayLabel }}</span>@endif</h2>
+             class="mt-6 first:mt-0">
+        <h2 class="ui-section flex items-center gap-2 num">{{ $group->first()->mealDateDisplay() }}用餐@if($dayLabel)<span class="ui-badge is-tint">{{ $dayLabel }}</span>@endif</h2>
         <div class="ui-card overflow-hidden">
             @foreach($rows as ['s' => $schedule, 'status' => $status])
                 @php($mine = $myOrders->get($schedule->id))
@@ -29,15 +29,15 @@
                    class="group flex items-center gap-3 pl-4 transition-colors hover:bg-fill/60 active:bg-fill {{ $status === 'passed' ? 'opacity-55' : '' }}">
                     @if($schedule->restaurant->image_path)
                         <img src="{{ Storage::url($schedule->restaurant->image_path) }}" alt="" loading="lazy"
-                             class="w-14 h-14 rounded-[10px] object-cover shrink-0 bg-fill">
+                             class="size-11 rounded-[8px] object-cover shrink-0 bg-fill">
                     @else
-                        <span class="w-14 h-14 rounded-[10px] shrink-0 flex items-center justify-center text-tint text-lg font-semibold bg-tint-soft"
+                        <span class="size-11 rounded-[8px] shrink-0 flex items-center justify-center text-ink-2 text-[15px] font-semibold bg-fill"
                               aria-hidden="true">{{ mb_substr($schedule->restaurant->name, 0, 1) }}</span>
                     @endif
 
                     <div class="flex-1 min-w-0 flex items-center gap-2 py-3 pr-3 border-t border-hairline group-first:border-t-0">
                         <div class="flex-1 min-w-0">
-                            <p class="flex items-center gap-2 text-[15px] leading-snug font-semibold text-ink"><span class="truncate">{{ $schedule->restaurant->name }}</span>@if($schedule->pay_separately)<span class="ui-badge is-warn shrink-0">另外支付</span>@endif</p>
+                            <p class="flex items-center gap-2 text-[15px] leading-snug text-ink"><span class="truncate">{{ $schedule->restaurant->name }}</span>@if($schedule->pay_separately)<span class="ui-badge is-warn shrink-0">另外支付</span>@endif</p>
                             <p class="text-[13px] leading-snug mt-0.5 text-ink-2 num">
                                 @if($status === 'orderable')
                                     <span x-data="countdown('{{ $schedule->orderDeadlineAt()->toIso8601String() }}', { time: '{{ $schedule->orderDeadlineDisplay() }}', reload: true })"

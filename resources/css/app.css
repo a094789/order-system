@@ -242,6 +242,9 @@ body { background-color: var(--color-canvas); font-size: 14px; line-height: 1.55
 
     /* 區塊上方的小標題、下方的說明 */
     .ui-section { margin-bottom: 0.625rem; font-size: 15px; font-weight: 600; color: var(--color-ink); }
+    /* 標題右邊有按鈕或連結時，包一層讓兩邊對齊 */
+    .ui-section-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 0.625rem; }
+    .ui-section-row > .ui-section { margin-bottom: 0; }
     .ui-footnote { margin-top: 0.5rem; font-size: 13px; color: var(--color-ink-2); }
 
     .ui-label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 500; color: var(--color-ink); }
@@ -404,3 +407,8 @@ body { background-color: var(--color-canvas); font-size: 14px; line-height: 1.55
 /* 只選一天；套件在旁邊是不可選日期時會另外改圓角，所以要蓋過去 */
 [data-vc=calendar] [data-vc-date][data-vc-date-selected=''] [data-vc-date-btn] { border-radius: 9999px !important; }
 [data-vc=calendar] button:focus-visible { outline: 2px solid var(--color-tint); outline-offset: -2px; }
+
+/* 設定頁的 Flux 欄位與按鈕，高度和全站的 .ui-input、.ui-btn 相同 */
+.ui-main input[data-flux-control], .ui-main .h-10[data-flux-button] { height: 36px; }
+.ui-main input[data-flux-control] { background-color: var(--color-cell); border-color: var(--color-field); box-shadow: none; }
+.ui-main .h-10[data-flux-button] { font-size: 14px; padding-inline: 14px; }
