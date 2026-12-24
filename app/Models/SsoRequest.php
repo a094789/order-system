@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * 使用申請：通過學校驗證、但單位沒有開放的教職員送出的申請。
+ * 使用申請：通過學校驗證、但單位沒有開放的教職員，或學生送出的申請。
  * 核准＝加入登入例外名單（SsoException），能不能登入只看那份名單。
  */
 class SsoRequest extends Model

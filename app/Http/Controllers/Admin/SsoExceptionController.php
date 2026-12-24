@@ -24,31 +24,6 @@ class SsoExceptionController extends Controller
         ]);
     }
 
-    public function store(Request $request)
-    {
-        $request->merge(['account' => SsoException::normalizeAccount($request->input('account'))]);
-
-        $data = $request->validate([
-            'account' => ['required', 'string', 'max:100', 'regex:/^[a-z0-9._-]+$/', 'unique:sso_exceptions,account'],
-            'note' => 'nullable|string|max:100',
-            'expires_on' => 'nullable|date_format:Y-m-d|after_or_equal:today',
-        ], [
-            'account.required' => '請輸入學校帳號。',
-            'account.regex' => '學校帳號只能有英文、數字、點、底線和連字號。',
-            'account.unique' => '這個帳號已經在名單裡。',
-            'expires_on.after_or_equal' => '到期日不能早於今天。',
-        ]);
-
-        $exception = DB::transaction(function () use ($data) {
-            // 對方剛好也送了申請：一起標成核准，不要留在待審核
-            SsoRequest::where('account', $data['account'])->update(['status' => SsoRequest::APPROVED, 'reviewed_by' => auth()->id(), 'reviewed_at' => now()]);
-
-            return SsoException::create($data + ['created_by' => auth()->id()]);
-        });
-
-        return redirect()->route('admin.sso-exceptions.index')->with('success', "已將 {$exception->account} 加入例外名單。");
-    }
-
     /** 核准（已拒絕的也可以改成核准）：加入例外名單，對方下次登入就能使用 */
     public function approve(Request $request, SsoRequest $ssoRequest)
     {

@@ -43,13 +43,9 @@ class CyutSsoController extends Controller
             $unit = CyutSso::authorize($data);
             $user = $this->saveUser($user, $data, $unit);
         } catch (SsoUnitNotAllowedException $e) {
-            if ($e->canApply) {
-                SsoRequestController::remember($request, $data, $e->unit);
+            SsoRequestController::remember($request, $data, $e->unit);
 
-                return redirect()->route('sso.request.create');
-            }
-
-            return redirect()->route('login')->withErrors(['sso' => $e->getMessage()]);
+            return redirect()->route('sso.request.create');
         } catch (SsoLoginException $e) {
             return redirect()->route('login')->withErrors(['sso' => $e->getMessage()]);
         } catch (ValidationException) {

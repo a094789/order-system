@@ -3,7 +3,7 @@
         [$heading, $hint] = match (true) {
             $existing?->isPending() => ['申請已送出', '等待管理員審核。核准後不會另外通知，請過一段時間再用學校帳號登入。'],
             $existing?->isRejected() => ['申請未通過', '需要使用請聯絡管理員。'],
-            default => ['申請使用訂餐系統', '你的單位尚未開放，送出申請並經管理員核准後就能使用。'],
+            default => ['申請使用訂餐系統', '你的身分或單位尚未開放，送出申請並經管理員核准後就能使用。'],
         };
     @endphp
     <x-auth-header :title="$heading" :description="$hint" />
@@ -23,7 +23,7 @@
             @csrf
             <div>
                 <label for="reason" class="ui-label">申請原因 <span class="text-stop">*</span></label>
-                <textarea id="reason" name="reason" rows="3" maxlength="100" required placeholder="例：支援圖資處專案" class="ui-input">{{ old('reason') }}</textarea>
+                <textarea id="reason" name="reason" rows="3" maxlength="100" required placeholder="例：圖資處工讀生、支援圖資處專案" class="ui-input">{{ old('reason') }}</textarea>
                 @error('reason') <p class="ui-error">{{ $message }}</p> @enderror
             </div>
             <button type="submit" class="ui-btn ui-btn-primary w-full" :disabled="sending">送出申請</button>

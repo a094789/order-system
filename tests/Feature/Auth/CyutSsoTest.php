@@ -78,8 +78,7 @@ class CyutSsoTest extends TestCase
         foreach ([[$this->employee('AB0', 'AW0')], [$this->employee('AW00', 'AW4')]] as $employees) {
             $this->ssoLogin($employees)->assertRedirect(route('sso.request.create'));
         }
-        $this->ssoLogin([])->assertRedirect(route('login'))->assertSessionHasErrors('sso');
-        $this->ssoLogin([$this->employee('AW0', 'AW4')], ['Roles' => ['Employees', 'Students']])->assertSessionHasErrors('sso');
+        $this->ssoLogin([])->assertRedirect(route('sso.request.create'));
         $this->assertGuest();
         $this->assertSame(0, User::count());
     }
@@ -100,7 +99,7 @@ class CyutSsoTest extends TestCase
     {
         $other = [$this->employee('AB0', 'AB1')];
         $this->ssoLogin($other)->assertRedirect(route('sso.request.create'));
-        $this->get('/access-request')->assertOk()->assertSee('你的單位尚未開放')->assertSee('王小明')->assertSee('單位AB0・組別AB1');
+        $this->get('/access-request')->assertOk()->assertSee('你的身分或單位尚未開放')->assertSee('王小明')->assertSee('單位AB0・組別AB1');
         $this->post('/access-request', ['reason' => ''])->assertSessionHasErrors('reason');
 
         // 身分只認學校給的資料，重複送出只有一筆
@@ -156,20 +155,33 @@ class CyutSsoTest extends TestCase
 
         $this->actingAs($admin)->delete(route('admin.sso-exceptions.reopen', $row));
         $this->assertSame(0, SsoRequest::count());
+    }
 
-        // 手動加入名單時，待審核的申請一起結案
-        $row = SsoRequest::create(['account' => 't1234', 'name' => '王小明', 'reason' => '試用']);
-        $this->post(route('admin.sso-exceptions.store'), ['account' => 't1234']);
-        $this->assertSame('approved', $row->fresh()->status);
+    public function test_students_apply_too_and_are_labelled(): void
+    {
+        // 有 AW0 工讀身分的學生也要申請
+        $this->ssoLogin([$this->employee('AW0', 'AW4')], ['Roles' => ['Employees', 'Students']])->assertRedirect(route('sso.request.create'));
+        $this->get('/access-request')->assertSee('學生・單位AW0・組別AW4');
+
+        $student = ['UserLoginAccount' => 'S1', 'UserName' => '陳同學', 'Roles' => ['Students']];
+        $this->ssoLogin([], $student)->assertRedirect(route('sso.request.create'));
+        $this->post('/access-request', ['reason' => '工讀生']);
+        $row = SsoRequest::sole();
+        $this->assertSame(['s1', '學生', 'pending'], [$row->account, $row->unit, $row->status]);
+        $this->assertGuest();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))->get(route('admin.sso-exceptions.index'))->assertSee('陳同學')->assertSee('學生・')->assertDontSee('手動加入');
+        $this->post(route('admin.sso-exceptions.approve', $row));
+        $this->post('/logout');
+
+        $this->ssoLogin([], $student)->assertRedirect(route('menu.index'));
+        $this->assertSame('學生', User::firstWhere('sso_account', 's1')->sso_unit);
     }
 
     public function test_application_needs_a_recent_school_login_and_an_active_account(): void
     {
         $this->get('/access-request')->assertRedirect(route('login'));
         $this->post('/access-request', ['reason' => 'x'])->assertRedirect(route('login'));
-
-        $this->ssoLogin([$this->employee('AB0', 'AB1')], ['Roles' => ['Employees', 'Students']])->assertRedirect(route('login'));
-        $this->get('/access-request')->assertRedirect(route('login'));
 
         $this->ssoLogin([$this->employee('AB0', 'AB1')]);
         $this->travel(31)->minutes();
@@ -244,12 +256,8 @@ class CyutSsoTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $this->actingAs(User::factory()->create())->get(route('admin.sso-exceptions.index'))->assertForbidden();
 
-        $this->actingAs($admin)->post(route('admin.sso-exceptions.store'), ['account' => ' T5678@cyut.edu.tw ', 'note' => '支援專案'])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('sso_exceptions', ['account' => 't5678', 'created_by' => $admin->id]);
-        $this->assertDatabaseHas('activity_logs', ['description' => '新增登入例外：t5678（支援專案）']);
-        $this->post(route('admin.sso-exceptions.store'), ['account' => 't5678'])->assertSessionHasErrors('account');
-        $this->post(route('admin.sso-exceptions.store'), ['account' => 'a/b'])->assertSessionHasErrors('account');
-        $this->post(route('admin.sso-exceptions.store'), ['account' => 'x1', 'expires_on' => today()->subDay()->toDateString()])->assertSessionHasErrors('expires_on');
+        $this->actingAs($admin);
+        SsoException::create(['account' => 't5678', 'note' => '支援專案', 'created_by' => $admin->id]);
         $this->get(route('admin.sso-exceptions.index'))->assertOk()->assertSee('t5678')->assertSee('尚未登入過');
 
         $this->delete(route('admin.sso-exceptions.destroy', SsoException::firstOrFail()));

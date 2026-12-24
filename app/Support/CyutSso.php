@@ -63,7 +63,9 @@ class CyutSso
      * 檢查能不能使用本系統：例外名單優先；其他人必須是教職員，且一級單位（ColNo）符合設定。
      * 二級單位（DepNo，例如 AW4）不參與判斷。
      *
-     * @return string|null 所屬單位名稱
+     * 不符合的人（其他單位、學生）可以申請使用。
+     *
+     * @return string|null 所屬單位名稱；學生會標示「學生」
      *
      * @throws SsoLoginException
      */
@@ -71,13 +73,15 @@ class CyutSso
     {
         $employees = collect($data['Employees'] ?? [])->filter(fn ($e) => is_array($e));
         $allowed = $employees->first(fn (array $e) => in_array(self::code($e['ColNo'] ?? ''), self::allowedUnits(), true));
+        $isStudent = collect($data['Roles'] ?? [])->intersect(self::STUDENT_ROLES)->isNotEmpty();
         $unit = self::unitName($allowed ?? $employees->first() ?? []);
+        if ($isStudent) {
+            $unit = $unit === null ? '學生' : '學生・'.$unit;
+        }
 
         if (SsoException::allows($data['UserLoginAccount'])) {
             return $unit;
         }
-
-        $isStudent = collect($data['Roles'] ?? [])->intersect(self::STUDENT_ROLES)->isNotEmpty();
 
         if ($allowed === null || $isStudent) {
             // 記下單位代碼，有人反應不能登入時可以查原因
@@ -86,8 +90,7 @@ class CyutSso
                 'student' => $isStudent,
                 'units' => $employees->map(fn (array $e) => ($e['ColNo'] ?? '?').'/'.($e['DepNo'] ?? '?'))->values()->all(),
             ]);
-            // 只有教職員能自行申請；學生由管理員手動加入名單
-            throw new SsoUnitNotAllowedException(! $isStudent && $employees->isNotEmpty(), $unit);
+            throw new SsoUnitNotAllowedException($unit);
         }
 
         return $unit;
