@@ -40,8 +40,7 @@
             <button type="submit" class="ui-btn ui-btn-primary">套用</button>
             <a href="{{ route('admin.stats.export', request()->only('preset', 'from', 'to', 'restaurant_id')) }}"
                class="ui-btn ui-btn-gray sm:ml-auto">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-                匯出 CSV
+                <x-ui.icon name="download" />匯出 CSV
             </a>
         </form>
 

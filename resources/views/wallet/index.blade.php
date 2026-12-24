@@ -18,7 +18,7 @@
             <h2 class="text-[16px] font-semibold text-ink">交易明細</h2>
             @unless($transactions->isEmpty())
                 {{-- 匯出目前篩選的全部交易，不只這一頁 --}}
-                <a href="{{ route('wallet.export', request()->only('date_from', 'date_to', 'type')) }}" class="ui-btn ui-btn-sm">匯出 CSV</a>
+                <a href="{{ route('wallet.export', request()->only('date_from', 'date_to', 'type')) }}" class="ui-btn ui-btn-gray"><x-ui.icon name="download" />匯出 CSV</a>
             @endunless
         </div>
 
