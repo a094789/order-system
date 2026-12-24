@@ -1,5 +1,4 @@
-import flatpickr from 'flatpickr';
-import { MandarinTraditional } from 'flatpickr/dist/esm/l10n/zh-tw.js';
+import { Calendar, months as monthsExtension } from 'vanilla-calendar-pro';
 
 /**
  * 截止倒數（Alpine 元件）：x-data="countdown('2026-12-17T12:30:00+08:00', { time: '2026/12/17 12:30' })"
@@ -119,89 +118,129 @@ window.uiSelect = function ({ prompt = false, searchable = null } = {}) {
 };
 
 /**
- * 日期篩選（Alpine 元件），搭配 <x-ui.date-range>。選好後觸發 range 事件，detail 為 { from, to }（Y-m-d）。
+ * 日期欄位與日期篩選（Alpine 元件），搭配 <x-ui.date-range>；月曆用 Vanilla Calendar Pro。
+ * 選好後觸發 range 事件，detail 為 { from, to }（Y-m-d）。min、max 可以在外層用 x-effect 隨時改。
  */
-window.dateRange = function ({ from = '', to = '', single = false, max = null, placeholder = '' } = {}) {
-    let fp = null; // 不放進 Alpine 狀態，避免 flatpickr 被包成 Proxy
-    const months = Array.from({ length: 12 }, (_, i) => `${i + 1}月`);
+window.dateRange = function ({ from = '', to = '', single = false, min = null, max = null, placeholder = '' } = {}) {
+    let cal = null; // 不放進 Alpine 狀態，避免被包成 Proxy
+    let picked = []; // 月曆上點到的日期，只點開始日時還不算選好
+    const names = (list, unit = '') => list.map((n) => `${n}${unit}`);
+    const months = names([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], '月');
+    const week = ['日', '一', '二', '三', '四', '五', '六'];
+    const pad = (n) => String(n).padStart(2, '0');
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+    const monthEnd = (d) => { const [y, m] = d.split('-').map(Number); return `${y}-${pad(m)}-${new Date(y, m, 0).getDate()}`; };
     const show = (d) => { const [y, m, day] = d.split('-').map(Number); return `${y}/${m}/${day}`; };
 
     return {
-        from, to: single ? from : to, isOpen: false,
-        init() {
-            const btn = this.$refs.btn;
-            fp = flatpickr(this.$refs.anchor, {
-                mode: single ? 'single' : 'range',
-                locale: { ...MandarinTraditional, firstDayOfWeek: 0, months: { shorthand: months, longhand: months } },
-                dateFormat: 'Y-m-d',
-                defaultDate: [this.from, single ? '' : this.to].filter(Boolean),
-                maxDate: max,
-                showMonths: !single && window.matchMedia('(min-width: 768px)').matches ? 2 : 1,
-                monthSelectorType: 'static',
-                disableMobile: true,
-                clickOpens: false,
-                closeOnSelect: single, // 選範圍時按「完成」才關，選錯可以直接重選
-                positionElement: btn,
-                ignoredFocusElements: [btn],
-                onReady: (_, __, inst) => this._footer(inst),
-                onOpen: (_, __, inst) => {
-                    this.isOpen = true;
-                    this._hint(inst);
-                    // 只能選到今天的篩選：右邊顯示本月，左邊顯示上個月
-                    if (max && inst.config.showMonths === 2 && !this.from) { inst.jumpToDate(max); inst.changeMonth(-1); }
-                },
-                onChange: (dates, _, inst) => {
-                    this._hint(inst);
-                    if (single || dates.length !== 1) this._apply(dates, inst);
-                },
-                onClose: (dates, _, inst) => {
-                    this.isOpen = false;
-                    if (!single && dates.length === 1) { // 只點一天就關掉：當成那一天
-                        inst.setDate([dates[0], dates[0]]);
-                        this._apply([dates[0], dates[0]], inst);
-                    }
-                    if (document.activeElement === this.$refs.anchor || inst.calendarContainer.contains(document.activeElement)) btn.focus();
-                },
+        from, to: single ? from : to, min, max, isOpen: false, hint: '', pos: '',
+        init() { this._reposition = () => this.isOpen && this._place(); },
+        destroy() { this._teardown(); },
+        toggle() { this.isOpen ? this.close(true) : this.open(); },
+        open() {
+            const two = !single && window.matchMedia('(min-width: 768px)').matches;
+            picked = [...new Set([this.from, single ? '' : this.to].filter(Boolean))];
+
+            // 打開時顯示的月份：已選的日期，否則今天（超出可選範圍就用最近的）
+            let at = this.from || today();
+            if (this.min && at < this.min) at = this.min;
+            if (this.max && at > this.max) at = this.max;
+            let [year, month] = at.split('-').map(Number);
+            // 只能選到今天的篩選：右邊顯示本月，左邊顯示上個月
+            if (two && this.max && at.slice(0, 7) === this.max.slice(0, 7) && --month === 0) { month = 12; year--; }
+
+            this.isOpen = true;
+            this._hint();
+            this.$nextTick(() => {
+                cal = new Calendar(this.$refs.cal, {
+                    type: two ? 'multiple' : 'default',
+                    ...(two && { extensions: [monthsExtension], displayMonthsCount: 2, monthsToSwitch: 1 }),
+                    locale: { months: { long: months, short: months }, weekdays: { long: names(week.map((d) => `星期${d}`)), short: week } },
+                    firstWeekday: 0,
+                    selectedWeekends: [],
+                    selectedTheme: 'light', // 顏色由 app.css 決定，深淺色共用
+                    selectionDatesMode: single ? 'single' : 'multiple-ranged',
+                    selectionMonthsMode: 'only-arrows',
+                    selectionYearsMode: 'only-arrows',
+                    enableDateToggle: false,
+                    enableMonthChangeOnDayClick: false,
+                    displayDatesOutside: false,
+                    displayDisabledDates: true,
+                    ...(this.min && { displayDateMin: this.min, dateMin: `${this.min.slice(0, 7)}-01` }), // dateMin／dateMax：不能翻到沒有日期可選的月份
+                    ...(this.max && { displayDateMax: this.max, dateMax: monthEnd(this.max) }),
+                    selectedDates: picked.length === 2 ? [`${picked[0]}:${picked[1]}`] : picked,
+                    selectedMonth: month - 1,
+                    selectedYear: year,
+                    labels: { application: '月曆', navigation: '切換月份', month: '月份', year: '年份', dates: '日期', arrowNext: { month: '下個月' }, arrowPrev: { month: '上個月' } },
+                    onClickDate: (self) => this._pick([...self.context.selectedDates]),
+                });
+                cal.init();
+                // 上次只選一天：補成起訖同一天，套件才會當成已選完，下一次點擊重新開始
+                if (!single && picked.length === 1) {
+                    cal.context.selectedDates.push(picked[0]);
+                    picked.push(picked[0]);
+                    this._hint();
+                }
+                this._place();
+                window.addEventListener('scroll', this._reposition, true);
+                window.addEventListener('resize', this._reposition);
+                // 鍵盤操作：焦點移到選取的日期或今天，用方向鍵移動、Enter 選取、Esc 關閉
+                const el = this.$refs.cal;
+                (el.querySelector('[data-vc-date-selected] button') || el.querySelector('[data-vc-date-today]:not([data-vc-date-disabled]) button')
+                    || el.querySelector('[data-vc-date]:not([data-vc-date-disabled]) button'))?.focus({ preventScroll: true });
             });
         },
-        destroy() { fp?.destroy(); },
-        toggle() {
-            if (fp.isOpen) return fp.close();
-            fp.open();
-            // 鍵盤操作：焦點移到選取的日期或今天，用方向鍵移動、Enter 選取、Esc 關閉
-            const c = fp.calendarContainer;
-            (c.querySelector('.flatpickr-day.selected') || c.querySelector('.flatpickr-day.today') || c.querySelector('.flatpickr-day:not(.flatpickr-disabled)'))?.focus({ preventScroll: true });
+        close(focus = false) {
+            if (!this.isOpen) return;
+            this.isOpen = false;
+            this._teardown();
+            if (!single && picked.length === 1) this._apply(picked[0], picked[0]); // 只點一天就關掉：當成那一天
+            if (focus) this.$refs.btn.focus({ preventScroll: true });
+        },
+        clear() {
+            picked = [];
+            this._apply('', '');
+            this.close(true);
         },
         label() {
             if (!this.from) return placeholder;
-            return !this.to || this.from === this.to ? show(this.from) : `${show(this.from)} – ${show(this.to)}`;
+            return single || !this.to || this.from === this.to ? show(this.from) : `${show(this.from)} – ${show(this.to)}`;
         },
-        _apply(dates, inst) {
-            const [a = '', b = a] = dates.map((d) => inst.formatDate(d, 'Y-m-d'));
-            if (a === this.from && b === this.to) return;
+        _pick(dates) {
+            picked = dates.length > 1 ? [dates[0], dates[dates.length - 1]] : dates;
+            this._hint();
+            if (single && picked.length) {
+                this._apply(picked[0], picked[0]);
+                this.close(true);
+            } else if (picked.length === 2) {
+                this._apply(...picked); // 按「完成」才關，選錯可以直接重選
+            }
+        },
+        _apply(a, b) {
+            if (a === this.from && (single || b === this.to)) return;
             this.from = a;
             this.to = b;
             this.$nextTick(() => this.$dispatch('range', { from: a, to: b }));
         },
-        _hint(inst) {
-            if (!inst._hintEl) return;
-            const [a, b] = inst.selectedDates;
-            inst._hintEl.textContent = b ? `已選 ${Math.round((b - a) / 864e5) + 1} 天`
+        _hint() {
+            const [a, b] = picked;
+            this.hint = single ? '' : b ? `已選 ${Math.round((new Date(b) - new Date(a)) / 864e5) + 1} 天`
                 : (a ? '再選結束日期，只看這一天請按完成' : '先選開始日期，再選結束日期');
         },
-        _footer(inst) {
-            if (single) return;
-            const bar = document.createElement('div');
-            bar.className = 'ui-cal-foot';
-            inst._hintEl = bar.appendChild(document.createElement('span'));
-            for (const [text, cls, fn] of [['清除', '', () => { inst.clear(); inst.close(); }], ['完成', 'ui-btn-primary', () => inst.close()]]) {
-                const b = bar.appendChild(document.createElement('button'));
-                b.type = 'button';
-                b.className = `ui-btn ui-btn-sm ${cls}`;
-                b.textContent = text;
-                b.addEventListener('click', fn);
-            }
-            inst.calendarContainer.appendChild(bar);
+        _place() {
+            const r = this.$refs.btn.getBoundingClientRect();
+            const { offsetWidth: w, offsetHeight: h } = this.$refs.pop;
+            const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+            const below = window.innerHeight - r.bottom - 14;
+            // 下面放不下就放上面；上下都不夠就貼著畫面底部，確保整個月曆看得到
+            const top = below >= h ? r.bottom + 6 : (r.top - 14 >= h ? r.top - h - 6 : Math.max(8, window.innerHeight - h - 8));
+            this.pos = `left:${left}px;top:${top}px;`;
+        },
+        _teardown() {
+            window.removeEventListener('scroll', this._reposition, true);
+            window.removeEventListener('resize', this._reposition);
+            cal?.destroy();
+            cal = null;
         },
     };
 };

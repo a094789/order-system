@@ -48,7 +48,7 @@
                 @csrf @method('PATCH')
                 <div>
                     <label for="e-start-date" class="ui-label">開放日期</label>
-                    <input id="e-start-date" type="date" name="order_start_date" value="{{ old('order_start_date', $schedule->order_start_date?->format('Y-m-d')) }}" class="ui-input">
+                    <x-ui.date-range id="e-start-date" single clearable from="order_start_date" :start="old('order_start_date', $schedule->order_start_date?->toDateString())" :max="$schedule->date->toDateString()" placeholder="用餐當天" />
                 </div>
                 <div>
                     <label for="e-start" class="ui-label">開放時間</label>
@@ -56,7 +56,7 @@
                 </div>
                 <div>
                     <label for="e-dl-date" class="ui-label">截止日期</label>
-                    <input id="e-dl-date" type="date" name="order_deadline_date" value="{{ old('order_deadline_date', $schedule->order_deadline_date?->format('Y-m-d')) }}" max="{{ $schedule->date->format('Y-m-d') }}" class="ui-input">
+                    <x-ui.date-range id="e-dl-date" single clearable from="order_deadline_date" :start="old('order_deadline_date', $schedule->order_deadline_date?->toDateString())" :max="$schedule->date->toDateString()" placeholder="用餐當天" />
                 </div>
                 <div>
                     <label for="e-dl" class="ui-label">截止時間</label>

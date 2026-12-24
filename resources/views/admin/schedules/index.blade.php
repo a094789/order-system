@@ -41,12 +41,13 @@
                     </div>
                     <div>
                         <label for="sched_date" class="ui-label">用餐日期 <span class="text-stop">*</span></label>
-                        <input type="date" name="date" id="sched_date" value="{{ old('date', today()->format('Y-m-d')) }}" min="{{ today()->format('Y-m-d') }}" onchange="syncDeadlineMax()" required class="ui-input">
+                        {{-- 不能早於開放日期 --}}
+                        <x-ui.date-range id="sched_date" single from="date" :start="old('date', today()->toDateString())" x-model="meal" x-effect="min = start || today" />
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label for="order_start_date" class="ui-label">開放日期</label>
-                            <input type="date" name="order_start_date" id="order_start_date" value="{{ old('order_start_date', today()->format('Y-m-d')) }}" min="{{ today()->format('Y-m-d') }}" onchange="const d=document.getElementById('sched_date');d.min=this.value;if(d.value<this.value)d.value=this.value;syncStartTimeMin();syncDeadlineMax();" class="ui-input">
+                            <x-ui.date-range id="order_start_date" single clearable from="order_start_date" :start="old('order_start_date', today()->toDateString())" :min="today()->toDateString()" placeholder="用餐當天" x-model="start" />
                         </div>
                         <div>
                             <label for="order_start_time" class="ui-label">開放時間 <span class="text-stop">*</span></label>
@@ -56,7 +57,7 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label for="order_deadline_date" class="ui-label">截止日期</label>
-                            <input type="date" name="order_deadline_date" id="order_deadline_date" value="{{ old('order_deadline_date') }}" class="ui-input">
+                            <x-ui.date-range id="order_deadline_date" single clearable from="order_deadline_date" :start="old('order_deadline_date', '')" placeholder="用餐當天" x-model="deadline" x-effect="max = meal" />
                         </div>
                         <div>
                             <label for="order_deadline" class="ui-label">截止時間 <span class="text-stop">*</span></label>
@@ -193,31 +194,6 @@
 </x-app-layout>
 
 <script>
-function syncStartTimeMin() {
-    const sd = document.getElementById('order_start_date');
-    const st = document.getElementById('order_start_time');
-    if (!sd || !st) return;
-    const today = new Date().toISOString().split('T')[0];
-    if (!sd.value || sd.value === today) {
-        const now = new Date();
-        const min = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
-        st.min = min;
-        if (st.value && st.value < min) st.value = min;
-    } else {
-        st.min = '';
-    }
-}
-document.addEventListener('DOMContentLoaded', syncStartTimeMin);
-
-// 截止日期最晚到用餐日期；用餐日期往前改時，超過的截止日期跟著改
-function syncDeadlineMax() {
-    const meal = document.getElementById('sched_date').value;
-    const dl = document.getElementById('order_deadline_date');
-    dl.max = meal;
-    if (meal && dl.value > meal) dl.value = meal;
-}
-document.addEventListener('DOMContentLoaded', syncDeadlineMax);
-
 function restaurantPicker() {
     const restaurants = @json($restaurants->map(fn($r) => ['id' => $r->id, 'name' => $r->name, 'closed' => $r->closed_days ?? []])->values());
     return {
@@ -226,6 +202,24 @@ function restaurantPicker() {
         query: '',
         selectedId: null,
         selectedName: '',
+        // 三個日期互相限制：開放 ≤ 用餐、截止 ≤ 用餐；改了其中一個，超出的跟著調整
+        today: @js(today()->toDateString()),
+        meal: @js(old('date', today()->toDateString())),
+        start: @js((string) old('order_start_date', today()->toDateString())),
+        deadline: @js((string) old('order_deadline_date', '')),
+        init() {
+            this.$watch('start', (v) => { if (v && this.meal < v) this.meal = v; this.syncStartTime(); });
+            this.$watch('meal', (v) => { if (this.deadline > v) this.deadline = v; this.syncStartTime(); });
+            this.syncStartTime();
+        },
+        // 今天開放時，開放時間不能早於現在（留空＝用餐當天開放）
+        syncStartTime() {
+            const st = document.getElementById('order_start_time');
+            const now = new Date();
+            const min = (this.start || this.meal) === this.today ? [now.getHours(), now.getMinutes()].map((n) => String(n).padStart(2, '0')).join(':') : '';
+            st.min = min;
+            if (min && st.value && st.value < min) st.value = min;
+        },
         filtered() { return this.restaurants.filter(r => r.name.toLowerCase().includes(this.query.toLowerCase())); },
         select(r) { this.selectedId = r.id; this.selectedName = r.name; this.open = false; this.query = ''; },
         clear() { this.selectedId = null; this.selectedName = ''; }

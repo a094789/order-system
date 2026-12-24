@@ -124,7 +124,7 @@ Laravel 13 訂餐系統：管理員每天開放餐廳，用戶用預先儲值的
 
 ## 篩選與操作紀錄
 
-- 日期篩選一律用 `<x-ui.date-range>`（flatpickr，一次選起訖）；餐廳篩選用 `<x-ui.restaurant-select>`；其他下拉用 `<x-ui.select>`，需要搜尋時加 `:searchable="true"`
+- 日期篩選一律用 `<x-ui.date-range>`（Vanilla Calendar Pro，一次選起訖；加 `single` 只選一天）；餐廳篩選用 `<x-ui.restaurant-select>`；其他下拉用 `<x-ui.select>`，需要搜尋時加 `:searchable="true"`
 - 操作紀錄的文字集中在 `app/Support/ActivityText.php`。會記錄的 Model 新增欄位時，要在這裡補中文名稱；密碼、兩步驟驗證等機密只記有沒有變更，不記內容
 - 數據統計的期間只有「餐廳新增至今」和「今年」，都算到今天為止
 - 圖片上傳一律經過 `App\Support\ImageUpload`（驗證規則、轉 WebP、縮到長邊 2400px），欄位用 `<x-ui.file>`
